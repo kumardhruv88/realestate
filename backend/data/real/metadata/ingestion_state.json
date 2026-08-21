@@ -1,0 +1,11 @@
+{
+  "99acres_noida": {
+    "source": "99acres",
+    "city": "noida",
+    "last_run": "2026-08-21T13:32:25.898140",
+    "last_success": "2026-08-21T13:32:25.898140",
+    "records_added": 9,
+    "records_updated": 0,
+    "records_failed": 0
+  }
+}

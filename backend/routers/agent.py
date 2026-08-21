@@ -1,0 +1,455 @@
+"""
+Voice Agent Router — /api/v1/agent
+Handles chat messages, streaming via SSE, intent scoring, builder queries.
+"""
+
+import json
+import time
+from typing import Optional
+
+from fastapi import APIRouter, HTTPException, Request, Depends
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
+from services.eval_pipeline import eval_pipeline
+from security.auth import rate_limit_dependency
+
+# GROQ USAGE POLICY — READ BEFORE ADDING CALLS
+# 
+# Groq is ONLY called in these situations:
+# 1. POST /api/agent/end-session → eval_pipeline.save_conversation()
+#    Runs AFTER conversation ends. Not in real-time path.
+# 2. GET /api/agent/eval/improvements → aggregate improvement suggestions
+#    Background task. Not in real-time path.
+#
+# Groq is NEVER called:
+# - During live voice conversation (Gemini handles this)
+# - In /api/agent/chat or /api/agent/chat/stream (those endpoints
+#   are now deprecated — keep them for fallback text chat only)
+# - In any WebSocket handler
+# - On every message (too expensive, too slow)
+#
+# Gemini Live = real-time voice (audio in/audio out, tools, VAD)
+# Groq = post-session analysis only
+
+router = APIRouter()
+
+# ── Session store (in-memory, per process) ────────────────────────────────────
+# In production, replace with Redis for multi-instance support.
+_sessions: dict = {}
+
+
+# ── Request / Response Models ─────────────────────────────────────────────────
+
+class ChatRequest(BaseModel):
+    message: str
+    session_id: Optional[str] = "default"
+    language: Optional[str] = "auto"
+    context: Optional[dict] = {}
+
+
+class ChatResponse(BaseModel):
+    reply: str
+    language_detected: str
+    intent_score: int
+    intent_label: str
+    properties: list = []
+    builder_alert: Optional[dict] = None
+    tour_available: bool = False
+    session_id: str
+    response_ms: int
+
+
+class BuilderQueryRequest(BaseModel):
+    builder_name: str
+
+
+class IntentRequest(BaseModel):
+    messages: list[dict]  # [{role: "user"|"naina", text: "..."}]
+    session: Optional[dict] = {}
+
+
+class EndSessionRequest(BaseModel):
+    conversation_id: str
+    messages:        list[dict]
+    outcome:         str
+    summary:         str
+    ratings:         dict = {}
+    intent_score:    int  = 0
+    metrics:         dict = {}
+
+
+class TrackTurnRequest(BaseModel):
+    turn_id: str
+    user_text: str
+    session_id: str
+
+class SelectPropertyRequest(BaseModel):
+    session_id: str
+    property_id: str
+
+
+# ── Helpers ───────────────────────────────────────────────────────────────────
+
+def _get_or_create_agent(session_id: str, request: Request):
+    """
+    Get existing NainaAgent for this session or create a new one.
+    Each session gets its own stateful agent instance.
+    """
+    if session_id not in _sessions:
+        try:
+            from services.voice_agent import NainaAgent
+            kb = getattr(request.app.state, "kb", None)
+            _sessions[session_id] = NainaAgent(kb)
+        except Exception as e:
+            print(f"[Agent Router] Could not create NainaAgent: {e}")
+            return None
+    return _sessions.get(session_id)
+
+
+def _fallback_response(message: str) -> dict:
+    """Rule-based fallback when NainaAgent is unavailable."""
+    lower = message.lower()
+    reply = "Main samajh gayi. Aapki requirement ke hisaab se options dhundh rahi hoon."
+
+    if "delhi" in lower or "noida" in lower or "gurgaon" in lower:
+        reply = "Delhi NCR mein premium options available hain. DLF Arbour aur Prestige Sunrise Park recommend karoongi."
+    elif "mumbai" in lower:
+        reply = "Mumbai mein Lodha Altamount aur Piramal Aranya — dono iconic properties hain."
+    elif "bangalore" in lower or "bengaluru" in lower:
+        reply = "Bangalore mein Prestige Whitefield Manor aur Sobha Neopolis top picks hain."
+    elif "rera" in lower:
+        reply = "Hamare platform par sirf RERA-verified properties hain. Kisi bhi property ka RERA number verify karen."
+    elif "nri" in lower:
+        reply = "NRI buyers ke liye FEMA compliance aur repatriation rules important hain."
+
+    return {
+        "reply": reply,
+        "language_detected": "hinglish",
+        "intent_score": 30,
+        "intent_label": "warm",
+        "properties": [],
+        "builder_alert": None,
+        "tour_available": False,
+        "session_id": "fallback",
+    }
+
+
+# ── Endpoints ─────────────────────────────────────────────────────────────────
+
+@router.post("/chat", response_model=ChatResponse)
+async def chat(body: ChatRequest, request: Request):
+    """
+    Main Naina conversational endpoint.
+    Processes user message → detects language → scores intent →
+    queries properties if relevant → returns AI reply + structured data.
+
+    For streaming, use /chat/stream instead.
+    """
+    start = time.perf_counter()
+    session_id = body.session_id or "anon"
+
+    agent = _get_or_create_agent(session_id, request)
+
+    if agent:
+        try:
+            full_reply = ""
+            async for token in agent.process_message(body.message):
+                full_reply += token
+
+            summary = agent.get_session_summary()
+            ms = round((time.perf_counter() - start) * 1000)
+            return {
+                "reply": full_reply.strip(),
+                "language_detected": summary["detected_language"],
+                "intent_score": summary["intent_score"],
+                "intent_label": summary["intent_label"],
+                "properties": summary.get("properties_shown", []),
+                "builder_alert": None,
+                "tour_available": False,
+                "session_id": session_id,
+                "response_ms": ms,
+            }
+        except Exception as e:
+            print(f"[Agent Router] NainaAgent error: {e}")
+
+    result = _fallback_response(body.message)
+    ms = round((time.perf_counter() - start) * 1000)
+    return {**result, "response_ms": ms, "session_id": session_id}
+
+
+@router.post("/chat/stream")
+async def chat_stream(body: ChatRequest, request: Request):
+    """
+    Streaming Naina response via Server-Sent Events (SSE).
+
+    Protocol:
+      data: {"type": "filler", "content": "Haan, dekh rahi hoon..."}
+      data: {"type": "token",  "content": "Noida"}
+      data: {"type": "token",  "content": " Sector 150"}
+      ...
+      data: {"type": "done",   "summary": {...}}
+    """
+    session_id = body.session_id or "anon"
+    agent = _get_or_create_agent(session_id, request)
+    optimizer = getattr(request.app.state, "optimizer", None)
+
+    async def event_stream():
+        # ── 1. Send instant filler IMMEDIATELY ────────────────────────
+        if optimizer:
+            intent_type = optimizer.detect_intent(body.message)
+            lang = agent.detected_language if agent else "hinglish"
+            filler = optimizer.get_instant_filler(intent_type, lang)
+            yield f"data: {json.dumps({'type': 'filler', 'content': filler})}\n\n"
+
+        # ── 2. Stream full NainaAgent response token by token ──────────
+        if agent:
+            try:
+                async for token in agent.process_message(body.message):
+                    yield f"data: {json.dumps({'type': 'token', 'content': token})}\n\n"
+
+                summary = agent.get_session_summary()
+                yield f"data: {json.dumps({'type': 'done', 'summary': summary})}\n\n"
+
+            except Exception as e:
+                error_msg = f"Koi technical issue aayi — ek second mein dobara try karein."
+                yield f"data: {json.dumps({'type': 'error', 'content': error_msg})}\n\n"
+        else:
+            # Fallback if no agent
+            fallback = _fallback_response(body.message)
+            yield f"data: {json.dumps({'type': 'token', 'content': fallback['reply']})}\n\n"
+            yield f"data: {json.dumps({'type': 'done', 'summary': {}})}\n\n"
+
+    return StreamingResponse(
+        event_stream(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
+
+@router.delete("/chat/session/{session_id}")
+async def reset_session(session_id: str):
+    """Reset a conversation session (start fresh)."""
+    if session_id in _sessions:
+        _sessions[session_id].reset_session()
+        return {"status": "reset", "session_id": session_id}
+    return {"status": "not_found", "session_id": session_id}
+
+
+@router.get("/chat/session/{session_id}/summary")
+async def get_session_summary(session_id: str):
+    """Get lead intelligence summary for a session."""
+    agent = _sessions.get(session_id)
+    if not agent:
+        raise HTTPException(status_code=404, detail=f"Session '{session_id}' not found")
+    return agent.get_session_summary()
+
+
+@router.post("/intent")
+async def score_intent(body: IntentRequest):
+    """
+    Score intent signals from a conversation thread.
+    Returns 0–100 score with label (cold/warm/hot) and triggered signals.
+    """
+    from services.intent_engine import score_messages
+    score = score_messages(body.messages, body.session or {})
+    return score
+
+
+@router.get("/builder/{name}")
+async def get_builder_intelligence(name: str):
+    """
+    Return builder intelligence: rating, RERA complaints, verdict, positives/concerns.
+    """
+    from services.builder_intel import get_builder
+    builder = get_builder(name.lower())
+    if not builder:
+        raise HTTPException(
+            status_code=404, detail=f"Builder '{name}' not found in database"
+        )
+    return builder
+
+
+@router.post("/tour/narrate")
+async def narrate_room(body: dict):
+    """
+    Generate narration text for a virtual tour room.
+    Accepts: {room_name, area_sqft, property_title, language}
+    Returns: {narration_text, audio_url, duration_ms}
+    """
+    room = body.get("room_name", "Living Room")
+    language = body.get("language", "hinglish")
+    area = body.get("area_sqft", "")
+
+    if language in ("hi", "hindi", "hinglish"):
+        narration = (
+            f"Aur yeh hai aapka {room}. "
+            + (f"{area} sqft ka sundar kamra. " if area else "")
+            + "Naina ka suggestion — yeh room ghar ka dil hota hai. "
+            "Yahan khadte ho toh feel karo ki yeh sach mein ghar lagta hai ya nahi."
+        )
+    else:
+        narration = (
+            f"This is your {room}. "
+            + (f"A spacious {area} sq ft space. " if area else "")
+            + "My personal tip — stand here and ask yourself: does this feel like home?"
+        )
+
+    return {
+        "narration_text": narration,
+        "audio_url": None,   # Populated when ElevenLabs API key is set
+        "duration_ms": len(narration) * 55,
+        "language": language,
+    }
+
+
+@router.post("/end-session")
+async def end_session(body: EndSessionRequest):
+    """
+    Called when user ends conversation (bye/thanks/done).
+    Saves conversation, runs Groq eval pipeline async.
+    """
+    result = await eval_pipeline.save_conversation(
+        conversation_id = body.conversation_id,
+        messages        = body.messages,
+        outcome         = body.outcome,
+        summary         = body.summary,
+        ratings         = body.ratings,
+        intent_score    = body.intent_score,
+        metrics         = body.metrics,
+    )
+    return {
+        "saved": True,
+        "eval_score":   result.get("eval_score"),
+        "improvements": result.get("improvements", []),
+    }
+
+@router.get("/eval/dashboard")
+async def eval_dashboard():
+    """Eval dashboard data — conversation quality metrics."""
+    return await eval_pipeline.get_dashboard_stats()
+
+@router.get("/eval/improvements")
+async def get_improvements():
+    """Get top improvement suggestions from eval pipeline."""
+    return {"improvements": await eval_pipeline.get_prompt_improvements()}
+
+
+@router.post("/track_turn")
+async def track_turn(body: TrackTurnRequest, request: Request):
+    """
+    Called exactly once per finalized user turn by the frontend.
+    Updates the backend conversational state synchronously.
+    """
+    start_time = time.perf_counter()
+    
+    agent = _get_or_create_agent(body.session_id, request)
+    if not agent:
+        raise HTTPException(status_code=500, detail="Failed to initialize agent")
+        
+    # Idempotency protection
+    if not hasattr(agent, "processed_turns"):
+        agent.processed_turns = set()
+        
+    if body.turn_id in agent.processed_turns:
+        return {
+            "status": "ignored",
+            "reason": "already_processed",
+            "turn_id": body.turn_id,
+            "state": agent.get_safe_authoritative_state(body.session_id)
+        }
+        
+    agent.processed_turns.add(body.turn_id)
+    
+    # State update
+    state_start = time.perf_counter()
+    lang_result = agent.lang_detector.detect(body.user_text)
+    
+    agent._extract_preferences_fast(body.user_text)
+    agent._update_intent_score(body.user_text, lang_result)
+    
+    # We update turn_count here if this tracks user turns, 
+    # but NainaAgent's turn_count is traditionally incremented in process_message.
+    # We can increment it here to represent user turns.
+    agent.turn_count += 1
+    
+    state_processing_ms = round((time.perf_counter() - state_start) * 1000, 2)
+    total_ms = round((time.perf_counter() - start_time) * 1000, 2)
+    
+    print(
+        f"[NAINA TURN] session_id={body.session_id} "
+        f"turn_id={body.turn_id} "
+        f"user_text='{body.user_text}' "
+        f"language={lang_result.primary} "
+        f"intent_score={agent.intent_score} "
+        f"state_processing_ms={state_processing_ms}ms "
+        f"total_request_ms={total_ms}ms"
+    )
+    
+    return {
+        "status": "success",
+        "turn_id": body.turn_id,
+        "state": agent.get_safe_authoritative_state(body.session_id)
+    }
+
+@router.post("/select_property", dependencies=[Depends(rate_limit_dependency)])
+async def select_property(body: SelectPropertyRequest, request: Request):
+    """
+    Validates a property_id and returns the compact authoritative context.
+    Updates the agent's selected_property_id state.
+    """
+    try:
+        agent = _get_or_create_agent(body.session_id, request)
+        if not agent:
+            raise HTTPException(status_code=500, detail="Failed to initialize agent")
+
+        kb = getattr(request.app.state, "kb", None)
+        if not kb:
+            raise HTTPException(status_code=500, detail="KnowledgeBase not available")
+
+        prop = kb.get_property(body.property_id)
+        if not prop:
+            raise HTTPException(status_code=404, detail="Property not found or invalid ID")
+
+        # Only return verified fields to avoid hallucination
+        compact_context = {
+            "property_id": prop.get("id"),
+            "title": prop.get("title"),
+            "location": prop.get("location"),
+            "city": prop.get("city"),
+            "price": prop.get("price"),
+            "priceLabel": prop.get("priceLabel"),
+            "bhk": prop.get("bhk"),
+            "area": prop.get("area"),
+            "status": prop.get("status"),
+            "builder": prop.get("builder"),
+            "rera": prop.get("rera"),
+            "verified": prop.get("verified", False),
+        }
+
+        # Store in authoritative backend state
+        agent.selected_property_id = body.property_id
+
+        return {
+            "success": True,
+            "context": compact_context
+        }
+    except HTTPException as e:
+        # Preserve deliberate HTTP exceptions
+        raise e
+    except Exception as e:
+        print(f"[Agent Router] Error selecting property: {e}")
+        return {
+            "success": False,
+            "error": "Could not retrieve property details at this time."
+        }
+
+@router.get("/state/{session_id}")
+async def get_agent_state(session_id: str, request: Request):
+    """Get the safe authoritative state for a session to recover context."""
+    agent = _get_or_create_agent(session_id, request)
+    if not agent:
+        raise HTTPException(status_code=404, detail="Session not found")
+    return {"state": agent.get_safe_authoritative_state(session_id)}

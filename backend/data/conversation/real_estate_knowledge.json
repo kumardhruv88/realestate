@@ -1,0 +1,170 @@
+{
+  "india_market_overview_2025": {
+    "national_summary": "Indian real estate market in 2025 is experiencing strong demand driven by IT sector growth, NRI investment surge, and infrastructure development. Tier 1 cities seeing 12-18% YoY appreciation.",
+
+    "city_markets": {
+      "Delhi NCR": {
+        "sentiment": "Bullish — Buyer's market shifting to Seller's",
+        "avg_psf_range": "5500-15000",
+        "hot_areas": ["Sector 150 Noida", "Dwarka Expressway", "Golf Course Ext", "New Gurgaon"],
+        "upcoming_infra": ["Metro Phase 4", "Delhi-Mumbai Industrial Corridor", "Jewar Airport"],
+        "buyer_profile": "IT professionals, government employees, investors",
+        "best_for": {
+          "under_50L": "Greater Noida West, Faridabad",
+          "50L_to_1Cr": "Noida Sectors 137-168, Sohna Road",
+          "1Cr_to_2Cr": "Gurgaon Golf Course Rd, DLF Phase 4",
+          "above_2Cr": "Lutyens Delhi adjacent, DLF Camellias, Aerocity"
+        },
+        "price_trend_12m": "+14.8%",
+        "rental_yield": "2.8-3.5%",
+        "key_micro_markets": {
+          "Sector 150 Noida": {
+            "psf": "5800-6500",
+            "trend": "+18.4%",
+            "why_popular": "Expressway access, IT hub proximity, good schools",
+            "best_builders": ["ATS", "Gaur", "Godrej"],
+            "upcoming": "Metro connectivity by 2026"
+          },
+          "Dwarka Expressway": {
+            "psf": "7000-9500",
+            "trend": "+15.2%",
+            "why_popular": "Airport connectivity, luxury housing, corporate offices",
+            "best_builders": ["DLF", "Sobha", "Hero Realty"],
+            "upcoming": "Global City development"
+          }
+        }
+      },
+      "Mumbai": {
+        "sentiment": "Premium — Strong NRI demand",
+        "avg_psf_range": "12000-45000",
+        "hot_areas": ["Powai", "Thane", "Navi Mumbai", "Worli"],
+        "price_trend_12m": "+11.2%",
+        "rental_yield": "2.5-3.2%",
+        "best_for": {
+          "under_50L": "Vasai, Virar, Badlapur",
+          "50L_to_1Cr": "Thane, Navi Mumbai Kharghar",
+          "1Cr_to_2Cr": "Powai, Chembur, Andheri East",
+          "above_2Cr": "Bandra, Juhu, Worli, Lower Parel"
+        }
+      },
+      "Bangalore": {
+        "sentiment": "Very Bullish — IT driven demand",
+        "avg_psf_range": "6000-18000",
+        "hot_areas": ["Whitefield", "Sarjapur", "HSR Layout", "Hebbal"],
+        "price_trend_12m": "+16.8%",
+        "rental_yield": "3.5-4.2%",
+        "best_for": {
+          "under_50L": "Electronic City, Anekal",
+          "50L_to_1Cr": "Whitefield, Sarjapur, KR Puram",
+          "1Cr_to_2Cr": "HSR Layout, Koramangala, Indiranagar",
+          "above_2Cr": "Sadashivanagar, Richmond Town, Lavelle Road"
+        }
+      },
+      "Hyderabad": {
+        "sentiment": "Strong Growth — IT + Pharma double driver",
+        "avg_psf_range": "5500-14000",
+        "hot_areas": ["HITEC City", "Gachibowli", "Jubilee Hills", "Kondapur"],
+        "price_trend_12m": "+16.1%",
+        "rental_yield": "3.8-4.5%",
+        "best_for": {
+          "under_50L": "Manikonda, Miyapur",
+          "50L_to_1Cr": "Kondapur, Kukatpally, Bachupally",
+          "1Cr_to_2Cr": "Gachibowli, HITEC City adjacent",
+          "above_2Cr": "Jubilee Hills, Banjara Hills"
+        }
+      },
+      "Pune": {
+        "sentiment": "Steady Growth — IT + Manufacturing mix",
+        "avg_psf_range": "5000-12000",
+        "hot_areas": ["Baner", "Wakad", "Hinjewadi", "Kharadi"],
+        "price_trend_12m": "+12.3%",
+        "rental_yield": "3.0-3.8%",
+        "best_for": {
+          "under_50L": "Hadapsar, Kondhwa",
+          "50L_to_1Cr": "Baner, Wakad, Hinjewadi",
+          "1Cr_to_2Cr": "Kharadi, Kalyani Nagar",
+          "above_2Cr": "Koregaon Park, Boat Club Road"
+        }
+      }
+    },
+
+    "common_buyer_mistakes": [
+      "Not checking RERA registration before booking",
+      "Not reading the builder-buyer agreement carefully",
+      "Ignoring maintenance charges in EMI calculation",
+      "Not checking the builder's previous project delivery track record",
+      "Booking under-construction without visiting current projects",
+      "Not verifying the floor plan against actual carpet area",
+      "Ignoring resale value and rental yield potential"
+    ],
+
+    "smart_buyer_checklist": [
+      "Check RERA registration on state RERA website",
+      "Visit at least 2-3 completed projects by same builder",
+      "Calculate total cost: price + stamp duty + registration + maintenance deposit",
+      "Check society bylaws and pet policy, parking rules",
+      "Verify carpet area vs super built-up area ratio",
+      "Check bank loan approvals — approved project = safer",
+      "Talk to existing residents in the society"
+    ]
+  },
+
+  "home_loan_knowledge": {
+    "current_rates_2025": {
+      "SBI": "8.50% onwards",
+      "HDFC": "8.75% onwards",
+      "ICICI": "8.75% onwards",
+      "Kotak": "8.85% onwards",
+      "PNB Housing": "8.50% onwards"
+    },
+    "eligibility_rules": {
+      "income_multiplier": "Loan up to 60x monthly take-home salary",
+      "foir": "Fixed Obligation to Income Ratio should be under 50%",
+      "cibil_minimum": "750+ for best rates, 650+ for approval",
+      "max_tenure": "30 years for borrowers under 35 years",
+      "ltv_ratio": "80% of property value (bank funds 80%, buyer pays 20%)"
+    },
+    "emi_quick_reference": {
+      "explanation": "Per lakh EMI at 8.5% for 20 years = Rs 868",
+      "examples": {
+        "50_lakh": "Rs 43,400/month",
+        "75_lakh": "Rs 65,100/month",
+        "1_crore": "Rs 86,800/month",
+        "1_5_crore": "Rs 1,30,200/month"
+      }
+    },
+    "tax_benefits": {
+      "section_80C": "Principal repayment deductible up to Rs 1.5 lakh/year",
+      "section_24": "Interest deductible up to Rs 2 lakh/year for self-occupied",
+      "first_time_buyer": "Additional Rs 50,000 under Section 80EE",
+      "under_construction": "Interest during construction deductible in 5 equal installments after possession"
+    }
+  },
+
+  "rera_knowledge": {
+    "what_is_rera": "Real Estate Regulatory Authority — protects buyer rights since 2016",
+    "key_protections": [
+      "Builder must deposit 70% of collections in escrow",
+      "Carpet area must be exactly as promised",
+      "Delay compensation: 6% interest on paid amount",
+      "5 year defect liability after possession",
+      "Builder cannot change project plan without buyer consent"
+    ],
+    "how_to_verify": "Visit your state RERA website — search by project name or RERA number",
+    "red_flags": [
+      "No RERA number — illegal to sell without it",
+      "RERA number but project registration cancelled",
+      "Multiple complaints on RERA portal",
+      "Builder avoiding showing RERA certificate"
+    ],
+    "state_rera_websites": {
+      "UP": "up-rera.in",
+      "Maharashtra": "maharerait.maharashtra.gov.in",
+      "Karnataka": "rera.karnataka.gov.in",
+      "Delhi": "dda.org.in",
+      "Haryana": "harera.in",
+      "Telangana": "rera.telangana.gov.in",
+      "Tamil Nadu": "tnrera.in"
+    }
+  }
+}

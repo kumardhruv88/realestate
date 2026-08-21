@@ -1,0 +1,192 @@
+[
+  {
+    "id": "prop-001",
+    "title": "Prestige Sunrise Park",
+    "location": "Sector 150, Noida",
+    "city": "Delhi NCR",
+    "price": 18500000,
+    "priceLabel": "\u00e2\u201a\u00b91.85 Cr",
+    "pricePerSqft": 8200,
+    "area": 2256,
+    "bhk": 3,
+    "type": "Apartment",
+    "status": "Ready to Move",
+    "images": [
+      "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1200&q=85",
+      "https://images.unsplash.com/photo-1600210492493-0946911123ea?w=1200&q=85",
+      "https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=1200&q=85"
+    ],
+    "image": "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1200&q=85",
+    "floor": "18th of 24",
+    "facing": "South-East",
+    "parking": 2,
+    "age": "Ready to Move",
+    "description": "Panoramic views of the cricket stadium and lush greens. Premium 3BHK with Italian marble flooring, modular kitchen, and private balcony. Corner unit with maximum natural light.",
+    "amenities": [
+      "Swimming Pool",
+      "Gym",
+      "Club House",
+      "Tennis Court",
+      "Jogging Track",
+      "24/7 Security",
+      "Power Backup",
+      "Visitor Parking",
+      "Children's Play Area",
+      "Landscaped Garden"
+    ],
+    "nearbyPlaces": [
+      {
+        "name": "Sector 148 Metro",
+        "distance": "1.2 km",
+        "icon": "metro"
+      },
+      {
+        "name": "Advant IT Park",
+        "distance": "3.5 km",
+        "icon": "mall"
+      },
+      {
+        "name": "Kailash Hospital",
+        "distance": "2.1 km",
+        "icon": "hospital"
+      },
+      {
+        "name": "Delhi Public School",
+        "distance": "1.8 km",
+        "icon": "school"
+      }
+    ],
+    "priceHistory": [
+      {
+        "month": "Jan",
+        "price": 7200
+      },
+      {
+        "month": "Feb",
+        "price": 7350
+      },
+      {
+        "month": "Mar",
+        "price": 7600
+      },
+      {
+        "month": "Apr",
+        "price": 7800
+      },
+      {
+        "month": "May",
+        "price": 7950
+      },
+      {
+        "month": "Jun",
+        "price": 8200
+      }
+    ],
+    "coordinates": {
+      "lat": 28.5355,
+      "lng": 77.391
+    },
+    "builder": "Prestige Group",
+    "rera": "UPRERAPRJ123456",
+    "listedAt": "2024-01-15",
+    "verified": true,
+    "nriEligible": true,
+    "broker": {
+      "name": "Rakesh Sharma",
+      "phone": "+91-9000012345",
+      "email": "rakesh.sharma@example.com"
+    }
+  },
+  {
+    "id": "prop-004",
+    "title": "DLF The Arbour",
+    "location": "Sector 63, Gurgaon",
+    "city": "Delhi NCR",
+    "price": 65000000,
+    "priceLabel": "\u00e2\u201a\u00b96.5 Cr",
+    "pricePerSqft": 18500,
+    "area": 3513,
+    "bhk": 4,
+    "type": "Apartment",
+    "status": "Under Construction",
+    "images": [
+      "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=1200&q=85",
+      "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1200&q=85"
+    ],
+    "image": "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=1200&q=85",
+    "floor": "24th of 37",
+    "facing": "North-West",
+    "parking": 3,
+    "age": "Under Construction (Dec 2026)",
+    "description": "DLF's flagship luxury project in Gurgaon. Ultra-premium 4BHK residences with private terrace, double-height living rooms, and world-class amenities. Direct connectivity to Cyber Hub.",
+    "amenities": [
+      "Infinity Pool",
+      "Rooftop Lounge",
+      "Private Theatre",
+      "Concierge",
+      "Yoga Deck",
+      "EV Charging",
+      "Spa",
+      "Business Centre",
+      "24/7 Security",
+      "Clubhouse"
+    ],
+    "nearbyPlaces": [
+      {
+        "name": "Sector 54 Chowk Metro",
+        "distance": "0.8 km",
+        "icon": "metro"
+      },
+      {
+        "name": "DLF Cyber Hub",
+        "distance": "2.2 km",
+        "icon": "mall"
+      },
+      {
+        "name": "Medanta Hospital",
+        "distance": "4.1 km",
+        "icon": "hospital"
+      }
+    ],
+    "priceHistory": [
+      {
+        "month": "Jan",
+        "price": 16000
+      },
+      {
+        "month": "Feb",
+        "price": 16800
+      },
+      {
+        "month": "Mar",
+        "price": 17200
+      },
+      {
+        "month": "Apr",
+        "price": 17800
+      },
+      {
+        "month": "May",
+        "price": 18100
+      },
+      {
+        "month": "Jun",
+        "price": 18500
+      }
+    ],
+    "coordinates": {
+      "lat": 28.4089,
+      "lng": 77.0671
+    },
+    "builder": "DLF",
+    "rera": "HRERA-PKL-GGM-2024-1137",
+    "listedAt": "2024-06-20",
+    "verified": true,
+    "nriEligible": true,
+    "broker": {
+      "name": "Rakesh Sharma",
+      "phone": "+91-9000012345",
+      "email": "rakesh.sharma@example.com"
+    }
+  }
+]

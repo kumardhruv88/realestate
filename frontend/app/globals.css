@@ -1,0 +1,625 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500;600&display=swap');
+
+@import "tailwindcss";
+
+/* ─── Design Tokens ─────────────────────────────────── */
+:root {
+  --bg-primary: #F2EDE6;
+  --bg-dark: #1A1A18;
+  --text-primary: #1A1A18;
+  --text-accent: #B5481A;
+  --text-muted: #6B6560;
+  --border: #D9D2C8;
+  --white: #FFFFFF;
+
+  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+}
+
+/* ─── Base Reset ─────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+/* When agent page is active — lock body scroll */
+body.agent-page-active {
+  overflow: hidden;
+  height: 100vh;
+}
+
+
+/* ─── Typography ─────────────────────────────────────── */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.font-serif { font-family: var(--font-serif); }
+.font-sans  { font-family: var(--font-sans); }
+
+/* ─── Section Label Utility ──────────────────────────── */
+.section-label {
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ─── Button Base ────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.75rem 1.75rem;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  text-decoration: none;
+}
+
+.btn-rust {
+  background-color: var(--text-accent);
+  color: var(--white);
+  border-color: var(--text-accent);
+}
+.btn-rust:hover {
+  background-color: #9a3a13;
+  border-color: #9a3a13;
+}
+
+.btn-outlined-dark {
+  background-color: transparent;
+  color: var(--text-primary);
+  border-color: var(--text-primary);
+}
+.btn-outlined-dark:hover {
+  background-color: var(--text-primary);
+  color: var(--bg-primary);
+}
+
+.btn-outlined-linen {
+  background-color: transparent;
+  color: var(--bg-primary);
+  border-color: var(--bg-primary);
+}
+.btn-outlined-linen:hover {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+/* ─── Divider ────────────────────────────────────────── */
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+}
+
+/* ─── Marquee / Ticker ───────────────────────────────── */
+@keyframes marquee {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+
+.marquee-wrapper {
+  overflow: hidden;
+  width: 100%;
+}
+
+.marquee-wrapper:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* ─── Voice Orb ──────────────────────────────────────── */
+@keyframes orb-pulse {
+  0%, 100% { transform: scale(1);   opacity: 0.6; }
+  50%       { transform: scale(1.12); opacity: 0.2; }
+}
+
+@keyframes orb-pulse-2 {
+  0%, 100% { transform: scale(1);   opacity: 0.4; }
+  50%       { transform: scale(1.22); opacity: 0.1; }
+}
+
+@keyframes orb-pulse-3 {
+  0%, 100% { transform: scale(1);   opacity: 0.25; }
+  50%       { transform: scale(1.35); opacity: 0.05; }
+}
+
+@keyframes orb-core {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(0.95); }
+}
+
+/* ─── Waveform ───────────────────────────────────────── */
+@keyframes wave-bar {
+  0%, 100% { height: 8px;  }
+  50%       { height: 40px; }
+}
+
+/* ─── Scroll-reveal base ─────────────────────────────── */
+.reveal {
+  opacity: 0;
+  transform: translateY(60px);
+}
+
+/* ─── Property Card ──────────────────────────────────── */
+.property-card {
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  transition: border-color 0.25s ease;
+  background: var(--white);
+}
+.property-card:hover {
+  border-color: var(--text-accent);
+}
+
+/* ─── Input underline style ──────────────────────────── */
+.input-underline {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+  outline: none;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  color: var(--white);
+  padding: 0.75rem 0;
+  width: 100%;
+  transition: border-color 0.2s ease;
+}
+.input-underline::placeholder {
+  color: rgba(255,255,255,0.4);
+}
+.input-underline:focus {
+  border-bottom-color: var(--text-accent);
+}
+
+select.input-underline option {
+  background-color: var(--bg-dark);
+  color: var(--white);
+}
+
+/* ─── Responsive Grids ───────────────────────────────── */
+@media (max-width: 768px) {
+  .hero-grid       { grid-template-columns: 1fr !important; }
+  .stats-grid      { grid-template-columns: 1fr !important; }
+  .naina-grid      { grid-template-columns: 1fr !important; gap: 3rem !important; }
+  .cta-grid        { grid-template-columns: 1fr !important; gap: 3rem !important; }
+  .city-grid       { grid-template-columns: repeat(2, 1fr) !important; }
+  .footer-grid     { grid-template-columns: repeat(2, 1fr) !important; }
+  .testimonials-layout { grid-template-columns: 1fr !important; }
+  .form-grid       { grid-template-columns: 1fr !important; }
+  .stat-item:not(:last-child) { border-right: none !important; border-bottom: 1px solid var(--border) !important; }
+  .step-arrow      { display: none !important; }
+  .hero-orb-container { height: 300px !important; order: -1; }
+}
+
+@media (max-width: 1024px) {
+  .properties-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  .city-grid       { grid-template-columns: repeat(3, 1fr) !important; }
+  .steps-grid      { grid-template-columns: repeat(2, 1fr) !important; }
+}
+
+@media (max-width: 900px) {
+  .steps-grid  { grid-template-columns: repeat(2, 1fr) !important; }
+  .market-grid { grid-template-columns: 1fr !important; }
+  .agent-layout { flex-direction: column !important; }
+  .agent-left, .agent-right { flex: none !important; width: 100% !important; }
+  .agent-right { min-height: 60vh !important; }
+}
+
+@media (max-width: 600px) {
+  .properties-grid { grid-template-columns: 1fr !important; }
+  .steps-grid      { grid-template-columns: 1fr !important; }
+  .city-grid       { grid-template-columns: 1fr !important; }
+}
+
+@media (max-width: 480px) {
+  .footer-grid { grid-template-columns: 1fr !important; }
+}
+
+/* ─── Agent Panel Performance ──────────────────────────── */
+.agent-left-panel {
+  position: sticky;
+  top: 0;
+  height: calc(100vh - 72px);
+  overflow: hidden;
+  will-change: transform;
+  transform: translateZ(0);
+  flex-shrink: 0;
+}
+
+
+.agent-right-panel {
+  height: calc(100vh - 72px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.agent-right-panel::-webkit-scrollbar { width: 4px; }
+.agent-right-panel::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 2px;
+}
+
+/* ─── 3D CSS Orb (replaces Three.js) ──────────────────── */
+.orb-scene {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 180px;
+  width: 100%;
+  perspective: 600px;
+}
+
+.orb {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: all 0.4s ease;
+}
+
+/* idle: warm beige orb, slow rotation */
+.orb.state-idle {
+  background: radial-gradient(
+    circle at 38% 35%,
+    #e8dfd6 0%,
+    #c4b8ac 35%,
+    #8b7355 70%,
+    #3d2f20 100%
+  );
+  box-shadow:
+    0 0 0 1px rgba(181,72,26,0.08),
+    0 20px 60px rgba(181,72,26,0.12),
+    inset 0 -8px 24px rgba(0,0,0,0.2),
+    inset 0 8px 16px rgba(255,255,255,0.3);
+  animation: orbRotateIdle 8s linear infinite;
+}
+
+/* listening: pulsing, brighter, accent glow */
+.orb.state-listening {
+  background: radial-gradient(
+    circle at 38% 35%,
+    #f5e6d8 0%,
+    #d4845a 35%,
+    #b5481a 70%,
+    #6b2200 100%
+  );
+  box-shadow:
+    0 0 0 2px rgba(181,72,26,0.3),
+    0 0 40px rgba(181,72,26,0.4),
+    0 20px 60px rgba(181,72,26,0.25),
+    inset 0 -8px 24px rgba(0,0,0,0.25),
+    inset 0 8px 16px rgba(255,200,160,0.4);
+  animation: orbPulse 1.2s ease-in-out infinite, orbRotateFast 3s linear infinite;
+}
+
+/* speaking: rippling waves, vibrating */
+.orb.state-speaking {
+  background: radial-gradient(
+    circle at 38% 35%,
+    #fff0e8 0%,
+    #e87a42 35%,
+    #b5481a 65%,
+    #4d1800 100%
+  );
+  box-shadow:
+    0 0 0 3px rgba(181,72,26,0.5),
+    0 0 60px rgba(181,72,26,0.6),
+    0 20px 80px rgba(181,72,26,0.35),
+    inset 0 -8px 24px rgba(0,0,0,0.3),
+    inset 0 8px 20px rgba(255,220,190,0.5);
+  animation: orbSpeak 0.6s ease-in-out infinite alternate, orbRotateFast 2s linear infinite;
+}
+
+/* processing: slow dark pulse */
+.orb.state-processing {
+  background: radial-gradient(
+    circle at 38% 35%,
+    #d0c8c0 0%,
+    #6b6560 35%,
+    #3a3530 70%,
+    #1a1a18 100%
+  );
+  box-shadow:
+    0 0 0 1px rgba(107,101,96,0.3),
+    0 20px 60px rgba(0,0,0,0.3),
+    inset 0 -8px 24px rgba(0,0,0,0.4),
+    inset 0 8px 16px rgba(255,255,255,0.1);
+  animation: orbProcess 1.5s ease-in-out infinite;
+}
+
+/* Highlight sheen on orb */
+.orb::before {
+  content: '';
+  position: absolute;
+  top: 16%;
+  left: 22%;
+  width: 36%;
+  height: 26%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255,255,255,0.55) 0%, transparent 80%);
+  transform: rotate(-20deg);
+  pointer-events: none;
+}
+
+/* Ring 1 */
+.orb::after {
+  content: '';
+  position: absolute;
+  inset: -16px;
+  border-radius: 50%;
+  border: 1px solid rgba(181,72,26,0.2);
+  animation: ringPulse 2s ease-out infinite;
+}
+
+/* Second ring via wrapper */
+.orb-ring {
+  position: absolute;
+  inset: -32px;
+  border-radius: 50%;
+  border: 1px solid rgba(181,72,26,0.1);
+  animation: ringPulse 2s ease-out infinite 0.7s;
+}
+
+@keyframes orbRotateIdle {
+  from { transform: rotateY(0deg) rotateX(8deg); }
+  to   { transform: rotateY(360deg) rotateX(8deg); }
+}
+@keyframes orbRotateFast {
+  from { transform: rotateY(0deg) rotateX(12deg); }
+  to   { transform: rotateY(360deg) rotateX(12deg); }
+}
+@keyframes orbPulse {
+  0%, 100% { transform: scale(1) rotateX(12deg); }
+  50%       { transform: scale(1.06) rotateX(12deg); }
+}
+@keyframes orbSpeak {
+  from { transform: scale(0.97) rotateX(12deg); }
+  to   { transform: scale(1.05) rotateX(12deg); }
+}
+@keyframes orbProcess {
+  0%, 100% { transform: scale(0.95) rotateX(8deg); opacity: 0.8; }
+  50%       { transform: scale(1.02) rotateX(8deg); opacity: 1; }
+}
+@keyframes ringPulse {
+  0%   { transform: scale(1); opacity: 0.5; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+/* ─── Waveform bars (kept for fallback / secondary use) ── */
+.waveform-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 120px;
+  width: 100%;
+}
+.waveform-bar {
+  width: 4px;
+  border-radius: 4px;
+  background: var(--text-accent);
+}
+/* IDLE */
+.waveform-bar.state-idle {
+  height: 6px;
+  opacity: 0.25;
+  animation: waveIdle 3s ease-in-out infinite;
+}
+@keyframes waveIdle {
+  0%, 100% { height: 6px; opacity: 0.25; }
+  50%       { height: 16px; opacity: 0.45; }
+}
+/* LISTENING */
+.waveform-bar.state-listening {
+  opacity: 0.8;
+  animation: waveListen 0.3s ease-in-out infinite alternate;
+}
+@keyframes waveListen {
+  from { height: 12px; }
+  to   { height: 80px; }
+}
+/* SPEAKING */
+.waveform-bar.state-speaking {
+  opacity: 1;
+  animation: waveSpeak 0.8s ease-in-out infinite;
+}
+@keyframes waveSpeak {
+  0%, 100% { height: 20px; }
+  50%       { height: 100px; }
+}
+/* PROCESSING */
+.waveform-bar.state-processing {
+  height: 8px; opacity: 0.15;
+}
+.waveform-bar.state-processing:nth-child(6),
+.waveform-bar.state-processing:nth-child(7),
+.waveform-bar.state-processing:nth-child(8) {
+  opacity: 1;
+  animation: waveProcess 0.8s ease-in-out infinite;
+}
+@keyframes waveProcess {
+  0%, 100% { height: 12px; }
+  50%       { height: 60px; }
+}
+
+/* ─── Blinking cursor for streaming text ─────────────── */
+.streaming-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 14px;
+  background: var(--text-accent);
+  margin-left: 2px;
+  vertical-align: middle;
+  animation: cursorBlink 0.8s infinite;
+}
+@keyframes cursorBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* ─── Mic button pulse ring ──────────────────────────── */
+.mic-btn-listening::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1.5px solid var(--text-accent);
+  animation: micPulse 1s ease-out infinite;
+}
+@keyframes micPulse {
+  0%   { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
+/* ─── Market ticker rust strip ───────────────────────── */
+.market-ticker-strip {
+  background: var(--text-accent);
+  overflow: hidden;
+  height: 36px;
+  display: flex;
+  align-items: center;
+}
+.market-ticker-strip .marquee-track {
+  animation: marquee 30s linear infinite;
+}
+
+/* ─── Notification toast ─────────────────────────────── */
+.notification-toast {
+  width: 320px;
+  background: var(--bg-primary);
+  border-left: 3px solid var(--text-accent);
+  border: 1px solid var(--border);
+  border-left-width: 3px;
+  border-left-color: var(--text-accent);
+  padding: 14px 16px;
+  position: relative;
+  pointer-events: all;
+}
+
+/* ─── Property carousel inline ───────────────────────── */
+.prop-carousel-scroll {
+  overflow-x: auto;
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  scrollbar-width: none;
+}
+.prop-carousel-scroll::-webkit-scrollbar { display: none; }
+
+/* ─── Appointment form inline ────────────────────────── */
+.appt-date-pill {
+  border: 1px solid var(--border);
+  padding: 6px 14px;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  background: transparent;
+  color: var(--text-primary);
+}
+.appt-date-pill:hover,
+.appt-date-pill.selected {
+  border-color: var(--text-accent);
+  background: var(--text-accent);
+  color: white;
+}
+.appt-time-slot {
+  border: 1px solid var(--border);
+  padding: 8px 12px;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  background: transparent;
+  color: var(--text-primary);
+  text-align: center;
+}
+.appt-time-slot:hover,
+.appt-time-slot.selected {
+  border-color: var(--text-accent);
+  background: var(--text-accent);
+  color: white;
+}
+
+/* ─── Walk score bar ─────────────────────────────────── */
+.score-bar-track {
+  height: 3px;
+  background: var(--border);
+  width: 100%;
+  margin-top: 6px;
+}
+.score-bar-fill {
+  height: 3px;
+  background: var(--text-accent);
+  transition: width 1.2s ease;
+}
+
+/* ─── Responsive overrides ───────────────────────────── */
+@media (max-width: 900px) {
+  .agent-left-panel {
+    position: relative;
+    height: auto;
+    width: 100%;
+  }
+  .agent-right-panel {
+    height: auto;
+    overflow-y: visible;
+  }
+}
+
+/* Agent page: main element should not add padding */
+body.agent-page-active main {
+  padding: 0 !important;
+  margin: 0 !important;
+  height: 100vh;
+  overflow: hidden;
+}
+
+body.agent-page-active footer,
+body.agent-page-active .back-to-top {
+  display: none !important;
+}
+
+/* ─── Page transition should not clip agent page ─────── */
+body.agent-page-active .page-transition-wrapper {
+  height: 100vh;
+  overflow: hidden;
+}
