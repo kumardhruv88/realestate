@@ -313,7 +313,7 @@ export default function MarketPage() {
                   </div>
                 `;
                 
-                const opt = {
+                const opt: any = {
                   margin:       0,
                   filename:     'Naina_Q3_2024_Market_Report.pdf',
                   image:        { type: 'jpeg', quality: 0.98 },

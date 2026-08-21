@@ -1,5 +1,62 @@
 [
   {
+    "id": "conv_1787309261665",
+    "timestamp": "2026-08-21T16:23:58.233265",
+    "messages": [
+      {
+        "role": "naina",
+        "content": "Hi! Main Naina, \u0906\u092a\u0915\u0940 real estate advisor. Batayiye, aaj kya dekh rahe hain aap? Hello! Haan ji, kaise hain aap? Kya help karoon main aapki aaj?"
+      },
+      {
+        "role": "naina",
+        "content": "Haan ji, bilkul! Pune mein aap kis area mein dekh rahe hain? Aur aapka budget kya hai?"
+      },
+      {
+        "role": "naina",
+        "content": "Samajh gayi! Waise, Hitech City toh Hyderabad mein hai. Pune mein aap kaun se area mein dekhna chahte hain?"
+      },
+      {
+        "role": "naina",
+        "content": "Samajh gayi aapki baat. Pune mein Hinjewadi, Kharadi aur Wakad jaise kayi tech hubs hain. Main aapke budget ke hisaab se kuch listings Haan ji, batayiye, kahan tak discuss kiya tha humne?"
+      },
+      {
+        "role": "naina",
+        "content": "Haan ji, bilkul. Ek minute dijiye, main Pune ke Hinjewadi mein aapke liye kuch verified properties nikaalti hoon. Ji, yahan kuch properties dekhiye. Yeh jo pehli property hai, VTP Purvanchal, yeh Hinjewadi Phase 2 mein hai. 2 BHK flat hai, 1200 sq ft ka, aur price around \u20b965 Lakhs hai. Abhi under construction hai. Yeh exclusive verified listing hai."
+      },
+      {
+        "role": "naina",
+        "content": "Ek minute, main check karti hoon. Filhaal toh mujhe ek hi verified listing dikh rahi hai. Kya aap koi dusri locality ya budget mein dekhna chahti hain?"
+      },
+      {
+        "role": "naina",
+        "content": "Samajh gayi. Main Kharadi aur Wakad ke options nikaalti hoon. Maine aapke liye kuch aur properties search ki hain. Ismein ek Koregaon Park mein 3 BHK hai, \u20b91.2 crore ka. Ready to move hai aur bahut acchi location par hai. Kya aap inhein dekhna chahengi?"
+      },
+      {
+        "role": "naina",
+        "content": "Ji, theek hai. Main 'The Green Residences' ki details check karti hoon. Oh, sorry, uski verified details abhi available nahi hain. Kya aap dusri property dekhna chahengi?"
+      },
+      {
+        "role": "naina",
+        "content": "Shukriya! Phir milte hain. Agar aapka mann badle, toh kabhi bhi batayiyega."
+      }
+    ],
+    "outcome": "not_interested",
+    "summary": "User searched for properties in Hinjewadi, then changed preference to Kharadi and Wakad in Pune. Discussed 3BHK in Koregaon Park but details were unavailable. User decided to end conversation.",
+    "ratings": {},
+    "intent_score": 0,
+    "metrics": {
+      "startTime": 1787309261665,
+      "successfulSelections": 1,
+      "rejectedProperties": 0,
+      "toolFailures": 0,
+      "searchCriteriaChanges": 3,
+      "moreOptionsRequested": 0,
+      "durationSeconds": 376
+    },
+    "eval_score": null,
+    "improvements": []
+  },
+  {
     "id": "conv_1787229764234",
     "timestamp": "2026-08-20T18:18:05.813896",
     "messages": [

@@ -151,7 +151,6 @@ export default function AgentPage() {
   const [activeLangIdx, setActiveLangIdx] = useState(0);
   const [inputText, setInputText] = useState('');
   const [voiceState, setVoiceState] = useState<'idle' | 'listening' | 'processing' | 'speaking'>('idle');
-  const [interimText, setInterimText] = useState('');
   const [builderAlert, setBuilderAlert] = useState<ReturnType<typeof getBuilderByName>>(undefined);
   const [showTour, setShowTour] = useState(false);
   const [tourProperty, setTourProperty] = useState<Property | null>(null);
@@ -160,7 +159,6 @@ export default function AgentPage() {
   const [displayProperties, setDisplayProperties] = useState<Property[]>([]);
   const [lastDiscussedProperty, setLastDiscussedProperty] = useState<Property | null>(null);
 
-  const recognitionRef = useRef<any>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   // ── Lock body scroll when on agent page ────────────────────────────────────
@@ -183,50 +181,13 @@ export default function AgentPage() {
     }
   }, [geminiAgent.isConnected, geminiAgent.voiceState]);
 
-  // ── Web Speech API setup ────────────────────────────────────────────────────
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const SR = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    if (!SR) return;
-
-    const rec = new SR();
-    rec.continuous  = false;
-    rec.interimResults = true;
-    rec.lang = 'en-IN';
-
-    rec.onresult = (event: any) => {
-      const transcript = Array.from(event.results as any[]).map((r: any) => r[0].transcript).join('');
-      setInterimText(transcript);
-      if ((event.results as any)[event.results.length - 1].isFinal) {
-        handleSend(transcript);
-        setInterimText('');
-      }
-    };
-    rec.onend = () => { if (voiceState === 'listening') setVoiceState('idle'); };
-    rec.onerror = () => setVoiceState('idle');
-    recognitionRef.current = rec;
-    return () => { rec.abort(); };
-  }, []);
-
-  const startListening = useCallback(() => {
-    setVoiceState('listening');
-    try { recognitionRef.current?.start(); } catch (e) { console.error(e); }
-  }, []);
-
-  const stopListening = useCallback(() => {
-    recognitionRef.current?.stop();
-    setVoiceState('idle');
-  }, []);
-
   const handleMicClick = useCallback(() => {
-    if (voiceState === 'listening') {
-      stopListening();
-      if (geminiAgent.isConnected) geminiAgent.disconnect();
-    } else if (voiceState === 'idle') {
-      if (!geminiAgent.isConnected) geminiAgent.connect();
-      startListening();
+    if (geminiAgent.isConnected) {
+      geminiAgent.disconnect();
+    } else {
+      geminiAgent.connect();
     }
-  }, [voiceState, startListening, stopListening, geminiAgent]);
+  }, [geminiAgent]);
 
   const addVisionMessage = useCallback((msg: ConversationMessage) => {
     setVisionMessages(prev => [...prev, msg]);
@@ -436,16 +397,7 @@ export default function AgentPage() {
             </div>
           </div>
 
-          {/* Interim text */}
-          <AnimatePresence>
-            {interimText && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                style={{ textAlign: 'center', fontFamily: 'var(--font-sans)', fontSize: '0.78rem', color: 'var(--text-muted)', fontStyle: 'italic', marginBottom: '12px', padding: '0 16px' }}
-              >
-                "{interimText}"
-              </motion.div>
-            )}
-          </AnimatePresence>
+
 
           {/* Text input */}
           <div style={{ borderBottom: '1px solid var(--border)', display: 'flex', gap: '10px', paddingBottom: '10px', marginBottom: '16px' }}>
