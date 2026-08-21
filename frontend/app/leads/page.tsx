@@ -10,7 +10,7 @@ import { Loader } from '../components/ui/Loader';
 import { ErrorState } from '../components/ui/ErrorState';
 import { EmptyState } from '../components/ui/EmptyState';
 
-const STATUSES = ['INQUIRED', 'BROKER CONTACTED', 'APPOINTMENT BOOKED', 'SITE VISITED'];
+const STATUSES = ['NEW', 'QUALIFIED', 'PROPERTY_INTERESTED', 'APPOINTMENT_REQUESTED', 'APPOINTMENT_CONFIRMED', 'FOLLOW_UP'];
 
 function ActivityDot({ type }: { type: string }) {
   const iconMap: Record<string, React.ReactNode> = {
@@ -29,29 +29,43 @@ function ActivityDot({ type }: { type: string }) {
 }
 
 function StatusDot({ status }: { status: string }) {
-  const config: Record<string, { color: string; label: string }> = {
-    'appointed':  { color: '#4CAF50', label: 'APPOINTMENT BOOKED' },
-    'contacted':  { color: '#FF9800', label: 'BROKER CONTACTED' },
-    'inquired':   { color: '#2196F3', label: 'INQUIRED' },
-    'visited':    { color: '#9C27B0', label: 'VISITED' },
-    'closed':     { color: '#607D8B', label: 'CLOSED' },
+  const STATUS_COLORS: Record<string, string> = {
+    'NEW': 'gray',
+    'QUALIFIED': 'blue',
+    'PROPERTY_INTERESTED': 'purple',
+    'APPOINTMENT_REQUESTED': 'amber',
+    'APPOINTMENT_CONFIRMED': 'green',
+    'FOLLOW_UP': 'coral',
   };
-  const currentConfig = config[status.toLowerCase()] ?? { color: '#9E9E9E', label: status.toUpperCase() };
+  
+  const statusUpper = status.toUpperCase();
+  const colorName = STATUS_COLORS[statusUpper] || 'gray';
+  
+  const hexMap: Record<string, string> = {
+    'gray': '#9E9E9E',
+    'blue': '#2196F3',
+    'purple': '#9C27B0',
+    'amber': '#FF9800',
+    'green': '#4CAF50',
+    'coral': '#FF7F50',
+  };
+  
+  const hexColor = hexMap[colorName] || '#9E9E9E';
   
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
       <div style={{
         width: 8, height: 8, borderRadius: '50%',
-        background: currentConfig.color,
-        boxShadow: `0 0 0 2px ${currentConfig.color}33`,
-        animation: status.toLowerCase() === 'appointed' ? 'pulse 2s infinite' : 'none',
+        background: hexColor,
+        boxShadow: `0 0 0 2px ${hexColor}33`,
+        animation: statusUpper === 'APPOINTMENT_CONFIRMED' ? 'pulse 2s infinite' : 'none',
       }} />
       <span style={{ 
         fontFamily: 'var(--font-sans)', fontSize: '0.62rem',
         letterSpacing: '0.08em', color: 'var(--text-muted)',
         textTransform: 'uppercase',
       }}>
-        {currentConfig.label}
+        {statusUpper.replace(/_/g, ' ')}
       </span>
     </div>
   );

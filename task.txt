@@ -1,0 +1,1659 @@
+You are working on my existing Naina AI Real Estate Voice Agent MVP.
+
+IMPORTANT:
+Do NOT treat this as a prompt-writing-only problem.
+
+The current agent has serious architectural/state-management issues involving:
+- conversation context
+- user intent tracking
+- property/locality grounding
+- property cards
+- voice transcription lifecycle
+- voice interruption / barge-in
+- latency
+- appointment booking workflow
+- lead updates
+- tool/LLM orchestration
+- stale asynchronous responses
+
+Your job is to inspect the EXISTING CODEBASE and find the ROOT CAUSES before modifying anything.
+
+Do not blindly rewrite the application.
+Do not redesign unrelated parts.
+Do not replace working components unnecessarily.
+
+First understand the existing architecture, then fix it systematically.
+
+==================================================
+1. CURRENT PROBLEMS OBSERVED
+==================================================
+
+I have tested the application extensively.
+
+The conversation UI looks good and the LLM's language quality is generally good, but the agent is NOT reliably following the actual user's conversational context.
+
+Examples of failures:
+
+1. USER SAYS:
+"I want to book an appointment with Prestige Group."
+
+Agent may respond with unrelated properties or another locality.
+
+2. USER SAYS:
+"Mere paas Prestige Group ke broker ka number hai, appointment fix kar do."
+
+The agent should understand:
+
+- intent = BOOK_APPOINTMENT
+- property/developer = Prestige Group / currently selected Prestige property
+- broker contact = information the user is about to provide
+- next action = ask for broker number if missing
+- once received = create/update appointment workflow
+- update lead status
+- confirm to user
+
+Instead, the current agent sometimes starts discussing unrelated properties.
+
+3. USER SAYS:
+"I told you Pune. Show me other properties in another locality in Pune."
+
+The agent sometimes returns Noida/Bangalore/Mumbai properties.
+
+This means the search/property retrieval layer is not sufficiently constrained by the active conversation context.
+
+4. The agent sometimes answers a PREVIOUS question instead of the user's CURRENT question.
+
+5. The agent sometimes says it does not have information about property facilities instead of behaving like a useful real-estate advisor.
+
+6. Property cards appear correctly in the separate PROPERTIES tab, but they do NOT reliably appear inside the CONVERSATION panel when the agent recommends properties.
+
+7. Voice transcription works at the beginning but then stops / becomes unreliable later in the conversation.
+
+8. Agent response latency is approximately 7–8+ seconds and sometimes worse.
+
+9. The user cannot reliably interrupt Naina while she is speaking.
+
+10. Saying "stop", "wait", "ruk jao", "ek minute", etc. does not consistently stop/cancel the current agent speech.
+
+11. There are stale/duplicated conversational responses.
+
+12. Sometimes the conversation seems to continue from an "empty thread" or an incomplete state.
+
+13. The agent has good natural-language responses but poor conversational grounding.
+
+14. Appointment requests are not treated as real actions.
+
+15. Information provided by the USER, such as a broker phone number, is not being reliably captured into structured conversation state.
+
+16. The agent is overly dependent on the knowledge base.
+
+For the MVP, I explicitly want a HYBRID conversational system:
+
+    Conversation state
+          +
+    Property data / knowledge base
+          +
+    LLM reasoning / general conversational knowledge
+          +
+    deterministic business actions/tools
+
+The LLM should NOT be blindly restricted to "only answer what exists in KB".
+
+==================================================
+2. FIRST TASK — AUDIT THE EXISTING SYSTEM
+==================================================
+
+Before changing code, inspect the complete implementation.
+
+Find:
+
+- voice input implementation
+- speech recognition / STT implementation
+- transcript state
+- audio playback implementation
+- TTS implementation
+- LLM request implementation
+- streaming implementation
+- API routes
+- WebSocket/SSE implementation if present
+- conversation/thread state
+- message state
+- property search functions
+- property state
+- property card components
+- property recommendation logic
+- appointment/lead logic
+- broker contact handling
+- database/storage logic
+- tool/function calling
+- system prompt
+- context-building logic
+- async request lifecycle
+- cancellation logic
+- frontend state management
+- backend state management
+
+Trace one complete user interaction:
+
+MIC
+→ STT
+→ transcript
+→ intent/context processing
+→ property/tool retrieval
+→ LLM
+→ response streaming
+→ TTS
+→ audio playback
+→ UI message
+→ property card
+→ lead/action state
+
+Do not assume these components are correct.
+
+Identify where information is being lost.
+
+==================================================
+3. CREATE ONE AUTHORITATIVE CONVERSATION STATE
+==================================================
+
+The biggest architectural requirement:
+
+Create ONE authoritative conversation state object.
+
+Do not rely on raw chat history alone.
+
+The state should conceptually contain:
+
+conversationState = {
+
+  sessionId,
+
+  messages,
+
+  userProfile: {
+    name,
+    language,
+    phone
+  },
+
+  currentRequirement: {
+    city,
+    locality,
+    budgetMin,
+    budgetMax,
+    bedrooms,
+    propertyType,
+    purpose,
+    possessionPreference
+  },
+
+  activeLocation: {
+    city,
+    locality,
+    previousLocations
+  },
+
+  activeProperty: {
+    propertyId,
+    propertyName,
+    developer,
+    city,
+    locality
+  },
+
+  shownProperties: [],
+
+  discussedProperties: [],
+
+  selectedProperty: null,
+
+  lastUserIntent,
+
+  pendingIntent,
+
+  pendingAction,
+
+  brokerInfo: {
+    name,
+    phone,
+    email
+  },
+
+  appointment: {
+    status,
+    propertyId,
+    developer,
+    brokerPhone,
+    requestedDate,
+    requestedTime
+  },
+
+  lead: {
+    status,
+    intent,
+    propertyId,
+    notes
+  },
+
+  voiceState: {
+    listening,
+    speaking,
+    interrupted
+  }
+}
+
+The exact implementation may differ according to the existing architecture.
+
+But there MUST be one source of truth.
+
+==================================================
+4. LATEST USER QUERY MUST HAVE PRIORITY
+==================================================
+
+This is extremely important.
+
+The agent must NEVER answer a previous question merely because it appears in conversation history.
+
+For every user turn, explicitly determine:
+
+CURRENT USER MESSAGE
++
+CURRENT CONVERSATION STATE
++
+RELEVANT PREVIOUS CONTEXT
++
+CURRENT ACTION STATE
+
+Then determine:
+
+1. What is the user asking RIGHT NOW?
+2. Is this a continuation of the previous request?
+3. Did the user change location?
+4. Did the user change property?
+5. Did the user change budget?
+6. Did the user request an action?
+7. Did the user provide new information?
+8. Is the user correcting the agent?
+9. Is the user interrupting?
+10. Is the user asking for information about the currently selected property?
+
+Example:
+
+User:
+"Show me properties in Pune."
+
+state.activeLocation.city = Pune
+
+Then:
+
+User:
+"Show me another one."
+
+Interpret:
+another property IN PUNE.
+
+Do NOT search globally.
+
+Then:
+
+User:
+"Now show me something in Wakad."
+
+Update:
+
+activeLocation.city = Pune
+activeLocation.locality = Wakad
+
+Do NOT keep old locality.
+
+Then:
+
+User:
+"Actually Hinjewadi."
+
+Update locality.
+
+Then:
+
+User:
+"Book this one."
+
+Resolve "this one" against the most recently discussed/selected property.
+
+Do NOT invent another property.
+
+==================================================
+5. LOCATION CONTEXT MUST BE HARD-GROUNDED
+==================================================
+
+Fix the current Pune → Noida/Bangalore problem.
+
+When a user establishes:
+
+Pune
+
+the default property search scope must become:
+
+CITY = Pune
+
+unless the user explicitly changes it.
+
+If user says:
+
+"another locality"
+
+retain:
+
+city = Pune
+
+and change only locality if provided.
+
+If user says:
+
+"show me another property"
+
+retain:
+
+city = Pune
+budget = existing budget
+BHK = existing BHK
+other requirements = existing requirements
+
+If the user explicitly says:
+
+"Noida"
+
+then update city.
+
+The search layer must receive structured filters.
+
+Example:
+
+{
+  city: "Pune",
+  locality: null,
+  budgetMax: 20000000,
+  bedrooms: 3
+}
+
+Do NOT allow the LLM to freely generate a property search query without applying state filters.
+
+Property retrieval must enforce the filters.
+
+==================================================
+6. PROPERTY RECOMMENDATIONS MUST BE STATEFUL
+==================================================
+
+Maintain:
+
+shownProperties
+
+and
+
+discussedProperties.
+
+If user asks:
+
+"show me another property"
+
+do not return the exact same property.
+
+If user asks:
+
+"the first one"
+
+resolve against shownProperties[0].
+
+If user says:
+
+"the Prestige one"
+
+resolve against the property/developer currently discussed.
+
+If user says:
+
+"this property"
+
+resolve against the most recently displayed property.
+
+Use deterministic entity resolution before calling the LLM.
+
+==================================================
+7. PROPERTY CARDS MUST APPEAR IN CONVERSATION
+==================================================
+
+Current bug:
+
+Properties are appearing in the PROPERTIES tab but not inside the CONVERSATION panel.
+
+Fix the architecture.
+
+A property recommendation must create a structured message such as:
+
+{
+  type: "property_recommendation",
+
+  text: "...",
+
+  properties: [
+    {
+      id,
+      name,
+      developer,
+      city,
+      locality,
+      price,
+      bedrooms,
+      area,
+      image,
+      status
+    }
+  ]
+}
+
+The conversation renderer must support this message type.
+
+DO NOT maintain two independent property pipelines:
+
+Conversation properties
+vs
+Properties tab properties.
+
+Use a shared property model/store.
+
+When Naina says:
+
+"Main aapko Pune mein 3 properties dikha rahi hoon..."
+
+the conversation itself must render the property cards underneath that response.
+
+The PROPERTIES tab can also update from the same state.
+
+ONE DATA SOURCE.
+
+==================================================
+8. DO NOT MAKE THE KNOWLEDGE BASE THE ONLY BRAIN
+==================================================
+
+Current behavior is too restrictive.
+
+Example:
+
+User asks:
+
+"Is property ke paas mall hai?"
+
+The agent should not simply say:
+
+"I don't have this information."
+
+For the MVP, create a hybrid property-information strategy.
+
+Priority:
+
+1. Explicit property data
+2. Conversation context
+3. Demo/static property profile data
+4. General LLM knowledge where appropriate
+5. Clearly qualify uncertain information
+
+For example:
+
+"Ji, main aapko iske aas-paas ke facilities bata deti hoon. Is project mein swimming pool, gym, clubhouse aur landscaped areas jaise amenities hain. Nearby retail aur daily-need options bhi available hain. Exact distance main verify karke bata sakti hoon."
+
+Do NOT falsely claim something as verified if it is not.
+
+For MVP/demo mode, create a clear distinction:
+
+VERIFIED DATA
+DEMO PROPERTY PROFILE
+GENERAL/APPROXIMATE INFORMATION
+
+The user experience should still feel like a capable human property advisor.
+
+==================================================
+9. NAINA MUST BE A REAL CONVERSATIONAL PROPERTY ADVISOR
+==================================================
+
+The current language quality is good.
+
+Keep that.
+
+But make her behavior much smarter.
+
+She should:
+
+- understand incomplete sentences
+- understand Hinglish
+- understand corrections
+- remember context
+- resolve "yeh", "woh", "pehla wala", "dusra", "Prestige wala"
+- handle interruptions
+- understand intent changes
+- understand implicit requests
+- ask only necessary questions
+- perform actions
+- acknowledge user-provided information
+- continue naturally
+
+Avoid robotic responses such as:
+
+"I don't have information."
+
+"I cannot retrieve this."
+
+"Would you like another property?"
+
+Instead:
+
+"Ji, ek minute, main iska detail check karti hoon."
+
+"Bilkul, agar broker ka number aapke paas hai toh bhej dijiye, main appointment request initiate kar deti hoon."
+
+"Ji, samajh gayi — Pune hi rakhte hain, bas locality change karte hain."
+
+==================================================
+10. APPOINTMENT BOOKING MUST BE AN ACTUAL WORKFLOW
+==================================================
+
+This is critical.
+
+If user says:
+
+"Prestige Group ke saath appointment fix kar do."
+
+Determine:
+
+intent = BOOK_APPOINTMENT
+
+If property is known:
+
+property = activeProperty
+
+If broker number is missing:
+
+respond:
+
+"Bilkul, main appointment request kar deti hoon. Aap Prestige Group ke broker ka number bhej dijiye."
+
+Do NOT start recommending random properties.
+
+If user says:
+
+"Mere paas broker ka number hai."
+
+Respond naturally:
+
+"Perfect. Number bhej dijiye, main appointment request usi broker ke saath initiate kar deti hoon."
+
+After receiving:
+
+"98XXXXXXXX"
+
+validate and store:
+
+brokerInfo.phone
+
+Then create/update:
+
+appointment.status = REQUESTED
+
+lead.status = APPOINTMENT_REQUESTED
+
+lead.propertyId = activeProperty.propertyId
+
+lead.brokerPhone = brokerInfo.phone
+
+lead.notes = ...
+
+Then respond:
+
+"Done. Main Prestige Group ke broker ke saath appointment request initiate kar rahi hoon. Broker aur aap dono ke liye confirmation details update kar deti hoon."
+
+For MVP, this can be a simulated appointment workflow.
+
+Do NOT pretend that a real external appointment was successfully booked if no external integration exists.
+
+Instead say:
+
+"Appointment request recorded."
+
+or
+
+"Main appointment request initiate kar rahi hoon."
+
+==================================================
+11. LEAD PAGE MUST UPDATE
+==================================================
+
+When appointment intent is detected:
+
+lead.status changes.
+
+Example states:
+
+NEW
+QUALIFIED
+PROPERTY_INTERESTED
+APPOINTMENT_REQUESTED
+APPOINTMENT_CONFIRMED
+FOLLOW_UP
+
+When user provides broker details, update the lead.
+
+The Lead page must reflect this state immediately.
+
+Do not make lead state independent from conversation state.
+
+==================================================
+12. USER-PROVIDED INFORMATION HAS HIGH PRIORITY
+==================================================
+
+Information explicitly provided by the user must be treated as authoritative conversation context.
+
+Example:
+
+User:
+"Prestige Group ka broker number mere paas hai."
+
+Store:
+
+brokerInfoAvailable = true
+
+Then:
+
+User:
+"98XXXXXXXX"
+
+Store broker phone.
+
+The LLM must see this structured information in the next turn.
+
+Do not make it rediscover the number from raw conversation history.
+
+Likewise:
+
+User:
+"Pune mein dekh raha hoon."
+
+Store city = Pune.
+
+User:
+"Budget 2 crore."
+
+Store budgetMax = 2 crore.
+
+User:
+"3 BHK."
+
+Store bedrooms = 3.
+
+==================================================
+13. INTENT ROUTER
+==================================================
+
+Implement a deterministic intent layer BEFORE final response generation.
+
+At minimum support:
+
+PROPERTY_SEARCH
+PROPERTY_DETAILS
+FACILITIES
+LOCATION_DETAILS
+COMPARE_PROPERTIES
+SHOW_MORE
+CHANGE_LOCATION
+CHANGE_BUDGET
+SELECT_PROPERTY
+BOOK_APPOINTMENT
+PROVIDE_BROKER_INFO
+APPOINTMENT_STATUS
+LEAD_UPDATE
+STOP
+INTERRUPT
+CORRECTION
+GENERAL_CONVERSATION
+
+The LLM may assist intent classification, but critical business actions must not depend entirely on free-form generation.
+
+For example:
+
+"Prestige wale ke broker ka number hai mere paas"
+
+must not become:
+
+PROPERTY_SEARCH.
+
+It should become:
+
+PROVIDE_BROKER_INFO / BOOK_APPOINTMENT continuation.
+
+==================================================
+14. VOICE TRANSCRIPTION BUG
+==================================================
+
+The screenshot/testing shows that transcription works initially but later becomes unreliable.
+
+Audit the complete STT lifecycle.
+
+Look for:
+
+- recognition.start() only being called once
+- recognition.stop() accidentally called permanently
+- onend not restarting
+- stale recognition instance
+- stale event listeners
+- microphone stream being closed
+- MediaRecorder lifecycle problems
+- permission state
+- React effect dependency problems
+- cleanup firing unexpectedly
+- component remounts
+- state closures containing old values
+- duplicate recognition instances
+- transcript state being overwritten
+- interim transcript not being handled
+- final transcript not being committed
+- silence timeout ending recognition
+- errors not restarting recognition
+
+The voice system must support CONTINUOUS CONVERSATION.
+
+Required behavior:
+
+LISTENING
+→ user speaks
+→ interim transcript
+→ final transcript
+→ process
+→ remain ready for next turn
+
+It should NOT require manually reinitializing the microphone after every response.
+
+Do not create multiple simultaneous recognition sessions.
+
+Implement one controlled voice session lifecycle.
+
+==================================================
+15. BARge-IN / INTERRUPTION
+==================================================
+
+This is a major requirement.
+
+Naina must behave like a real human voice agent.
+
+If Naina is speaking and user says:
+
+"Stop"
+
+"Ruko"
+
+"Wait"
+
+"Ek minute"
+
+"Bas"
+
+"Sunno"
+
+or starts speaking over Naina:
+
+STOP TTS IMMEDIATELY.
+
+Then:
+
+1. cancel current audio playback
+2. cancel current TTS stream
+3. abort current LLM generation if possible
+4. cancel pending response stream
+5. mark:
+
+voiceState.speaking = false
+voiceState.interrupted = true
+
+6. capture the new user speech
+7. process the new user request
+8. respond to the NEW request
+
+The previous response must NOT continue playing.
+
+Use AbortController or equivalent cancellation primitives for:
+
+- LLM request
+- streaming response
+- TTS request
+- audio playback
+
+Do not merely mute the audio element.
+
+Actually cancel the underlying work.
+
+==================================================
+16. TRUE VOICE TURN-TAKING
+==================================================
+
+Implement proper states:
+
+IDLE
+LISTENING
+THINKING
+SPEAKING
+INTERRUPTED
+PROCESSING_INTERRUPTION
+
+State transitions must be deterministic.
+
+Example:
+
+LISTENING
+→ user finishes
+→ THINKING
+→ SPEAKING
+→ user starts speaking
+→ INTERRUPTED
+→ LISTENING
+→ THINKING
+→ SPEAKING
+
+Never allow:
+
+SPEAKING + LISTENING + THINKING
+
+to accidentally run multiple concurrent pipelines.
+
+==================================================
+17. LATENCY — CURRENT 7–8+ SECONDS IS TOO HIGH
+==================================================
+
+Do not solve latency by simply making the model "faster" in the prompt.
+
+Profile the actual pipeline.
+
+Measure:
+
+STT final transcript time
+→ request start
+→ LLM first token
+→ LLM completion
+→ TTS start
+→ first audio byte
+→ playback start
+→ complete response
+
+Add temporary instrumentation.
+
+For every request log:
+
+[VOICE]
+STT_FINAL
+LLM_REQUEST_START
+LLM_FIRST_TOKEN
+LLM_COMPLETE
+TTS_REQUEST_START
+TTS_FIRST_AUDIO
+PLAYBACK_START
+
+Then identify the bottleneck.
+
+Target:
+
+- STT finalization: minimal
+- LLM first token: ideally <1–2 sec
+- TTS should begin from streamed chunks
+- Do not wait for the entire LLM response before starting TTS
+- Do not wait for the entire TTS response before starting playback
+
+Required pipeline:
+
+User speech
+    ↓
+STT
+    ↓
+intent/context processing
+    ↓
+LLM STREAM
+    ↓
+sentence/chunk buffer
+    ↓
+TTS STREAM
+    ↓
+audio playback
+
+NOT:
+
+STT
+→ full LLM response
+→ full TTS response
+→ playback
+
+That architecture causes unnecessary latency.
+
+==================================================
+18. STREAM THE RESPONSE
+==================================================
+
+If current backend supports streaming, preserve/improve it.
+
+LLM should stream.
+
+Frontend should render partial text.
+
+TTS should consume sentence-level chunks.
+
+Example:
+
+LLM generates:
+
+"Ji, bilkul. Main Prestige Group ke broker..."
+
+Start TTS for that chunk.
+
+While TTS plays, LLM continues generating.
+
+Do not wait for entire answer.
+
+Use natural sentence boundaries to avoid robotic audio.
+
+==================================================
+19. CANCEL STALE REQUESTS
+==================================================
+
+This is essential for context accuracy.
+
+Suppose:
+
+Request A is running.
+
+User interrupts:
+
+"Actually Pune mein doosra property dikhao."
+
+Request A MUST be cancelled.
+
+Only Request B should be allowed to update:
+
+- chat
+- audio
+- property state
+- conversation state
+
+Use request IDs / generation IDs.
+
+Example:
+
+currentTurnId = UUID
+
+Every async pipeline carries that ID.
+
+Before committing results:
+
+if turnId !== currentTurnId:
+    discard result
+
+This prevents stale responses from previous turns appearing after the user has already moved on.
+
+==================================================
+20. EMPTY THREAD / STALE THREAD BUG
+==================================================
+
+Audit thread initialization.
+
+A new conversation must always create:
+
+sessionId
+conversationState
+messages = []
+
+before voice interaction starts.
+
+Do not allow:
+
+undefined thread
+old thread
+stale React state
+empty context
+duplicate thread
+
+to reach the LLM.
+
+Verify:
+
+- page refresh
+- new conversation
+- microphone start
+- first message
+- multiple messages
+- browser back/forward
+- component remount
+
+all preserve the correct session.
+
+==================================================
+21. CONTEXT WINDOW MANAGEMENT
+==================================================
+
+Do NOT blindly send the entire conversation to the LLM forever.
+
+Build a structured context packet.
+
+Example:
+
+CURRENT USER REQUEST:
+"Book an appointment with the Prestige broker."
+
+ACTIVE PROPERTY:
+Prestige Group Skyville
+
+ACTIVE CITY:
+Pune
+
+ACTIVE LOCALITY:
+Hinjewadi
+
+USER REQUIREMENTS:
+3 BHK
+Budget: ₹2 Cr
+
+BROKER INFO:
+phone: 98XXXXXXXX
+
+CURRENT INTENT:
+BOOK_APPOINTMENT
+
+PENDING ACTION:
+WAITING_FOR_APPOINTMENT_CONFIRMATION
+
+RECENT RELEVANT TURNS:
+...
+
+SHOWN PROPERTIES:
+...
+
+This is much more reliable than simply dumping 30 chat messages into the prompt.
+
+==================================================
+22. RESPONSE GENERATION RULE
+==================================================
+
+Every response must follow this internal sequence:
+
+STEP 1:
+Understand latest user message.
+
+STEP 2:
+Resolve entities against current state.
+
+STEP 3:
+Determine intent.
+
+STEP 4:
+Update conversation state.
+
+STEP 5:
+Execute necessary tool/action.
+
+STEP 6:
+Generate response using updated state.
+
+STEP 7:
+Render structured UI elements.
+
+STEP 8:
+Speak response.
+
+Never generate the response first and update state afterward.
+
+==================================================
+23. PROPERTY INFORMATION MODE
+==================================================
+
+When user asks:
+
+"Isme kya kya hai?"
+
+"Facilities?"
+
+"Pool hai?"
+
+"Gym?"
+
+"Nearby mall?"
+
+"Connectivity kaisi hai?"
+
+"School/hospital paas hai?"
+
+"Area kaisa hai?"
+
+the agent should switch into PROPERTY_INFORMATION mode.
+
+If activeProperty exists:
+
+answer about that property.
+
+Do not search unrelated properties.
+
+Do not reset the conversation.
+
+Do not respond with generic "I don't know" unless genuinely necessary.
+
+For MVP demo mode, provide useful property-advisor style information while clearly distinguishing unverified information.
+
+==================================================
+24. PROPERTY TOUR BEHAVIOR
+==================================================
+
+If user asks:
+
+"Property ke aas paas kya hai?"
+
+Naina should naturally explain:
+
+- amenities
+- clubhouse
+- swimming pool
+- gym
+- sports areas
+- retail
+- mall
+- schools
+- hospitals
+- transport
+- connectivity
+- major roads
+- metro/accessibility
+- lifestyle
+- surrounding locality
+
+Use available structured property data first.
+
+If exact distance is unavailable, do not fabricate exact numbers.
+
+Say:
+
+"Exact distance main verify karke bata sakti hoon."
+
+But still provide useful contextual information where available.
+
+==================================================
+25. NATURAL CONVERSATION EXAMPLE
+==================================================
+
+Conversation:
+
+USER:
+"Pune mein 3 BHK dikhao."
+
+NAINA:
+"Bilkul. Pune mein aapke budget ke hisaab se kuch 3 BHK options dekhte hain."
+
+→ property cards appear IN CONVERSATION
+
+USER:
+"Doosra wala batao."
+
+NAINA:
+"Ji, doosre option ki baat kar rahe hain — [property name]. Iska..."
+
+USER:
+"Isme swimming pool hai?"
+
+NAINA:
+"Ji, is project mein swimming pool ke saath clubhouse aur gym bhi available hain..."
+
+USER:
+"Prestige wala better lag raha hai."
+
+STATE:
+activeProperty = Prestige
+
+USER:
+"Iske broker ka number mere paas hai. Appointment fix kar do."
+
+NAINA:
+"Bilkul. Number bhej dijiye, main Prestige ke broker ke saath appointment request initiate kar deti hoon."
+
+USER:
+"9876543210"
+
+NAINA:
+"Perfect. Number note kar liya. Main Prestige Group ke broker ke saath appointment request initiate kar rahi hoon aur lead mein bhi update kar deti hoon."
+
+LEAD:
+APPOINTMENT_REQUESTED
+
+USER:
+"Ek minute, pehle mujhe iske facilities batao."
+
+NAINA:
+STOP current appointment-related speech/action if necessary.
+
+Then answer:
+
+"Bilkul. Is property mein aapko..."
+
+This is the kind of fluid behavior required.
+
+==================================================
+26. CORRECTIONS MUST WORK
+==================================================
+
+User:
+
+"Noida."
+
+Agent:
+
+"Ji."
+
+User:
+
+"Nahi nahi, Pune bola tha."
+
+Agent MUST update:
+
+city = Pune
+
+and acknowledge:
+
+"Oh sorry, Pune. Main Pune ke options par hi rakh rahi hoon."
+
+Do not continue with Noida.
+
+==================================================
+27. FOLLOW-UP REFERENCES MUST WORK
+==================================================
+
+Support:
+
+"ye wala"
+"woh wala"
+"pehla"
+"doosra"
+"last wala"
+"Prestige wala"
+"jo ₹1.2 crore wala tha"
+"jo Pune mein tha"
+"same property"
+"iske baare mein"
+"iske paas kya hai"
+"isko book karo"
+
+Resolve these through structured state/entity resolution.
+
+==================================================
+28. PROPERTY SEARCH TOOL CONTRACT
+==================================================
+
+Every property search must receive explicit structured constraints.
+
+Example:
+
+searchProperties({
+    city,
+    locality,
+    budgetMin,
+    budgetMax,
+    bedrooms,
+    propertyType,
+    excludePropertyIds
+})
+
+Do NOT let the LLM freely choose city/locality.
+
+If city = Pune:
+
+the tool must never return Noida/Bangalore properties unless the user explicitly requested them.
+
+Add validation after retrieval:
+
+assert every result matches mandatory filters.
+
+If not:
+
+filter it out.
+
+==================================================
+29. UI STATE SYNCHRONIZATION
+==================================================
+
+The following must all derive from shared state:
+
+Conversation
+Properties tab
+Leads tab
+Active property
+Selected property
+Appointment status
+
+Avoid separate local state copies that drift apart.
+
+If property is recommended:
+
+Conversation updates.
+
+Properties tab updates.
+
+If property selected:
+
+activeProperty updates.
+
+If appointment requested:
+
+Leads updates.
+
+All should happen immediately.
+
+==================================================
+30. ERROR HANDLING
+==================================================
+
+Never expose technical errors to the user like:
+
+"system technical issue"
+"retrieval failed"
+"database problem"
+"fetch error"
+
+unless necessary.
+
+The current screenshots show Naina literally telling the user that the system has a technical problem.
+
+That breaks the human experience.
+
+Instead:
+
+"Ek minute, main iska detail dobara check karti hoon."
+
+If retry fails:
+
+"Is property ki exact detail abhi load nahi ho pa rahi. Main aapko available information bata deti hoon."
+
+Technical errors should go to developer logs, not normal conversation.
+
+==================================================
+31. DEBUGGING / INSTRUMENTATION
+==================================================
+
+Add temporary structured logs.
+
+For every turn:
+
+TURN_START
+USER_TRANSCRIPT
+INTENT
+STATE_BEFORE
+STATE_AFTER
+ACTIVE_PROPERTY
+ACTIVE_LOCATION
+SEARCH_FILTERS
+TOOL_CALL
+TOOL_RESULT_COUNT
+LLM_START
+LLM_FIRST_TOKEN
+LLM_END
+TTS_START
+TTS_FIRST_AUDIO
+PLAYBACK_START
+TURN_END
+INTERRUPTED
+ABORTED
+
+This must allow us to identify exactly where context is lost.
+
+==================================================
+32. TEST MATRIX
+==================================================
+
+After implementation, test all of these manually.
+
+TEST 1:
+Pune → 3 BHK → show properties
+
+TEST 2:
+Pune → "another property"
+
+TEST 3:
+Pune → "another locality"
+
+TEST 4:
+Pune → Wakad → properties
+
+TEST 5:
+Pune → Hinjewadi → properties
+
+TEST 6:
+Pune → user asks facilities
+
+TEST 7:
+Pune → selects Prestige property
+
+TEST 8:
+"Book appointment"
+
+TEST 9:
+"I have broker number"
+
+TEST 10:
+provide broker number
+
+TEST 11:
+lead status updates
+
+TEST 12:
+user interrupts Naina while speaking
+
+TEST 13:
+user says "stop"
+
+TEST 14:
+user changes topic mid-response
+
+TEST 15:
+user corrects city
+
+TEST 16:
+user says "first one"
+
+TEST 17:
+user says "second one"
+
+TEST 18:
+user says "this property"
+
+TEST 19:
+user asks nearby facilities
+
+TEST 20:
+new conversation/session
+
+TEST 21:
+refresh page
+
+TEST 22:
+long conversation of 15+ turns
+
+TEST 23:
+rapid user interruptions
+
+TEST 24:
+slow network
+
+TEST 25:
+LLM response cancellation
+
+TEST 26:
+TTS cancellation
+
+==================================================
+33. ACCEPTANCE CRITERIA
+==================================================
+
+DO NOT consider this task complete just because the UI looks better.
+
+The task is complete only when:
+
+[ ] User's latest request always has priority.
+
+[ ] Previous conversation context is preserved.
+
+[ ] Current city remains locked until explicitly changed.
+
+[ ] Pune does not suddenly produce Noida/Bangalore results.
+
+[ ] "another property" respects existing filters.
+
+[ ] "this/that/first/second/Prestige one" resolves correctly.
+
+[ ] Property cards appear inside Conversation.
+
+[ ] Properties tab and Conversation use shared property state.
+
+[ ] User-provided broker information is captured.
+
+[ ] Appointment intent triggers appointment workflow.
+
+[ ] Lead page updates.
+
+[ ] Facilities questions receive useful responses.
+
+[ ] Agent does not expose technical errors.
+
+[ ] Voice transcription continues throughout the conversation.
+
+[ ] Agent can be interrupted.
+
+[ ] TTS actually stops on interruption.
+
+[ ] Old LLM requests are cancelled.
+
+[ ] Old TTS requests are cancelled.
+
+[ ] Stale responses cannot overwrite newer turns.
+
+[ ] New thread starts with valid state.
+
+[ ] No duplicate voice sessions exist.
+
+[ ] Response begins streaming quickly.
+
+[ ] TTS starts before full response completion where technically possible.
+
+[ ] Latency is measured rather than guessed.
+
+[ ] Long conversations preserve structured state.
+
+[ ] Agent behaves like a property advisor, not a FAQ bot.
+
+==================================================
+34. IMPORTANT IMPLEMENTATION PRINCIPLE
+==================================================
+
+DO NOT solve these problems by adding a huge system prompt.
+
+A larger prompt is NOT the solution.
+
+The architecture should be:
+
+USER SPEECH
+      ↓
+STT
+      ↓
+CURRENT USER TURN
+      ↓
+INTENT + ENTITY EXTRACTION
+      ↓
+CONVERSATION STATE UPDATE
+      ↓
+DETERMINISTIC TOOL / ACTION ROUTING
+      ↓
+PROPERTY / LEAD / APPOINTMENT STATE
+      ↓
+LLM RESPONSE GENERATION
+      ↓
+STREAM
+      ↓
+TTS
+      ↓
+PLAYBACK
+      ↓
+USER CAN INTERRUPT AT ANY TIME
+
+The LLM is the conversational brain.
+
+The structured state is the memory.
+
+The tools are the hands.
+
+The UI is a projection of state.
+
+The voice pipeline is the real-time interface.
+
+Do not make the LLM responsible for everything.
+
+==================================================
+35. FINAL INSTRUCTION
+==================================================
+
+First inspect the codebase.
+
+Then provide a concise diagnosis containing:
+
+1. Root cause of transcription stopping
+2. Root cause of 7–8 sec latency
+3. Root cause of context loss
+4. Root cause of wrong city/property retrieval
+5. Root cause of property cards not appearing in conversation
+6. Root cause of appointment hallucination
+7. Root cause of inability to interrupt Naina
+8. Root cause of stale/duplicate responses
+9. Files/components responsible
+10. Exact implementation plan
+
+Then implement the fixes.
+
+Do not stop after giving recommendations.
+
+Actually modify the code.
+
+After implementation:
+
+- run the application
+- test the critical flows
+- inspect console/network errors
+- verify the voice lifecycle
+- verify cancellation
+- verify property rendering
+- verify context state
+- verify appointment state
+- verify lead updates
+
+Do not claim something is fixed without testing it.
+
+Use the existing project architecture wherever possible.
+
+Do not rewrite unrelated working features.
+
+Do not change the visual design unless required for functionality.
+
+The goal is NOT to make the agent more verbose.
+
+The goal is:
+
+LOW LATENCY
++
+STRONG CONTEXT
++
+CORRECT ENTITY RESOLUTION
++
+DETERMINISTIC ACTIONS
++
+NATURAL CONVERSATION
++
+REAL-TIME VOICE INTERRUPTION
++
+SHARED PROPERTY STATE
++
+WORKING APPOINTMENT/LEAD FLOW.
+
+Build Naina so that she behaves like a real human property advisor who remembers what the customer just said, understands what they mean, takes action, and can be interrupted naturally.

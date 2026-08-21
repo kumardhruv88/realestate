@@ -337,6 +337,102 @@ async def get_improvements():
     return {"improvements": await eval_pipeline.get_prompt_improvements()}
 
 
+import re
+
+INTENT_PATTERNS = {
+    'BOOK_APPOINTMENT': [
+        r'appointment', r'book', r'fix kar', r'schedule', r'visit', r'site visit',
+        r'milna hai', r'milwao', r'baat karao'
+    ],
+    'PROVIDE_BROKER_INFO': [
+        r'broker ka number', r'number hai', r'phone hai', r'contact hai',
+        r'[6-9]\d{9}'
+    ],
+    'SHOW_MORE': [
+        r'doosra', r'aur dikhao', r'next', r'another', r'ek aur', r'aur koi',
+        r'show more', r'different'
+    ],
+    'CHANGE_LOCATION': [
+        r'doosri jagah', r'another locality', r'different area', r'ab \w+ mein',
+        r'change karo', r'locality badlo', r'aur koi area'
+    ],
+    'PROPERTY_INFO': [
+        r'facilities', r'amenities', r'pool', r'gym', r'nearby', r'paas kya',
+        r'isme kya', r'school', r'hospital', r'mall', r'connectivity',
+        r'metro', r'distance', r'kitna door', r'kya kya hai'
+    ],
+    'SELECT_PROPERTY': [
+        r'pehla', r'first', r'doosra', r'second', r'teesra', r'third',
+        r'yeh wala', r'ye wala', r'woh wala', r'prestige wala',
+        r'is property', r'isko', r'yahan'
+    ],
+    'CORRECTION': [
+        r'nahi nahi', r'galat', r'actually', r'matlab', r'woh nahi',
+        r'mera matlab', r'suno', r'arre'
+    ],
+    'STOP': [
+        r'\bstop\b', r'\bruko\b', r'\bwait\b', r'ek minute', r'\bbas\b',
+        r'ruk jao', r'sunno', r'hold on'
+    ],
+    'GENERAL_CONVERSATION': []
+}
+
+def detect_intent(user_text: str) -> str:
+    text_lower = user_text.lower()
+    for intent, patterns in INTENT_PATTERNS.items():
+        if intent == 'GENERAL_CONVERSATION':
+            continue
+        for pattern in patterns:
+            if re.search(pattern, text_lower):
+                return intent
+    return 'GENERAL_CONVERSATION'
+
+def extract_entities(user_text: str, current_state: dict) -> dict:
+    """Extract structured entities from user utterance."""
+    entities = {}
+    text_lower = user_text.lower()
+
+    # Phone number
+    phone_match = re.search(r'\b[6-9]\d{9}\b', user_text)
+    if phone_match:
+        entities['broker_phone'] = phone_match.group()
+
+    # City detection
+    cities = {
+        'pune': 'Pune', 'mumbai': 'Mumbai', 'noida': 'Noida',
+        'gurgaon': 'Gurgaon', 'gurugram': 'Gurgaon', 'bangalore': 'Bangalore',
+        'bengaluru': 'Bangalore', 'hyderabad': 'Hyderabad', 'delhi': 'Delhi',
+        'chennai': 'Chennai', 'kolkata': 'Kolkata', 'ahmedabad': 'Ahmedabad'
+    }
+    for key, value in cities.items():
+        if key in text_lower:
+            entities['city'] = value
+            break
+
+    # Correction pattern
+    correction_pattern = r'nahi[,\s]+(?:matlab\s+)?(\w+)\s+(?:bola|kaha|tha)'
+    correction_match = re.search(correction_pattern, text_lower)
+    if correction_match:
+        corrected_city = correction_match.group(1).title()
+        if corrected_city in cities.values():
+            entities['city'] = corrected_city
+            entities['is_correction'] = True
+
+    # BHK
+    bhk_match = re.search(r'(\d)\s*bhk', text_lower)
+    if bhk_match:
+        entities['bedrooms'] = int(bhk_match.group(1))
+
+    # Budget
+    crore_match = re.search(r'(\d+(?:\.\d+)?)\s*crore', text_lower)
+    lakh_match = re.search(r'(\d+(?:\.\d+)?)\s*lakh', text_lower)
+    if crore_match:
+        entities['budget_max'] = float(crore_match.group(1)) * 10000000
+    elif lakh_match:
+        entities['budget_max'] = float(lakh_match.group(1)) * 100000
+
+    return entities
+
 @router.post("/track_turn")
 async def track_turn(body: TrackTurnRequest, request: Request):
     """
@@ -370,9 +466,23 @@ async def track_turn(body: TrackTurnRequest, request: Request):
     agent._extract_preferences_fast(body.user_text)
     agent._update_intent_score(body.user_text, lang_result)
     
-    # We update turn_count here if this tracks user turns, 
-    # but NainaAgent's turn_count is traditionally incremented in process_message.
-    # We can increment it here to represent user turns.
+    # Detect intent and extract entities
+    intent = detect_intent(body.user_text)
+    entities = extract_entities(body.user_text, agent.__dict__)
+
+    if 'city' in entities:
+        agent.preferences['city'] = entities['city']
+    if 'bedrooms' in entities:
+        agent.preferences['bhk'] = entities['bedrooms']
+    if 'budget_max' in entities:
+        agent.preferences['max_budget'] = entities['budget_max']
+    if 'broker_phone' in entities:
+        agent.broker_phone = entities['broker_phone']
+        if getattr(agent, 'pending_action', None) == 'WAITING_FOR_BROKER_PHONE':
+            agent.pending_action = None
+            intent = 'PROVIDE_BROKER_INFO'
+            
+    agent.last_intent = intent
     agent.turn_count += 1
     
     state_processing_ms = round((time.perf_counter() - state_start) * 1000, 2)
@@ -383,15 +493,27 @@ async def track_turn(body: TrackTurnRequest, request: Request):
         f"turn_id={body.turn_id} "
         f"user_text='{body.user_text}' "
         f"language={lang_result.primary} "
-        f"intent_score={agent.intent_score} "
-        f"state_processing_ms={state_processing_ms}ms "
-        f"total_request_ms={total_ms}ms"
+        f"intent={intent} "
+        f"state_processing_ms={state_processing_ms}ms"
     )
     
     return {
         "status": "success",
         "turn_id": body.turn_id,
-        "state": agent.get_safe_authoritative_state(body.session_id)
+        "state": {
+            "city": agent.preferences.get("city"),
+            "locality_hint": agent.preferences.get("locality_hint", ""),
+            "intent": intent,
+            "entities": entities,
+            "selected_property_id": getattr(agent, "selected_property_id", None),
+            "broker_phone_captured": bool(getattr(agent, "broker_phone", None)),
+            "appointment_status": getattr(agent, "appointment_status", "NONE"),
+            "pending_action": getattr(agent, "pending_action", None),
+            "turn_count": agent.turn_count,
+            "bhk": agent.preferences.get("bhk"),
+            "budget_max": agent.preferences.get("max_budget"),
+            "is_correction": entities.get("is_correction", False),
+        }
     }
 
 @router.post("/select_property", dependencies=[Depends(rate_limit_dependency)])
