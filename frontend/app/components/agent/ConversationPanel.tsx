@@ -29,6 +29,7 @@ interface ConversationPanelProps {
   onAppointmentConfirmed?: (details: any) => void;
   selectedPropertyId?: string | null;
   onPropertySelect?: (prop: Property) => void;
+  sessionId?: string;
 }
 
 // Derive session leads from messages
@@ -48,8 +49,9 @@ function deriveSessionLeads(messages: ConversationMessage[]) {
 }
 
 // Memoized message bubble
-const MessageBubble = memo(({ msg, onRate, onBookVisit, onAppointmentConfirmed, selectedPropertyId, onPropertySelect }: {
+const MessageBubble = memo(({ msg, sessionId, onRate, onBookVisit, onAppointmentConfirmed, selectedPropertyId, onPropertySelect }: {
   msg: ConversationMessage;
+  sessionId?: string;
   onRate?: (messageId: string, rating: 'up' | 'down') => void;
   onBookVisit?: (prop: Property) => void;
   onAppointmentConfirmed?: (details: any) => void;
@@ -123,6 +125,7 @@ const MessageBubble = memo(({ msg, onRate, onBookVisit, onAppointmentConfirmed, 
         )}
         <AppointmentFlow
           property={msg.appointmentProperty}
+          sessionId={sessionId}
           onConfirmed={onAppointmentConfirmed}
         />
       </div>
@@ -193,7 +196,7 @@ const GreetingCard = memo(() => (
 GreetingCard.displayName = 'GreetingCard';
 
 export default function ConversationPanel({
-  activeTab, setActiveTab, messages, properties, onRate, onBookVisit, onAppointmentConfirmed, selectedPropertyId, onPropertySelect
+  activeTab, setActiveTab, messages, properties, sessionId, onRate, onBookVisit, onAppointmentConfirmed, selectedPropertyId, onPropertySelect
 }: ConversationPanelProps) {
   const transcriptEndRef = useRef<HTMLDivElement>(null);
   const sessionLeads = deriveSessionLeads(messages);
@@ -323,6 +326,7 @@ export default function ConversationPanel({
                 <MessageBubble
                   key={msg.id}
                   msg={msg}
+                  sessionId={sessionId}
                   onRate={onRate}
                   onBookVisit={onBookVisit}
                   onAppointmentConfirmed={onAppointmentConfirmed}

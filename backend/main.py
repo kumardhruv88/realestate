@@ -63,7 +63,7 @@ app.add_middleware(
         "CORS_ORIGINS", "http://localhost:3000,http://localhost:6453"
     ).split(","),
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_methods=["*"],
     allow_headers=["*"],
     expose_headers=["X-Request-ID"]
 )

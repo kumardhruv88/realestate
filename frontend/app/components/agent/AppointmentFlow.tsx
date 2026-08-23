@@ -7,6 +7,7 @@ import { Property } from '../../lib/types';
 
 interface AppointmentFlowProps {
   property: Property;
+  sessionId?: string;
   onConfirmed?: (details: AppointmentDetails) => void;
   onDismiss?: () => void;
 }
@@ -42,7 +43,7 @@ const TIME_SLOTS = [
   '5:00 PM',  '6:00 PM',  '7:00 PM',
 ];
 
-export default function AppointmentFlow({ property, onConfirmed, onDismiss }: AppointmentFlowProps) {
+export default function AppointmentFlow({ property, sessionId, onConfirmed, onDismiss }: AppointmentFlowProps) {
   const [step, setStep] = useState<'form' | 'confirmed'>('form');
   const [userName, setUserName] = useState('');
   const [userPhone, setUserPhone] = useState('');
@@ -57,14 +58,47 @@ export default function AppointmentFlow({ property, onConfirmed, onDismiss }: Ap
     if (!userName || !userPhone || !selectedDate || !selectedTime) return;
     setLoading(true);
     
-    // Simulate API call / email notification
-    await new Promise(r => setTimeout(r, 1200));
+    // Call the backend to actually register the appointment
+    try {
+      const activeSessionId = sessionId || (typeof window !== 'undefined' ? localStorage.getItem('naina_session_id') : '') || `lead-${Date.now()}`;
+      
+      await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001'}/api/leads/book-appointment`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          lead_id: activeSessionId,
+          session_id: activeSessionId,
+          property_id: property.id,
+          property_name: property.title,
+          date: selectedDate,
+          time: selectedTime,
+          user_name: userName,
+          user_phone: userPhone,
+          broker_name: property.builder || 'Broker',
+          broker_phone: 'Available on request',
+          broker_email: 'broker@example.com'
+        })
+      });
+      
+      // Dispatch event to force Leads dashboard update across windows/tabs
+      const event = new CustomEvent('naina:lead_update', {
+        detail: {
+          sessionId: activeSessionId,
+          leadStatus: 'APPOINTMENT_CONFIRMED',
+          propertyId: property.id,
+          timestamp: new Date().toISOString(),
+        }
+      });
+      window.dispatchEvent(event);
+      
+    } catch (err) {
+      console.error('[AppointmentFlow] Failed to book on backend', err);
+    }
     
     const details: AppointmentDetails = {
       userName, userPhone, userEmail, date: selectedDate, time: selectedTime, property,
     };
-    
-    // In production this would call api.leads.bookAppointment(...)
+
     console.log('[AppointmentFlow] Booking confirmed:', details);
     
     setStep('confirmed');

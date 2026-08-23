@@ -281,7 +281,7 @@ export default function AgentPage() {
   const allMessages: ConversationMessage[] = [
     ...geminiAgent.messages
       .sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime())
-      .map(m => ({ ...m, type: 'text' as const })),
+      .map(m => ({ ...m, type: m.type || 'text' })),
     ...visionMessages,
   ].sort((a, b) => new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime());
 
@@ -464,6 +464,7 @@ export default function AgentPage() {
             setActiveTab={setActiveTab}
             messages={allMessages}
             properties={mergedProperties}
+            sessionId={geminiAgent.conversationId}
             onRate={geminiAgent.rateMessage}
             selectedPropertyId={geminiAgent.selectedPropertyId}
             onPropertySelect={geminiAgent.selectProperty as any}
