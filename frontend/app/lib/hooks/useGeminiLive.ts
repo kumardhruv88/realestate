@@ -183,6 +183,7 @@ interface ConversationState {
   };
   lastUserIntent: string;
   pendingAction: string | null;
+  isCorrection: boolean;
 }
 
 interface GeminiLiveHookReturn {
@@ -290,6 +291,7 @@ export function useGeminiLive(
     lead: { status: 'NEW', propertyId: '', notes: '' },
     lastUserIntent: '',
     pendingAction: null,
+    isCorrection: false,
   });
 
   // VAD & Playback refs
@@ -305,18 +307,6 @@ export function useGeminiLive(
   const processMsgRef = useRef<((data: any) => Promise<void>) | null>(null);
   const handleToolCallRef = useRef<((callId: string, name: string, args: Record<string, any>) => Promise<void>) | null>(null);
 
-  // Keep displayPropsRef in sync for tool calls
-  useEffect(() => {
-    displayPropsRef.current = displayProperties;
-  }, [displayProperties]);
-
-  useEffect(() => {
-    processMsgRef.current = processMsg;
-  }, [processMsg]);
-
-  useEffect(() => {
-    handleToolCallRef.current = handleToolCall;
-  }, [handleToolCall]);
 
   // ── Audio: Play PCM from Gemini ───────────────────────────────────────
   const stopAllAudio = useCallback(() => {
@@ -797,11 +787,11 @@ export function useGeminiLive(
         setSelectedPropertyId(target.id);
 
         conversationStateRef.current.activeProperty = {
-          propertyId: target.id,
-          propertyName: target.title,
-          developer: target.builder,
-          city: target.city,
-          locality: target.locality || target.location,
+          propertyId: target.id ?? '',
+          propertyName: target.title ?? '',
+          developer: target.builder ?? '',
+          city: target.city ?? '',
+          locality: (target.locality || target.location) ?? '',
         };
         conversationStateRef.current.lead.status = 'PROPERTY_INTERESTED';
         conversationStateRef.current.lead.propertyId = target.id;
@@ -1072,11 +1062,11 @@ export function useGeminiLive(
               const found = localState.shownProperties.find(p => p.id === backendState.selected_property_id);
               if (found) {
                 localState.activeProperty = {
-                  propertyId: found.id,
-                  propertyName: found.title,
-                  developer: found.builder,
-                  city: found.city,
-                  locality: found.locality || found.location,
+                  propertyId: found.id ?? '',
+                  propertyName: found.title ?? '',
+                  developer: found.builder ?? '',
+                  city: found.city ?? '',
+                  locality: (found.locality || found.location) ?? '',
                 };
               }
             }
@@ -1393,6 +1383,19 @@ export function useGeminiLive(
     // Tell Gemini booking is confirmed so it can acknowledge
     sendText(`Booking confirmed for ${prop.title} on ${date} at ${time}`);
   }, [bookingProperty, sendText]);
+
+  // Keep displayPropsRef in sync for tool calls
+  useEffect(() => {
+    displayPropsRef.current = displayProperties;
+  }, [displayProperties]);
+
+  useEffect(() => {
+    processMsgRef.current = processMsg;
+  }, [processMsg]);
+
+  useEffect(() => {
+    handleToolCallRef.current = handleToolCall;
+  }, [handleToolCall]);
 
   return {
     voiceState, messages, displayProperties, isConnected,

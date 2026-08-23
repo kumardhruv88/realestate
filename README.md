@@ -1,84 +1,207 @@
-# Naina — India's AI Property Advisor
-
-A premium B2C real estate platform powered by AI voice assistance. Built with editorial luxury design and multilingual support for the Indian market.
-
-## Project Structure
-
-```
-realestate/
-├── frontend/          # Next.js 16 App Router frontend
-│   ├── app/
-│   │   ├── components/    # All UI components
-│   │   │   ├── home/     # Homepage sections
-│   │   │   ├── layout/   # Navbar, Footer
-│   │   │   └── ui/       # Primitive components
-│   │   ├── lib/          # Types, mock data, utils
-│   │   ├── properties/   # Property listings page
-│   │   ├── property/     # Property detail [id]
-│   │   ├── cities/       # City browser
-│   │   ├── market/       # Market trends
-│   │   └── agent/        # Naina voice agent
-└── backend/          # FastAPI backend (Phase 2)
-```
-
-## Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| Frontend | Next.js 16, TypeScript, Tailwind v4 |
-| Animations | Framer Motion |
-| Icons | Lucide React |
-| Voice | Google Gemini Live API |
-| LLM | Groq (LLaMA 3.3 70b) |
-| Knowledge Base | ChromaDB + sentence-transformers |
-| Deployment | Vercel (frontend) + HF Spaces (backend) |
-
-## Design System
-
-**Colors:**
-- `--bg-primary: #F2EDE6` — warm linen / main background
-- `--bg-dark: #1A1A18` — near-black for dark sections
-- `--text-accent: #B5481A` — rust/terracotta for CTAs and italic highlights
-
-**Typography:**
-- Headings: Playfair Display (serif, bold)
-- Body: Inter (sans-serif)
-- Labels: Inter 500, 0.12em letter-spacing, uppercase
-
-## Getting Started
-
-### Frontend (Phase 1)
-
-```bash
-cd frontend
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000)
-
-### Backend (Phase 2 — TBD)
-
-```bash
-cd backend
-pip install -r requirements.txt
-uvicorn main:app --reload
-```
-
-## Homepage Sections
-
-| § | Section | Description |
-|---|---------|-------------|
-| 01 | HERO | Full-viewport with animated voice orb |
-| 02 | STATS | 12,000+ Properties · 28 Cities · ₹200Cr+ |
-| 03 | TICKER | Auto-scrolling property category tags |
-| 04 | FEATURED | Curated property grid |
-| 05 | NAINA INTRO | Dark section introducing the AI advisor |
-| 06 | HOW IT WORKS | 4-step process grid |
-| 07 | CITIES | Photo grid of 8 major cities |
-| 08 | MARKET SNAPSHOT | Real-time price trends and data |
-| 09 | TESTIMONIALS | Animated quote carousel |
-| 10 | CTA | Lead capture form |
+<div align="center">
+  <img src="https://via.placeholder.com/1200x300/F2EDE6/B5481A?text=Naina+-+AI+Property+Advisor" alt="Naina Banner" />
+  
+  <h1>Naina — India's AI Property Advisor</h1>
+  <p><b>A premium B2C real estate platform powered by state-of-the-art Multimodal AI voice assistance.</b></p>
+  <p><i>Built with editorial luxury design, fluid animations, and real-time backend synchronization for the Indian market.</i></p>
+</div>
 
 ---
 
-*Powered by AI. Built for India.*
+## 🚀 Overview
+Naina redefines the property search experience by integrating a native, real-time voice AI assistant directly into a high-end editorial UI. Instead of clicking through endless filters, users simply talk to Naina in **English, Hindi, or Hinglish**. She searches the database, presents properties visually in the chat, answers semantic queries about the real estate market, and can seamlessly book site visits.
+
+---
+
+## 🏗️ System Architecture & Workflow
+
+### 1. High-Level Architecture
+Naina operates on a decoupled architecture where a React-based frontend orchestrates the native WebSocket connection to Google's Gemini Multimodal Live API, while falling back to a Python FastAPI backend for secure data retrieval and RAG (Retrieval-Augmented Generation).
+
+```mermaid
+graph TD
+    subgraph Client [Frontend - Next.js 16]
+        UI[Luxury UI & Framer Motion]
+        AgentUI[Conversation Panel & Voice Orb]
+        VoiceHook[useGeminiLive WebSocket Hook]
+    end
+
+    subgraph Backend [Backend - FastAPI]
+        API[REST API Routers]
+        RAG[Knowledge Base Engine]
+        DB[(ChromaDB Vector Store)]
+        Mock[(Mock Real Estate Data)]
+    end
+
+    subgraph AI_Providers [AI Cloud Providers]
+        Gemini[Google Gemini 2.0 Flash\nMultimodal Live API]
+        Groq[Groq LLaMA 3.3 70B\nFast Inference]
+    end
+
+    UI <--> AgentUI
+    AgentUI <--> VoiceHook
+    
+    %% AI connections
+    VoiceHook <==>|Raw PCM Audio + Tool Calls| Gemini
+    API <-->|Text Generation / Semantic Routing| Groq
+    
+    %% Backend connections
+    VoiceHook <-->|Property Search & Lead Sync| API
+    API <--> RAG
+    RAG <--> DB
+    API <--> Mock
+
+    classDef frontend fill:#f2ede6,stroke:#b5481a,stroke-width:2px,color:#1a1a18
+    classDef backend fill:#1a1a18,stroke:#b5481a,stroke-width:2px,color:#f2ede6
+    classDef ai fill:#b5481a,stroke:#1a1a18,stroke-width:2px,color:#f2ede6
+    
+    class Client,UI,AgentUI,VoiceHook frontend
+    class Backend,API,RAG,DB,Mock backend
+    class AI_Providers,Gemini,Groq ai
+```
+
+---
+
+### 2. Real-Time Multimodal Voice Pipeline
+Unlike traditional chatbots that rely on slow Text-to-Speech (TTS) and Speech-to-Text (STT) pipelines, Naina uses **Native Audio Streaming**. Raw audio chunks are sent directly to the model, and the model responds with raw audio chunks, achieving ultra-low latency.
+
+```mermaid
+sequenceDiagram
+    participant User
+    participant Browser as Client (Web Audio API)
+    participant Gemini as Gemini 2.0 Flash (WebSocket)
+    participant Server as FastAPI Backend
+
+    User->>Browser: Speaks ("Mujhe 3BHK dikhao Gurgaon mein")
+    Browser->>Gemini: Streams raw PCM16 Audio Chunks (Base64)
+    
+    Note over Gemini: Natively processes audio, understands intent, transcribes text.
+    Gemini-->>Browser: Yields input transcription (Hinglish)
+    Gemini->>Browser: Initiates Tool Call `search_properties(city="Gurgaon", bhk=3)`
+    
+    Browser->>Server: POST /api/agent/search
+    Server-->>Browser: Returns property JSON data
+    
+    Browser->>Gemini: Sends Tool Response (Property Context)
+    Browser->>Browser: Injects Property Carousel into Chat UI
+    
+    Note over Gemini: Synthesizes response natively based on Tool Response
+    Gemini->>Browser: Streams raw PCM16 Audio Response
+    Browser-->>User: Plays Naina's voice ("Ye rahe kuch 3BHK options...")
+```
+
+---
+
+### 3. Dynamic UI Behavior & State Synchronization
+The chat interface is fully dynamic. The AI acts as an orchestrator for the UI itself.
+
+- **Multimodal UI Injection**: When Gemini triggers a tool call (e.g., `search_properties` or `show_booking_form`), the frontend immediately catches this and renders rich React components (like a `PropertyCarousel` or `AppointmentFlow`) directly into the chat transcript as "messages".
+- **Cross-Component Reactivity**: When an appointment is booked inside the chat panel, a custom DOM event (`naina:lead_update`) is dispatched. The Leads Dashboard listens to this event and instantaneously updates its UI without a page refresh.
+- **State Overrides**: The frontend maintains an authoritative JSON state of the user's current city, budget, and selected properties.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Listening
+    
+    Listening --> Thinking : User speaks (VAD threshold crossed)
+    Thinking --> ToolExecution : Intent requires data (Search/Book)
+    Thinking --> Speaking : Direct conversational response
+    
+    ToolExecution --> UI_Update : Inject custom React component
+    UI_Update --> Speaking : Send data to AI to verbalize
+    
+    Speaking --> Listening : AI finishes audio playback
+```
+
+---
+
+## ✨ Core Features
+
+* 🎙️ **Voice-First Navigation:** Use natural Hinglish to search, filter, and compare properties. 
+* ⚡ **Ultra-Low Latency:** Powered by Google's Gemini 2.0 Flash Multimodal Live API, avoiding TTS/STT roundtrip lag.
+* 🎨 **Editorial Luxury Design:** A sleek, warm, and highly animated interface inspired by luxury magazines, featuring Framer Motion micro-interactions.
+* 📊 **Real-Time Dashboard:** Leads and appointments booked by the AI instantly synchronize with the broker dashboard.
+* 🧠 **Semantic Knowledge Base:** Integrated with ChromaDB, allowing the agent to answer deep market questions (e.g. "What is the RERA carpet area rule?").
+
+---
+
+## 🛠️ Technology Stack
+
+| Layer | Technology | Purpose |
+|-------|-----------|---------|
+| **Frontend Framework** | Next.js 16 (App Router) | Core React framework and routing |
+| **Styling** | Tailwind CSS v4 | Utility-first styling with custom theme tokens |
+| **Animations** | Framer Motion | Smooth layout transitions and micro-animations |
+| **Voice AI** | Gemini 2.0 Flash | Native multimodal bidirectional WebSocket streaming |
+| **Backend API** | FastAPI (Python) | High-performance async REST API |
+| **Fast LLM** | Groq (LLaMA 3.3 70b) | Lightning-fast text generation for non-voice tasks |
+| **Vector Database** | ChromaDB | Local vector store for RAG / Knowledge Base |
+| **Embeddings** | sentence-transformers | Generating semantic vectors for documents |
+
+---
+
+## 📂 Project Structure
+
+```text
+realestate/
+├── frontend/                     # Next.js Application
+│   ├── app/
+│   │   ├── agent/                # Main Voice Assistant UI
+│   │   ├── components/           
+│   │   │   ├── agent/            # Chat Bubbles, Carousels, Appointment UI
+│   │   │   ├── home/             # Landing page sections
+│   │   │   ├── layout/           # Navbar, Footer
+│   │   │   └── ui/               # Primitive reusable components
+│   │   └── lib/
+│   │       ├── hooks/            # useGeminiLive.ts (Core WebSockets), useLeads.ts
+│   │       └── ...               # Types, utils, mock data
+│   └── public/                   # Static assets
+│
+└── backend/                      # Python FastAPI Application
+    ├── main.py                   # Server entrypoint and API routes
+    ├── data/
+    │   ├── chroma/               # ChromaDB persistence directory
+    │   └── conversation/         # Predefined intents and agent personas
+    └── requirements.txt          # Python dependencies
+```
+
+---
+
+## 💻 Getting Started
+
+### 1. Frontend Setup
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open [http://localhost:3000](http://localhost:3000)
+
+### 2. Backend Setup (Phase 2 API)
+
+```bash
+cd backend
+python -m venv venv
+source venv/bin/activate  # Or `venv\Scripts\activate` on Windows
+pip install -r requirements.txt
+python -m uvicorn main:app --reload --port 8001
+```
+
+### 3. Environment Variables
+
+**Frontend (`frontend/.env.local`):**
+```env
+NEXT_PUBLIC_GEMINI_API_KEY=your_gemini_api_key
+NEXT_PUBLIC_API_URL=http://localhost:8001
+```
+
+**Backend (`backend/.env`):**
+```env
+GROQ_API_KEY=your_groq_api_key
+```
+
+---
+<div align="center">
+  <i>Powered by AI. Built for India.</i>
+</div>
