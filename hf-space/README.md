@@ -3,31 +3,24 @@ title: Elena Real Estate API
 emoji: 🏠
 colorFrom: indigo
 colorTo: purple
-sdk: docker
+sdk: gradio
+sdk_version: "5.0.0"
+app_file: app.py
 pinned: false
 license: mit
-short_description: Elena AI Real Estate backend - FastAPI server
+short_description: Elena AI Real Estate backend - FastAPI + Gradio
 ---
 
 # Elena Real Estate Backend API
 
-FastAPI backend powering Elena, an AI real estate voice agent.
+FastAPI backend powering Elena, an AI real estate voice agent. Deployed using Gradio SDK (free CPU Basic tier).
 
-## Endpoints
+## Setup
 
-- `GET /health` — Health check
-- `GET /api/properties` — Property search
-- `GET /api/market` — Market intelligence  
-- `POST /api/agent/chat` — Chat with Elena
-- `GET /api/leads` — Lead management
-- `GET /api/knowledge` — Knowledge base articles
+Set these in Space **Settings → Variables and Secrets**:
 
-## Environment Variables
-
-Set these in the HuggingFace Space **Settings → Variables and Secrets**:
-
-| Variable | Description |
-|----------|-------------|
-| `GROQ_API_KEY` | Groq API key for LLM |
+| Variable | Value |
+|----------|-------|
+| `GROQ_API_KEY` | Your Groq API key |
 | `CORS_ORIGINS` | Your Vercel frontend URL |
-| `ENV` | Set to `production` |
+| `ENV` | `production` |

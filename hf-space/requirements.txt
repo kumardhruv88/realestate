@@ -1,0 +1,12 @@
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+python-dotenv==1.0.1
+groq==0.11.0
+numpy==1.26.4
+pydantic==2.9.2
+httpx==0.27.2
+websockets==13.1
+aiofiles==24.1.0
+python-multipart==0.0.12
+cachetools==5.3.3
+gradio==5.0.0
