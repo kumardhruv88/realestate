@@ -11,6 +11,6 @@ services:
       - key: ENV
         value: production
       - key: CORS_ORIGINS
-        value: https://realestate-one-nu.vercel.app,http://localhost:6453,http://localhost:3000
+        value: https://realestate-one-nu.vercel.app,https://realestate-git-main-dhruv-kumars-projects-9ad5b6c1.vercel.app,http://localhost:6453,http://localhost:3000
       - key: GROQ_API_KEY
         sync: false
