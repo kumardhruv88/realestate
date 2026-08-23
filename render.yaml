@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: elena-realestate-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    plan: free
+    envVars:
+      - key: ENV
+        value: production
+      - key: CORS_ORIGINS
+        value: https://realestate-one-nu.vercel.app,http://localhost:6453,http://localhost:3000
+      - key: GROQ_API_KEY
+        sync: false
