@@ -116,7 +116,7 @@ export default function VoiceOrb3D({ state, realtimeAmplitude = 0 }: VoiceOrb3DP
     const pointLight = new THREE.PointLight(0xB5481A, 2.5, 8);
     scene.add(pointLight);
 
-    // Main orb — custom shader
+    // Main orb â€” custom shader
     const uniforms = {
       uTime: { value: 0 },
       uAmplitude: { value: 0.06 },
@@ -162,7 +162,7 @@ export default function VoiceOrb3D({ state, realtimeAmplitude = 0 }: VoiceOrb3DP
     const particles = new THREE.Points(particleGeo, particleMat);
     scene.add(particles);
 
-    // Animation loop — throttled to 30fps when idle to reduce CPU/GPU load
+    // Animation loop â€” throttled to 30fps when idle to reduce CPU/GPU load
     let currentAmplitude = 0.06;
     let currentRingSpeed = 0.3;
     let lastFrameTime = 0;
@@ -226,7 +226,7 @@ export default function VoiceOrb3D({ state, realtimeAmplitude = 0 }: VoiceOrb3DP
     <div
       ref={mountRef}
       style={{ width: 360, height: 360, maxWidth: '100%', margin: '0 auto', cursor: 'default' }}
-      aria-label="Naina voice orb visualization"
+      aria-label="Elena voice orb visualization"
     />
   );
 }

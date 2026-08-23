@@ -2,7 +2,7 @@
 
 @import "tailwindcss";
 
-/* ─── Design Tokens ─────────────────────────────────── */
+/* â”€â”€â”€ Design Tokens â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 :root {
   --bg-primary: #F2EDE6;
   --bg-dark: #1A1A18;
@@ -16,7 +16,7 @@
   --font-sans: 'Inter', system-ui, sans-serif;
 }
 
-/* ─── Base Reset ─────────────────────────────────────── */
+/* â”€â”€â”€ Base Reset â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -37,14 +37,14 @@ body {
   line-height: 1.6;
 }
 
-/* When agent page is active — lock body scroll */
+/* When agent page is active â€” lock body scroll */
 body.agent-page-active {
   overflow: hidden;
   height: 100vh;
 }
 
 
-/* ─── Typography ─────────────────────────────────────── */
+/* â”€â”€â”€ Typography â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-serif);
   font-weight: 700;
@@ -55,7 +55,7 @@ h1, h2, h3, h4, h5, h6 {
 .font-serif { font-family: var(--font-serif); }
 .font-sans  { font-family: var(--font-sans); }
 
-/* ─── Section Label Utility ──────────────────────────── */
+/* â”€â”€â”€ Section Label Utility â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .section-label {
   font-family: var(--font-sans);
   font-size: 0.7rem;
@@ -65,7 +65,7 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-muted);
 }
 
-/* ─── Button Base ────────────────────────────────────── */
+/* â”€â”€â”€ Button Base â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -113,13 +113,13 @@ h1, h2, h3, h4, h5, h6 {
   color: var(--text-primary);
 }
 
-/* ─── Divider ────────────────────────────────────────── */
+/* â”€â”€â”€ Divider â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .divider {
   border: none;
   border-top: 1px solid var(--border);
 }
 
-/* ─── Marquee / Ticker ───────────────────────────────── */
+/* â”€â”€â”€ Marquee / Ticker â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 @keyframes marquee {
   0%   { transform: translateX(0); }
   100% { transform: translateX(-50%); }
@@ -140,7 +140,7 @@ h1, h2, h3, h4, h5, h6 {
   animation-play-state: paused;
 }
 
-/* ─── Voice Orb ──────────────────────────────────────── */
+/* â”€â”€â”€ Voice Orb â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 @keyframes orb-pulse {
   0%, 100% { transform: scale(1);   opacity: 0.6; }
   50%       { transform: scale(1.12); opacity: 0.2; }
@@ -161,19 +161,19 @@ h1, h2, h3, h4, h5, h6 {
   50%       { transform: scale(0.95); }
 }
 
-/* ─── Waveform ───────────────────────────────────────── */
+/* â”€â”€â”€ Waveform â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 @keyframes wave-bar {
   0%, 100% { height: 8px;  }
   50%       { height: 40px; }
 }
 
-/* ─── Scroll-reveal base ─────────────────────────────── */
+/* â”€â”€â”€ Scroll-reveal base â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .reveal {
   opacity: 0;
   transform: translateY(60px);
 }
 
-/* ─── Property Card ──────────────────────────────────── */
+/* â”€â”€â”€ Property Card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .property-card {
   border: 1px solid var(--border);
   border-radius: 2px;
@@ -185,7 +185,7 @@ h1, h2, h3, h4, h5, h6 {
   border-color: var(--text-accent);
 }
 
-/* ─── Input underline style ──────────────────────────── */
+/* â”€â”€â”€ Input underline style â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .input-underline {
   background: transparent;
   border: none;
@@ -211,11 +211,11 @@ select.input-underline option {
   color: var(--white);
 }
 
-/* ─── Responsive Grids ───────────────────────────────── */
+/* â”€â”€â”€ Responsive Grids â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 @media (max-width: 768px) {
   .hero-grid       { grid-template-columns: 1fr !important; }
   .stats-grid      { grid-template-columns: 1fr !important; }
-  .naina-grid      { grid-template-columns: 1fr !important; gap: 3rem !important; }
+  .elena-grid      { grid-template-columns: 1fr !important; gap: 3rem !important; }
   .cta-grid        { grid-template-columns: 1fr !important; gap: 3rem !important; }
   .city-grid       { grid-template-columns: repeat(2, 1fr) !important; }
   .footer-grid     { grid-template-columns: repeat(2, 1fr) !important; }
@@ -250,7 +250,7 @@ select.input-underline option {
   .footer-grid { grid-template-columns: 1fr !important; }
 }
 
-/* ─── Agent Panel Performance ──────────────────────────── */
+/* â”€â”€â”€ Agent Panel Performance â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .agent-left-panel {
   position: sticky;
   top: 0;
@@ -276,7 +276,7 @@ select.input-underline option {
   border-radius: 2px;
 }
 
-/* ─── 3D CSS Orb (replaces Three.js) ──────────────────── */
+/* â”€â”€â”€ 3D CSS Orb (replaces Three.js) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .orb-scene {
   display: flex;
   align-items: center;
@@ -423,7 +423,7 @@ select.input-underline option {
   100% { transform: scale(1.6); opacity: 0; }
 }
 
-/* ─── Waveform bars (kept for fallback / secondary use) ── */
+/* â”€â”€â”€ Waveform bars (kept for fallback / secondary use) â”€â”€ */
 .waveform-container {
   display: flex;
   align-items: center;
@@ -480,7 +480,7 @@ select.input-underline option {
   50%       { height: 60px; }
 }
 
-/* ─── Blinking cursor for streaming text ─────────────── */
+/* â”€â”€â”€ Blinking cursor for streaming text â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .streaming-cursor {
   display: inline-block;
   width: 2px;
@@ -495,7 +495,7 @@ select.input-underline option {
   50%, 100% { opacity: 0; }
 }
 
-/* ─── Mic button pulse ring ──────────────────────────── */
+/* â”€â”€â”€ Mic button pulse ring â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .mic-btn-listening::after {
   content: '';
   position: absolute;
@@ -509,7 +509,7 @@ select.input-underline option {
   100% { transform: scale(1.9); opacity: 0; }
 }
 
-/* ─── Market ticker rust strip ───────────────────────── */
+/* â”€â”€â”€ Market ticker rust strip â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .market-ticker-strip {
   background: var(--text-accent);
   overflow: hidden;
@@ -521,7 +521,7 @@ select.input-underline option {
   animation: marquee 30s linear infinite;
 }
 
-/* ─── Notification toast ─────────────────────────────── */
+/* â”€â”€â”€ Notification toast â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .notification-toast {
   width: 320px;
   background: var(--bg-primary);
@@ -534,7 +534,7 @@ select.input-underline option {
   pointer-events: all;
 }
 
-/* ─── Property carousel inline ───────────────────────── */
+/* â”€â”€â”€ Property carousel inline â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .prop-carousel-scroll {
   overflow-x: auto;
   display: flex;
@@ -544,7 +544,7 @@ select.input-underline option {
 }
 .prop-carousel-scroll::-webkit-scrollbar { display: none; }
 
-/* ─── Appointment form inline ────────────────────────── */
+/* â”€â”€â”€ Appointment form inline â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .appt-date-pill {
   border: 1px solid var(--border);
   padding: 6px 14px;
@@ -579,7 +579,7 @@ select.input-underline option {
   color: white;
 }
 
-/* ─── Walk score bar ─────────────────────────────────── */
+/* â”€â”€â”€ Walk score bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .score-bar-track {
   height: 3px;
   background: var(--border);
@@ -592,7 +592,7 @@ select.input-underline option {
   transition: width 1.2s ease;
 }
 
-/* ─── Responsive overrides ───────────────────────────── */
+/* â”€â”€â”€ Responsive overrides â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 @media (max-width: 900px) {
   .agent-left-panel {
     position: relative;
@@ -618,7 +618,7 @@ body.agent-page-active .back-to-top {
   display: none !important;
 }
 
-/* ─── Page transition should not clip agent page ─────── */
+/* â”€â”€â”€ Page transition should not clip agent page â”€â”€â”€â”€â”€â”€â”€ */
 body.agent-page-active .page-transition-wrapper {
   height: 100vh;
   overflow: hidden;

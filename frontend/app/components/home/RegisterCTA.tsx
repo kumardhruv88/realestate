@@ -19,8 +19,8 @@ export default function RegisterCTA() {
     'Hyderabad', 'Chennai', 'Kolkata', 'Ahmedabad', 'Other',
   ];
   const budgets = [
-    'Under ₹30 Lakhs', '₹30–60 Lakhs', '₹60 Lakhs–1 Cr',
-    '₹1–2 Cr', '₹2–5 Cr', '₹5 Cr+',
+    'Under â‚¹30 Lakhs', 'â‚¹30â€“60 Lakhs', 'â‚¹60 Lakhsâ€“1 Cr',
+    'â‚¹1â€“2 Cr', 'â‚¹2â€“5 Cr', 'â‚¹5 Cr+',
   ];
 
   const labelStyle: React.CSSProperties = {
@@ -82,8 +82,8 @@ export default function RegisterCTA() {
                 maxWidth: '400px',
               }}
             >
-              Leave your details and Naina will reach out to understand your
-              needs — no sales pressure, no spam. Just clarity.
+              Leave your details and Elena will reach out to understand your
+              needs â€” no sales pressure, no spam. Just clarity.
             </p>
           </motion.div>
 
@@ -112,7 +112,7 @@ export default function RegisterCTA() {
                   We&apos;ll be in touch.
                 </div>
                 <p className="section-label" style={{ color: 'rgba(255,255,255,0.35)' }}>
-                  Naina will call you within 24 hours.
+                  Elena will call you within 24 hours.
                 </p>
               </div>
             ) : (
@@ -179,7 +179,7 @@ export default function RegisterCTA() {
                   className="btn btn-rust"
                   style={{ width: '100%', justifyContent: 'center' }}
                 >
-                  Connect with Naina →
+                  Connect with Elena â†’
                 </button>
               </form>
             )}

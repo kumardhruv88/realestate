@@ -126,7 +126,7 @@ async def create_lead(lead: LeadCreate):
         if existing_lead["property_id"] != lead.property_id:
             existing_lead["activities"].append({
                 "type": "inquiry_update",
-                "message": f"Updated inquiry via Naina for {lead.property_name}",
+                "message": f"Updated inquiry via Elena for {lead.property_name}",
                 "timestamp": datetime.now().isoformat()
             })
             
@@ -140,7 +140,7 @@ async def create_lead(lead: LeadCreate):
     lead_dict["updated_at"] = datetime.now().isoformat()
     lead_dict["activities"] = [{
         "type": "inquiry",
-        "message": f"New inquiry via Naina for {lead.property_name}",
+        "message": f"New inquiry via Elena for {lead.property_name}",
         "timestamp": datetime.now().isoformat()
     }]
     
@@ -170,7 +170,7 @@ async def update_lead(lead_id: str, update: LeadUpdate):
     # Add activity
     lead["activities"].append({
         "type": "status_change",
-        "message": f"Status: {old_status} → {update.status}",
+        "message": f"Status: {old_status} â†’ {update.status}",
         "timestamp": datetime.now().isoformat()
     })
     

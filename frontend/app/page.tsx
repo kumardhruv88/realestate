@@ -2,7 +2,7 @@ import HeroSection from './components/home/HeroSection';
 import StatsBar from './components/home/StatsBar';
 import MarqueeTicker from './components/home/MarqueeTicker';
 import FeaturedProperties from './components/home/FeaturedProperties';
-import NainaIntro from './components/home/NainaIntro';
+import ElenaIntro from './components/home/ElenaIntro';
 import HowItWorks from './components/home/HowItWorks';
 import CityGrid from './components/home/CityGrid';
 import MarketSnapshot from './components/home/MarketSnapshot';
@@ -23,34 +23,34 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* § 01 — HERO */}
+      {/* Â§ 01 â€” HERO */}
       <HeroSection />
 
-      {/* § 02 — STATS */}
+      {/* Â§ 02 â€” STATS */}
       <StatsBar />
 
-      {/* § 03 — TICKER */}
+      {/* Â§ 03 â€” TICKER */}
       <MarqueeTicker />
 
-      {/* § 04 — FEATURED PROPERTIES */}
+      {/* Â§ 04 â€” FEATURED PROPERTIES */}
       <FeaturedProperties properties={featured} />
 
-      {/* § 05 — NAINA INTRO */}
-      <NainaIntro />
+      {/* Â§ 05 â€” ELENA INTRO */}
+      <ElenaIntro />
 
-      {/* § 06 — HOW IT WORKS */}
+      {/* Â§ 06 â€” HOW IT WORKS */}
       <HowItWorks />
 
-      {/* § 07 — CITY GRID */}
+      {/* Â§ 07 â€” CITY GRID */}
       <CityGrid />
 
-      {/* § 08 — MARKET SNAPSHOT */}
+      {/* Â§ 08 â€” MARKET SNAPSHOT */}
       <MarketSnapshot />
 
-      {/* § 09 — TESTIMONIALS */}
+      {/* Â§ 09 â€” TESTIMONIALS */}
       <TestimonialsSection />
 
-      {/* § 10 — REGISTER CTA */}
+      {/* Â§ 10 â€” REGISTER CTA */}
       <RegisterCTA />
     </>
   );

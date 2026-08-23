@@ -2,7 +2,7 @@
 
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { Message, DisplayProperty } from '../types';
-import { buildCompressedSystemPrompt } from '../nainaPromptBuilder';
+import { buildCompressedSystemPrompt } from '../elenaPromptBuilder';
 import { conversationStore } from '../conversationStore';
 import { buildStateOverrideMessage } from '../stateOverrideBuilder';
 
@@ -14,13 +14,13 @@ const OUT_SAMPLE_RATE = 24000;
 const IN_SAMPLE_RATE = 16000;
 const BUFFER_SIZE = 512;
 
-// VAD thresholds — tuned for Indian room acoustics
+// VAD thresholds â€” tuned for Indian room acoustics
 const VAD_SPEECH_THRESHOLD = 0.02;
 const VAD_SILENCE_MS = 500;   // Reduced from 2000 for UI state only
 const VAD_MIN_SPEECH_MS = 200;   // ignore very short sounds
 
 // Tool definitions for function calling
-const NAINA_TOOLS = [{
+const ELENA_TOOLS = [{
   functionDeclarations: [
     {
       name: 'search_properties',
@@ -105,7 +105,7 @@ const NAINA_TOOLS = [{
 export type GeminiVoiceState =
   'idle' | 'connecting' | 'listening' | 'speaking' | 'thinking' | 'error';
 
-// ── Helper to prevent duplicate overlaps in transcriptions ────────────
+// â”€â”€ Helper to prevent duplicate overlaps in transcriptions â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function mergeOverlappingText(oldText: string, newText: string): string {
   if (!oldText) return newText;
   if (!newText) return oldText;
@@ -129,13 +129,13 @@ function mergeOverlappingText(oldText: string, newText: string): string {
 function transliterateHindi(text: string): string {
   if (!text) return text;
   const devMap: Record<string, string> = {
-    'अ': 'a', 'आ': 'aa', 'इ': 'i', 'ई': 'ee', 'उ': 'u', 'ऊ': 'oo', 'ए': 'e', 'ऐ': 'ai', 'ओ': 'o', 'औ': 'au',
-    'क': 'k', 'ख': 'kh', 'ग': 'g', 'घ': 'gh', 'च': 'ch', 'छ': 'chh', 'ज': 'j', 'झ': 'jh',
-    'ट': 't', 'ठ': 'th', 'ड': 'd', 'ढ': 'dh', 'ण': 'n', 'त': 't', 'थ': 'th', 'द': 'd', 'ध': 'dh', 'न': 'n',
-    'प': 'p', 'फ': 'ph', 'ब': 'b', 'भ': 'bh', 'म': 'm', 'य': 'y', 'र': 'r', 'ल': 'l', 'व': 'v',
-    'श': 'sh', 'ष': 'sh', 'स': 's', 'ह': 'h', 'क्ष': 'ksh', 'त्र': 'tr', 'ज्ञ': 'gy',
-    'ा': 'a', 'ि': 'i', 'ी': 'ee', 'ु': 'u', 'ू': 'oo', 'े': 'e', 'ै': 'ai', 'ो': 'o', 'ौ': 'au', 'ं': 'n', 'ँ': 'n', '्': '',
-    '।': '.', '॥': '.'
+    'à¤…': 'a', 'à¤†': 'aa', 'à¤‡': 'i', 'à¤ˆ': 'ee', 'à¤‰': 'u', 'à¤Š': 'oo', 'à¤': 'e', 'à¤': 'ai', 'à¤“': 'o', 'à¤”': 'au',
+    'à¤•': 'k', 'à¤–': 'kh', 'à¤—': 'g', 'à¤˜': 'gh', 'à¤š': 'ch', 'à¤›': 'chh', 'à¤œ': 'j', 'à¤': 'jh',
+    'à¤Ÿ': 't', 'à¤ ': 'th', 'à¤¡': 'd', 'à¤¢': 'dh', 'à¤£': 'n', 'à¤¤': 't', 'à¤¥': 'th', 'à¤¦': 'd', 'à¤§': 'dh', 'à¤¨': 'n',
+    'à¤ª': 'p', 'à¤«': 'ph', 'à¤¬': 'b', 'à¤­': 'bh', 'à¤®': 'm', 'à¤¯': 'y', 'à¤°': 'r', 'à¤²': 'l', 'à¤µ': 'v',
+    'à¤¶': 'sh', 'à¤·': 'sh', 'à¤¸': 's', 'à¤¹': 'h', 'à¤•à¥à¤·': 'ksh', 'à¤¤à¥à¤°': 'tr', 'à¤œà¥à¤ž': 'gy',
+    'à¤¾': 'a', 'à¤¿': 'i', 'à¥€': 'ee', 'à¥': 'u', 'à¥‚': 'oo', 'à¥‡': 'e', 'à¥ˆ': 'ai', 'à¥‹': 'o', 'à¥Œ': 'au', 'à¤‚': 'n', 'à¤': 'n', 'à¥': '',
+    'à¥¤': '.', 'à¥¥': '.'
   };
   return text.replace(/[\u0900-\u097F]/g, char => devMap[char] || char);
 }
@@ -207,7 +207,7 @@ interface GeminiLiveHookReturn {
 
 // After updating lead status in conversationStateRef, dispatch a custom event
 const dispatchLeadUpdate = (sessionId: string, leadStatus: string, propertyId: string, brokerPhone?: string) => {
-  const event = new CustomEvent('naina:lead_update', {
+  const event = new CustomEvent('elena:lead_update', {
     detail: {
       sessionId,
       leadStatus,
@@ -225,7 +225,7 @@ export function useGeminiLive(
   allProperties: any[] = []
 ): GeminiLiveHookReturn {
 
-  // ── State ─────────────────────────────────────────────────────────────
+  // â”€â”€ State â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const [voiceState, setVoiceState] = useState<GeminiVoiceState>('idle');
   const [messages, setMessages] = useState<Message[]>([]);
   const [displayProperties, setDisplayProperties] = useState<DisplayProperty[]>([]);
@@ -236,7 +236,7 @@ export function useGeminiLive(
   const [bookingProperty, setBookingProperty] = useState<DisplayProperty | null>(null);
   const [selectedPropertyId, setSelectedPropertyId] = useState<string | null>(null);
 
-  // ── Refs ──────────────────────────────────────────────────────────────
+  // â”€â”€ Refs â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const wsRef = useRef<WebSocket | null>(null);
   const setupDoneRef = useRef(false);
   const inputCtxRef = useRef<AudioContext | null>(null);
@@ -249,8 +249,8 @@ export function useGeminiLive(
   const reconnectCountRef = useRef<number>(0);
   const reconnectTimerRef = useRef<NodeJS.Timeout | null>(null);
   const sessionIdRef = useRef<string>(`conv_${Date.now()}`);
-  const currentNainaMsgRef = useRef<string>('');
-  const nainaMsgIdRef = useRef<string>('');
+  const currentElenaMsgRef = useRef<string>('');
+  const elenaMsgIdRef = useRef<string>('');
   const userMsgIdRef = useRef<string>('');
   const displayPropsRef = useRef<DisplayProperty[]>([]);
   const ratingsRef = useRef<Record<string, 'up' | 'down'>>({});
@@ -308,7 +308,7 @@ export function useGeminiLive(
   const handleToolCallRef = useRef<((callId: string, name: string, args: Record<string, any>) => Promise<void>) | null>(null);
 
 
-  // ── Audio: Play PCM from Gemini ───────────────────────────────────────
+  // â”€â”€ Audio: Play PCM from Gemini â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const stopAllAudio = useCallback(() => {
     // Invalidate turn first (from Phase 4)
     currentTurnIdRef.current = `turn_${Date.now()}_interrupted`;
@@ -388,15 +388,15 @@ export function useGeminiLive(
     };
   }, []);
 
-  // ── Messages ──────────────────────────────────────────────────────────
-  const addOrUpdateNainaMsg = useCallback((text: string) => {
+  // â”€â”€ Messages â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  const addOrUpdateElenaMsg = useCallback((text: string) => {
     const cleanText = transliterateHindi(text.trim());
     if (!cleanText) return;
 
     setMessages(prev => {
-      if (nainaMsgIdRef.current) {
+      if (elenaMsgIdRef.current) {
         return prev.map(m => {
-          if (m.id === nainaMsgIdRef.current) {
+          if (m.id === elenaMsgIdRef.current) {
             if (cleanText === m.content || m.content.endsWith(cleanText)) return m;
             if (cleanText.startsWith(m.content)) return { ...m, content: cleanText, timestamp: new Date() };
             return { ...m, content: `${m.content} ${cleanText}`.trim(), timestamp: new Date() };
@@ -404,9 +404,9 @@ export function useGeminiLive(
           return m;
         });
       }
-      const id = `naina_${Date.now()}`;
-      nainaMsgIdRef.current = id;
-      return [...prev, { id, role: 'naina', content: cleanText, timestamp: new Date() }];
+      const id = `elena_${Date.now()}`;
+      elenaMsgIdRef.current = id;
+      return [...prev, { id, role: 'elena', content: cleanText, timestamp: new Date() }];
     });
   }, []);
 
@@ -430,14 +430,14 @@ export function useGeminiLive(
     });
   }, []);
 
-  // ── Rating (like/dislike) ─────────────────────────────────────────────
+  // â”€â”€ Rating (like/dislike) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const rateMessage = useCallback((messageId: string, rating: 'up' | 'down') => {
     ratingsRef.current[messageId] = rating;
     // Store for eval pipeline
     conversationStore.addRating(sessionIdRef.current, messageId, rating);
   }, []);
 
-  // ── Audio Pipeline Cleanup ────────────────────────────────────────────
+  // â”€â”€ Audio Pipeline Cleanup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const cleanupAudioPipeline = useCallback(() => {
     if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
     if (vadSilenceTimerRef.current) clearTimeout(vadSilenceTimerRef.current);
@@ -472,7 +472,7 @@ export function useGeminiLive(
     }
   }, []);
 
-  // ── Disconnect ────────────────────────────────────────────────────────
+  // â”€â”€ Disconnect â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const disconnect = useCallback(() => {
     cleanupAudioPipeline();
     setupDoneRef.current = false;
@@ -483,7 +483,7 @@ export function useGeminiLive(
     setAmplitude(0);
   }, []);
 
-  // ── Tool Call Handler ─────────────────────────────────────────────────
+  // â”€â”€ Tool Call Handler â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleToolCall = useCallback(async (
     callId: string,
     name: string,
@@ -571,7 +571,7 @@ export function useGeminiLive(
           const pCity = (p.city || '').toLowerCase();
           const matchedCity = [...acceptedCities].some(ac => pCity.includes(ac) || ac.includes(pCity));
           if (!matchedCity) {
-            console.error('[SEARCH] City constraint violation — removing:', p.title, p.city);
+            console.error('[SEARCH] City constraint violation â€” removing:', p.title, p.city);
           }
         });
         filtered = filtered.filter(p => {
@@ -619,7 +619,7 @@ export function useGeminiLive(
       } else {
         const top4 = filtered.slice(0, 4).map((p, i) => ({ ...p, index: i + 1, id: p.id || `mock-${i}` }));
 
-        console.log('[SEARCH] Final results for city:', args.city, '→', top4.map(p => `${p.title} (${p.city})`));
+        console.log('[SEARCH] Final results for city:', args.city, 'â†’', top4.map(p => `${p.title} (${p.city})`));
 
         // Verify all results match the requested city (defensive check)
         const cityMismatches = top4.filter(p => {
@@ -640,24 +640,24 @@ export function useGeminiLive(
           ...top4.filter(p => !conversationStateRef.current.discussedProperties.find(d => d.id === p.id))
         ];
 
-        // Attach properties to the active Naina message (or create one if it doesn't exist)
+        // Attach properties to the active Elena message (or create one if it doesn't exist)
         setMessages(prev => {
-          // If Naina already has an active message bubble, attach properties to it
-          if (nainaMsgIdRef.current) {
+          // If Elena already has an active message bubble, attach properties to it
+          if (elenaMsgIdRef.current) {
             return prev.map(m =>
-              m.id === nainaMsgIdRef.current
+              m.id === elenaMsgIdRef.current
                 ? { ...m, properties: top4, type: 'carousel' as const }
                 : m
             );
           }
           // Otherwise create one
-          const id = `naina_${Date.now()}`;
-          nainaMsgIdRef.current = id;
+          const id = `elena_${Date.now()}`;
+          elenaMsgIdRef.current = id;
           return [
             ...prev,
             {
               id,
-              role: 'naina' as const,
+              role: 'elena' as const,
               content: '',
               properties: top4,
               type: 'carousel' as const,
@@ -891,7 +891,7 @@ export function useGeminiLive(
 
       result = { success: true };
 
-      // Let Naina finish speaking the farewell message, then disconnect cleanly
+      // Let Elena finish speaking the farewell message, then disconnect cleanly
       setTimeout(() => {
         disconnect();
       }, 3000);
@@ -910,9 +910,9 @@ export function useGeminiLive(
         },
       }));
     }
-  }, [addOrUpdateNainaMsg, playPCM, disconnect]);
+  }, [addOrUpdateElenaMsg, playPCM, disconnect]);
 
-  // ── Message processor ─────────────────────────────────────────────────
+  // â”€â”€ Message processor â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const processMsg = useCallback(async (data: any) => {
 
     // Setup complete
@@ -927,7 +927,7 @@ export function useGeminiLive(
 
         if (hasStartedRef.current) {
           // It's a reconnect/resume
-          msg = '[CONVERSATION RESUMED — CONTINUE THE EXISTING CONVERSATION. DO NOT GREET AGAIN.]\n';
+          msg = '[CONVERSATION RESUMED â€” CONTINUE THE EXISTING CONVERSATION. DO NOT GREET AGAIN.]\n';
           try {
             const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001'}/api/agent/state/${sessionIdRef.current}`);
             if (res.ok) {
@@ -968,20 +968,20 @@ export function useGeminiLive(
       if (part.inlineData?.data) playPCM(part.inlineData.data);
     }
 
-    // Output transcription (what Naina actually said out loud)
+    // Output transcription (what Elena actually said out loud)
     const outTx = data.serverContent?.outputTranscription?.text;
     if (outTx?.trim()) {
       if (latencyMetricsRef.current.first_output_transcript === 0) {
         latencyMetricsRef.current.first_output_transcript = Date.now();
       }
       userMsgIdRef.current = ''; // User turn finished
-      addOrUpdateNainaMsg(outTx.trim());
+      addOrUpdateElenaMsg(outTx.trim());
     }
 
     // Input transcription (what user actually said)
     const inTx = data.serverContent?.inputTranscription?.text;
     if (inTx?.trim()) {
-      // New user turn starts — invalidate all previous async work
+      // New user turn starts â€” invalidate all previous async work
       currentTurnIdRef.current = `turn_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
       console.log('[TURN] New turn started:', currentTurnIdRef.current);
 
@@ -996,7 +996,7 @@ export function useGeminiLive(
         latencyMetricsRef.current.first_input_transcript = Date.now();
       }
       setVoiceState('thinking'); // visually indicates processing to user
-      nainaMsgIdRef.current = ''; // Naina turn finished
+      elenaMsgIdRef.current = ''; // Elena turn finished
       addUserMsg(inTx.trim());
 
       // Extract phone number if present
@@ -1025,7 +1025,7 @@ export function useGeminiLive(
       currentUtteranceRef.current = mergeOverlappingText(currentUtteranceRef.current, inTx.trim());
     }
 
-    // Turn complete — finalize message, reset for next
+    // Turn complete â€” finalize message, reset for next
     if (data.serverContent?.turnComplete) {
       latencyMetricsRef.current.turn_complete = Date.now();
       userMsgIdRef.current = '';
@@ -1115,21 +1115,21 @@ export function useGeminiLive(
     if (data.serverContent?.interrupted) {
       console.log('[BARGE-IN] Gemini detected user interruption');
       stopAllAudio();
-      // Reset message refs so next Naina response starts a fresh message bubble
-      nainaMsgIdRef.current = '';
-      currentNainaMsgRef.current = '';
+      // Reset message refs so next Elena response starts a fresh message bubble
+      elenaMsgIdRef.current = '';
+      currentElenaMsgRef.current = '';
     }
 
-    // FUNCTION CALLS — process all
+    // FUNCTION CALLS â€” process all
     if (data.toolCall?.functionCalls) {
       for (const call of data.toolCall.functionCalls) {
         handleToolCallRef.current?.(call.id, call.name, call.args ?? {});
       }
     }
 
-  }, [playPCM, stopAllAudio, addOrUpdateNainaMsg, addUserMsg, handleToolCall]);
+  }, [playPCM, stopAllAudio, addOrUpdateElenaMsg, addUserMsg, handleToolCall]);
 
-  // ── VAD: Voice Activity Detection ─────────────────────────────────────
+  // â”€â”€ VAD: Voice Activity Detection â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const handleVAD = useCallback((rms: number) => {
     const isSpeaking = rms > VAD_SPEECH_THRESHOLD;
 
@@ -1146,7 +1146,7 @@ export function useGeminiLive(
     }
 
     if (!isSpeaking && vadSpeakingRef.current) {
-      // Silence detected — start countdown for UI update ONLY
+      // Silence detected â€” start countdown for UI update ONLY
       if (!vadSilenceTimerRef.current) {
         vadSilenceTimerRef.current = setTimeout(() => {
           vadSpeakingRef.current = false;
@@ -1158,9 +1158,9 @@ export function useGeminiLive(
   }, []);
 
 
-  // ── Connect ───────────────────────────────────────────────────────────
+  // â”€â”€ Connect â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const connect = useCallback(async () => {
-    if (!apiKey) { console.error('[Naina] No API key'); return; }
+    if (!apiKey) { console.error('[Elena] No API key'); return; }
     if (wsRef.current?.readyState === WebSocket.OPEN) return;
 
     // GUARANTEE NO DUPLICATE AUDIO PIPELINES
@@ -1195,7 +1195,7 @@ export function useGeminiLive(
     wsRef.current = ws;
 
     ws.onopen = async () => {
-      console.log('[Naina] WS open');
+      console.log('[Elena] WS open');
 
       // Get mic
       let stream: MediaStream;
@@ -1211,7 +1211,7 @@ export function useGeminiLive(
         });
         streamRef.current = stream;
       } catch (err) {
-        console.error('[Naina] Mic denied:', err);
+        console.error('[Elena] Mic denied:', err);
         setVoiceState('error');
         ws.close();
         return;
@@ -1231,7 +1231,7 @@ export function useGeminiLive(
             },
           },
           systemInstruction: { parts: [{ text: systemPrompt }] },
-          tools: NAINA_TOOLS,
+          tools: ELENA_TOOLS,
           outputAudioTranscription: {},
           inputAudioTranscription: {},
         },
@@ -1260,7 +1260,7 @@ export function useGeminiLive(
         const rms = Math.sqrt(sum / raw.length);
         handleVAD(rms);
 
-        // Encode and send — Gemini server handles echo cancellation
+        // Encode and send â€” Gemini server handles echo cancellation
         const pcm16 = new Int16Array(raw.length);
         for (let i = 0; i < raw.length; i++) {
           pcm16[i] = Math.max(-0x8000, Math.min(0x7FFF, raw[i] * 0x7FFF));
@@ -1301,11 +1301,11 @@ export function useGeminiLive(
     };
 
     ws.onerror = (e) => {
-      console.error('[Naina] WS error:', e);
+      console.error('[Elena] WS error:', e);
     };
 
     ws.onclose = (e) => {
-      console.log(`[Naina] WS closed: ${e.code} ${e.reason}`);
+      console.log(`[Elena] WS closed: ${e.code} ${e.reason}`);
       setIsConnected(false);
       setVoiceState('idle');
       setupDoneRef.current = false;
@@ -1314,14 +1314,14 @@ export function useGeminiLive(
       if (e.code !== 1000 && reconnectCountRef.current < 5) {
         const delay = Math.min(1000 * Math.pow(2, reconnectCountRef.current), 30000);
         reconnectCountRef.current++;
-        console.log(`[Naina] Reconnecting in ${delay}ms (attempt ${reconnectCountRef.current})`);
+        console.log(`[Elena] Reconnecting in ${delay}ms (attempt ${reconnectCountRef.current})`);
         reconnectTimerRef.current = setTimeout(() => connect(), delay);
       }
     };
   }, [apiKey, processMsg, handleVAD, cleanupAudioPipeline]);
 
 
-  // ── Select property (called from UI click) ──────────────────────────────
+  // â”€â”€ Select property (called from UI click) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const selectProperty = useCallback(async (property: any) => {
     setSelectedPropertyId(property.id);
     try {
@@ -1334,11 +1334,11 @@ export function useGeminiLive(
     } catch (e) { console.error('[selectProperty]', e); }
   }, []);
 
-  // ── Send text message ─────────────────────────────────────────────────
+  // â”€â”€ Send text message â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const sendText = useCallback((text: string) => {
     if (!text.trim()) return;
     if (wsRef.current?.readyState !== WebSocket.OPEN) {
-      console.warn('[Naina] Cannot send text: WebSocket is not open');
+      console.warn('[Elena] Cannot send text: WebSocket is not open');
       return;
     }
     addUserMsg(text);
@@ -1353,7 +1353,7 @@ export function useGeminiLive(
 
 
 
-  // ── Confirm booking (called from BookingForm UI) ───────────────────────
+  // â”€â”€ Confirm booking (called from BookingForm UI) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const confirmBooking = useCallback(async (
     name: string, phone: string, date: string, time: string
   ) => {

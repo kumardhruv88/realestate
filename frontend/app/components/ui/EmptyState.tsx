@@ -28,7 +28,7 @@ export function EmptyState({ title, subtitle, action }: EmptyStateProps) {
             href="/agent"
             className="font-inter text-sm font-medium text-[var(--accent-rust)] hover:underline transition-all"
           >
-            Ask Naina to find properties &rarr;
+            Ask Elena to find properties &rarr;
           </Link>
         </div>
       )}

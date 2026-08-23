@@ -18,7 +18,7 @@ const CATEGORIES: { id: KnowledgeArticle['category']; label: string }[] = [
 const articles: KnowledgeArticle[] = [
   {
     id: 'ka-001', category: 'buying-guide', title: 'First Home Buyer\'s Complete Checklist',
-    preview: 'Everything you need to know before signing your first property agreement — from budget planning to possession handover.',
+    preview: 'Everything you need to know before signing your first property agreement â€” from budget planning to possession handover.',
     readTimeMin: 8, content: '',
   },
   {
@@ -28,7 +28,7 @@ const articles: KnowledgeArticle[] = [
   },
   {
     id: 'ka-003', category: 'buying-guide', title: 'How to Negotiate Property Price Like a Pro',
-    preview: 'Proven negotiation tactics used by experienced buyers — from timing your offer to leveraging market data.',
+    preview: 'Proven negotiation tactics used by experienced buyers â€” from timing your offer to leveraging market data.',
     readTimeMin: 5, content: '',
   },
   {
@@ -38,7 +38,7 @@ const articles: KnowledgeArticle[] = [
   },
   {
     id: 'ka-005', category: 'legal-rera', title: 'Sale Agreement vs Sale Deed: Key Differences',
-    preview: 'Understanding the two most critical legal documents in a property transaction — what to check before signing each.',
+    preview: 'Understanding the two most critical legal documents in a property transaction â€” what to check before signing each.',
     readTimeMin: 7, content: '',
   },
   {
@@ -48,7 +48,7 @@ const articles: KnowledgeArticle[] = [
   },
   {
     id: 'ka-007', category: 'home-loans', title: 'Home Loan Eligibility Calculator: What Banks Actually Check',
-    preview: 'Beyond CIBIL score — the 7 factors banks use to determine your loan eligibility, and how to improve each one before applying.',
+    preview: 'Beyond CIBIL score â€” the 7 factors banks use to determine your loan eligibility, and how to improve each one before applying.',
     readTimeMin: 8, content: '',
   },
   {
@@ -58,7 +58,7 @@ const articles: KnowledgeArticle[] = [
   },
   {
     id: 'ka-009', category: 'home-loans', title: 'Pradhan Mantri Awas Yojana (PMAY): Are You Eligible?',
-    preview: 'Up to ₹2.67 lakh subsidy is available for first-time homebuyers. Check eligibility criteria, income slabs, and application process.',
+    preview: 'Up to â‚¹2.67 lakh subsidy is available for first-time homebuyers. Check eligibility criteria, income slabs, and application process.',
     readTimeMin: 6, content: '',
   },
   {
@@ -73,12 +73,12 @@ const articles: KnowledgeArticle[] = [
   },
   {
     id: 'ka-012', category: 'nri-buying', title: 'TDS for NRI Property Buyers: What You Need to Know',
-    preview: '20–30% TDS applies when purchasing property from an NRI. Here is how to calculate, deduct, and deposit TDS correctly.',
+    preview: '20â€“30% TDS applies when purchasing property from an NRI. Here is how to calculate, deduct, and deposit TDS correctly.',
     readTimeMin: 7, content: '',
   },
   {
     id: 'ka-013', category: 'glossary', title: 'Real Estate Glossary: 80 Terms Every Buyer Must Know',
-    preview: 'From carpet area to FSI, OC certificate to encumbrance — a complete plain-English glossary of Indian real estate terminology.',
+    preview: 'From carpet area to FSI, OC certificate to encumbrance â€” a complete plain-English glossary of Indian real estate terminology.',
     readTimeMin: 15, content: '',
   },
   {
@@ -98,7 +98,7 @@ const articles: KnowledgeArticle[] = [
   },
   {
     id: 'ka-017', category: 'city-guides', title: 'Bangalore IT Corridors: Best Areas for IT Professionals',
-    preview: 'Whitefield, Sarjapur, HSR Layout, Electronic City — where to buy based on your office location, commute time, and rental yield.',
+    preview: 'Whitefield, Sarjapur, HSR Layout, Electronic City â€” where to buy based on your office location, commute time, and rental yield.',
     readTimeMin: 9, content: '',
   },
   {
@@ -126,12 +126,12 @@ export default function KnowledgePage() {
 
         {/* Header */}
         <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} style={{ marginBottom: '4rem' }}>
-          <span className="section-label" style={{ display: 'block', marginBottom: '1rem' }}>§ KNOWLEDGE BASE</span>
+          <span className="section-label" style={{ display: 'block', marginBottom: '1rem' }}>Â§ KNOWLEDGE BASE</span>
           <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(2.5rem, 5vw, 4rem)', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.02em', margin: '0 0 1rem' }}>
             India Real Estate <em style={{ color: 'var(--text-accent)' }}>Guide.</em>
           </h1>
           <p style={{ fontFamily: 'var(--font-sans)', fontSize: '0.95rem', color: 'var(--text-muted)', maxWidth: '560px', lineHeight: 1.65, margin: 0 }}>
-            Everything you need to know about buying, financing, and investing in Indian real estate — written by experts, verified by data.
+            Everything you need to know about buying, financing, and investing in Indian real estate â€” written by experts, verified by data.
           </p>
         </motion.div>
 
@@ -171,14 +171,14 @@ export default function KnowledgePage() {
           ))}
         </motion.div>
 
-        {/* Ask Naina CTA */}
+        {/* Ask Elena CTA */}
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} style={{ marginTop: '5rem', borderTop: '1px solid var(--border)', paddingTop: '3rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '2rem' }}>
           <div>
             <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.5rem', color: 'var(--text-primary)', marginBottom: '0.5rem' }}>Still have questions?</div>
-            <p style={{ fontFamily: 'var(--font-sans)', fontSize: '0.85rem', color: 'var(--text-muted)', margin: 0 }}>Ask Naina in Hindi, English, or Hinglish — she can explain any concept from this guide.</p>
+            <p style={{ fontFamily: 'var(--font-sans)', fontSize: '0.85rem', color: 'var(--text-muted)', margin: 0 }}>Ask Elena in Hindi, English, or Hinglish â€” she can explain any concept from this guide.</p>
           </div>
           <Link href="/agent" style={{ fontFamily: 'var(--font-sans)', fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', backgroundColor: 'var(--bg-dark)', color: 'var(--white)', padding: '1rem 2.5rem', textDecoration: 'none' }}>
-            Ask Naina →
+            Ask Elena â†’
           </Link>
         </motion.div>
       </div>

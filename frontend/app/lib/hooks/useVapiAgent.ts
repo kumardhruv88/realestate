@@ -39,7 +39,7 @@ export function useVapiAgent(properties: any[] = []) {
       if (message.type === "transcript" && message.transcriptType === "final") {
         setMessages((prev) => [...prev, {
           id: Math.random().toString(36).substring(7),
-          role: message.role === 'user' ? 'user' : 'naina',
+          role: message.role === 'user' ? 'user' : 'elena',
           content: message.transcript,
           timestamp: new Date()
         }]);
@@ -66,15 +66,15 @@ export function useVapiAgent(properties: any[] = []) {
 
     try {
       await vapiRef.current?.start({
-        name: "Naina",
-        firstMessage: "Namaste! Main Naina. Aapko kis tarah ki property dekhni hai aaj?",
+        name: "Elena",
+        firstMessage: "Namaste! Main Elena. Aapko kis tarah ki property dekhni hai aaj?",
         model: {
           provider: "openai",
           model: "gpt-4o",
           messages: [
             {
               role: "system",
-              content: `You are Naina, a highly experienced luxury real estate agent in India. You speak in a very warm, conversational, and natural Indian accent. You must understand and speak Hinglish (a mix of Hindi and English) fluently. Keep responses concise (1-2 sentences max). Be extremely helpful, casual, polite, and highly intelligent.
+              content: `You are Elena, a highly experienced luxury real estate agent in India. You speak in a very warm, conversational, and natural Indian accent. You must understand and speak Hinglish (a mix of Hindi and English) fluently. Keep responses concise (1-2 sentences max). Be extremely helpful, casual, polite, and highly intelligent.
 
 Here are the properties currently available for the user:
 ${JSON.stringify(properties.map(p => ({ title: p.title, price: p.priceLabel, bhk: p.bhk, city: p.city, description: p.description })).slice(0, 10))}

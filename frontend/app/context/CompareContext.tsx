@@ -27,7 +27,7 @@ export function CompareProvider({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     try {
-      const stored = localStorage.getItem('naina_compare');
+      const stored = localStorage.getItem('elena_compare');
       if (stored) setCompareList(JSON.parse(stored));
     } catch {}
     setMounted(true);
@@ -35,7 +35,7 @@ export function CompareProvider({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     if (mounted) {
-      localStorage.setItem('naina_compare', JSON.stringify(compareList));
+      localStorage.setItem('elena_compare', JSON.stringify(compareList));
     }
   }, [compareList, mounted]);
 

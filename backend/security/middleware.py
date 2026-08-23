@@ -4,7 +4,7 @@ import time
 import logging
 import json
 
-logger = logging.getLogger("naina.security")
+logger = logging.getLogger("elena.security")
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
@@ -48,7 +48,7 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
         duration = (time.time() - start) * 1000
         logger.info(
             f"{request.method} {request.url.path} "
-            f"→ {response.status_code} "
+            f"â†’ {response.status_code} "
             f"[{duration:.0f}ms]"
         )
         

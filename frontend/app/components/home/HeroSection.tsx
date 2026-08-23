@@ -32,7 +32,7 @@ export default function HeroSection() {
         }}
       >
         <span className="section-label" style={{ color: 'var(--text-muted)' }}>
-          § 01 / HERO
+          Â§ 01 / HERO
         </span>
         <span className="section-label" style={{ color: 'var(--text-muted)' }}>
           FIND YOUR HOME
@@ -87,16 +87,16 @@ export default function HeroSection() {
               marginBottom: '2.5rem',
             }}
           >
-            Talk to Naina — India&apos;s first multilingual AI property advisor.
+            Talk to Elena â€” India&apos;s first multilingual AI property advisor.
             Available in Hindi, English, and every language in between.
           </p>
 
           <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
             <Link href="/agent" className="btn btn-rust">
-              Talk to Naina →
+              Talk to Elena â†’
             </Link>
             <Link href="/properties" className="btn btn-outlined-dark">
-              Browse Properties →
+              Browse Properties â†’
             </Link>
           </div>
 
@@ -114,7 +114,7 @@ export default function HeroSection() {
             {[
               { num: '12,000+', label: 'Verified Listings' },
               { num: '28', label: 'Cities' },
-              { num: '4.9 ★', label: 'User Rating' },
+              { num: '4.9 â˜…', label: 'User Rating' },
             ].map((item) => (
               <div key={item.label}>
                 <div
@@ -252,7 +252,7 @@ function VoiceOrb() {
         }}
       >
         <span className="section-label" style={{ color: 'var(--text-muted)' }}>
-          Naina is listening
+          Elena is listening
         </span>
       </div>
     </div>

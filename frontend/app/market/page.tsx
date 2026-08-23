@@ -74,7 +74,7 @@ export default function MarketPage() {
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '4rem', flexWrap: 'wrap', gap: '2rem' }}>
           <div>
-            <span className="section-label" style={{ display: 'block', marginBottom: '1rem' }}>§ 05 / MARKET INTELLIGENCE</span>
+            <span className="section-label" style={{ display: 'block', marginBottom: '1rem' }}>Â§ 05 / MARKET INTELLIGENCE</span>
             <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(2.5rem, 5vw, 4rem)', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.02em', margin: 0 }}>
               Market <em style={{ color: 'var(--text-accent)' }}>Trends.</em>
             </h1>
@@ -107,7 +107,7 @@ export default function MarketPage() {
                 <div style={{ color: 'var(--text-muted)', opacity: 0.5 }}>{stat.icon}</div>
               </div>
               <div style={{ fontFamily: 'var(--font-serif)', fontSize: '2rem', color: 'var(--text-primary)', marginBottom: '0.5rem' }}>
-                {i === 0 ? '₹' : ''}{stat.value}
+                {i === 0 ? 'â‚¹' : ''}{stat.value}
               </div>
               <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.82rem', color: stat.change.startsWith('+') ? 'var(--text-accent)' : 'var(--text-muted)' }}>
                 {stat.change}
@@ -122,7 +122,7 @@ export default function MarketPage() {
             <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '2rem', color: 'var(--text-primary)', margin: 0 }}>
               24-Month Price Trend
             </h2>
-            <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.72rem', color: 'var(--text-muted)', letterSpacing: '0.06em' }}>{activeCity} · Price per sq.ft.</span>
+            <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.72rem', color: 'var(--text-muted)', letterSpacing: '0.06em' }}>{activeCity} Â· Price per sq.ft.</span>
           </div>
           <motion.div key={activeCity + '-chart'} initial={{ opacity: 0 }} animate={{ opacity: 1 }}
             style={{ height: '380px', width: '100%', border: '1px solid var(--border)', padding: '2rem' }}>
@@ -220,7 +220,7 @@ export default function MarketPage() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2.5rem' }}>
             <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '2rem', color: 'var(--text-primary)', margin: 0 }}>New Launches</h2>
             <Link href="/properties" style={{ fontFamily: 'var(--font-sans)', fontSize: '0.72rem', fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--text-accent)', textDecoration: 'none', borderBottom: '1px solid var(--text-accent)', paddingBottom: '2px' }}>
-              View All →
+              View All â†’
             </Link>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '2rem' }}>
@@ -248,12 +248,12 @@ export default function MarketPage() {
         </div>
         )}
 
-        {/* ── Market Report Footer ── */}
+        {/* â”€â”€ Market Report Footer â”€â”€ */}
         <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
           style={{ backgroundColor: 'var(--bg-dark)', padding: '4rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '2rem', flexWrap: 'wrap' }}>
           <div>
             <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.65rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.4)', display: 'block', marginBottom: '1rem' }}>
-              NAINA MARKET INTELLIGENCE
+              ELENA MARKET INTELLIGENCE
             </span>
             <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '2.5rem', color: 'var(--white)', marginBottom: '1rem', margin: '0 0 1rem' }}>
               Q3 2024 Market Report
@@ -274,7 +274,7 @@ export default function MarketPage() {
                 container.innerHTML = `
                   <div style="font-family: 'Inter', system-ui, sans-serif; padding: 60px; color: #1a1a18; background-color: #f2ede6; min-height: 1040px; width: 800px;">
                     <div style="text-align: center; margin-bottom: 50px;">
-                      <h1 style="font-family: 'Playfair Display', Georgia, serif; font-size: 28px; font-weight: 400; text-transform: uppercase; letter-spacing: 6px; margin-bottom: 12px; color: #b5481a;">Naina Market Intelligence</h1>
+                      <h1 style="font-family: 'Playfair Display', Georgia, serif; font-size: 28px; font-weight: 400; text-transform: uppercase; letter-spacing: 6px; margin-bottom: 12px; color: #b5481a;">Elena Market Intelligence</h1>
                       <h2 style="font-family: 'Playfair Display', Georgia, serif; font-size: 18px; font-weight: 400; font-style: italic; margin-top: 0; color: #6b6560; letter-spacing: 1px;">Q3 2024 Market Report</h2>
                       <div style="height: 1px; background: linear-gradient(to right, transparent, rgba(181,72,26,0.2), transparent); margin-top: 40px;"></div>
                     </div>
@@ -289,9 +289,9 @@ export default function MarketPage() {
                     <div style="margin-bottom: 45px;">
                       <h3 style="font-family: 'Playfair Display', Georgia, serif; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; color: #b5481a; margin-bottom: 15px;">Key Highlights</h3>
                       <ul style="font-size: 13.5px; font-weight: 300; line-height: 2; color: #3b3530; list-style-type: none; padding-left: 0; margin: 0;">
-                        <li style="margin-bottom: 12px; position: relative; padding-left: 16px;"><span style="position: absolute; left: 0; color: #b5481a; font-size: 10px;">✦</span> <strong style="font-weight: 500; color: #1a1a18;">Luxury Segment Resilience:</strong> Properties priced above ₹5 Cr saw a 22% YoY increase in absorption.</li>
-                        <li style="margin-bottom: 12px; position: relative; padding-left: 16px;"><span style="position: absolute; left: 0; color: #b5481a; font-size: 10px;">✦</span> <strong style="font-weight: 500; color: #1a1a18;">NRI Influx:</strong> Depreciating rupee value relative to USD/GBP has driven a 15% uptick in NRI investments, particularly in Bengaluru and NCR.</li>
-                        <li style="position: relative; padding-left: 16px;"><span style="position: absolute; left: 0; color: #b5481a; font-size: 10px;">✦</span> <strong style="font-weight: 500; color: #1a1a18;">Commercial Yields:</strong> Grade-A office spaces continue to offer attractive yields averaging 7.5% to 8.2%, outperforming traditional fixed-income instruments.</li>
+                        <li style="margin-bottom: 12px; position: relative; padding-left: 16px;"><span style="position: absolute; left: 0; color: #b5481a; font-size: 10px;">âœ¦</span> <strong style="font-weight: 500; color: #1a1a18;">Luxury Segment Resilience:</strong> Properties priced above â‚¹5 Cr saw a 22% YoY increase in absorption.</li>
+                        <li style="margin-bottom: 12px; position: relative; padding-left: 16px;"><span style="position: absolute; left: 0; color: #b5481a; font-size: 10px;">âœ¦</span> <strong style="font-weight: 500; color: #1a1a18;">NRI Influx:</strong> Depreciating rupee value relative to USD/GBP has driven a 15% uptick in NRI investments, particularly in Bengaluru and NCR.</li>
+                        <li style="position: relative; padding-left: 16px;"><span style="position: absolute; left: 0; color: #b5481a; font-size: 10px;">âœ¦</span> <strong style="font-weight: 500; color: #1a1a18;">Commercial Yields:</strong> Grade-A office spaces continue to offer attractive yields averaging 7.5% to 8.2%, outperforming traditional fixed-income instruments.</li>
                       </ul>
                     </div>
                     
@@ -307,7 +307,7 @@ export default function MarketPage() {
                     <div style="margin-top: 100px; text-align: center;">
                       <div style="height: 1px; background: linear-gradient(to right, transparent, rgba(107,101,96,0.2), transparent); margin-bottom: 20px;"></div>
                       <p style="font-size: 10px; font-weight: 400; letter-spacing: 2px; color: #6b6560; text-transform: uppercase;">
-                        Confidential & Proprietary <span style="margin: 0 10px;">|</span> © 2026 Naina Market Intelligence
+                        Confidential & Proprietary <span style="margin: 0 10px;">|</span> Â© 2026 Elena Market Intelligence
                       </p>
                     </div>
                   </div>
@@ -315,7 +315,7 @@ export default function MarketPage() {
                 
                 const opt: any = {
                   margin:       0,
-                  filename:     'Naina_Q3_2024_Market_Report.pdf',
+                  filename:     'Elena_Q3_2024_Market_Report.pdf',
                   image:        { type: 'jpeg', quality: 0.98 },
                   html2canvas:  { scale: 2 },
                   jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' }
@@ -337,7 +337,7 @@ export default function MarketPage() {
           </button>
         </motion.div>
 
-        {/* ── Knowledge Base CTA ── */}
+        {/* â”€â”€ Knowledge Base CTA â”€â”€ */}
         <motion.div
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -357,7 +357,7 @@ export default function MarketPage() {
             href="/knowledge"
             style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontFamily: 'var(--font-sans)', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', border: '1px solid var(--border)', color: 'var(--text-primary)', padding: '1rem 2.5rem', textDecoration: 'none' }}
           >
-            Browse Knowledge Base →
+            Browse Knowledge Base â†’
           </Link>
         </motion.div>
 

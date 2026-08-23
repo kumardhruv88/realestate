@@ -1,22 +1,22 @@
 <div align="center">
-  <img src="https://via.placeholder.com/1200x300/F2EDE6/B5481A?text=Naina+-+AI+Property+Advisor" alt="Naina Banner" />
+  <img src="https://via.placeholder.com/1200x300/F2EDE6/B5481A?text=Elena+-+AI+Property+Advisor" alt="Elena Banner" />
   
-  <h1>Naina — India's AI Property Advisor</h1>
+  <h1>Elena â€” India's AI Property Advisor</h1>
   <p><b>A premium B2C real estate platform powered by state-of-the-art Multimodal AI voice assistance.</b></p>
   <p><i>Built with editorial luxury design, fluid animations, and real-time backend synchronization for the Indian market.</i></p>
 </div>
 
 ---
 
-## 🚀 Overview
-Naina redefines the property search experience by integrating a native, real-time voice AI assistant directly into a high-end editorial UI. Instead of clicking through endless filters, users simply talk to Naina in **English, Hindi, or Hinglish**. She searches the database, presents properties visually in the chat, answers semantic queries about the real estate market, and can seamlessly book site visits.
+## ðŸš€ Overview
+Elena redefines the property search experience by integrating a native, real-time voice AI assistant directly into a high-end editorial UI. Instead of clicking through endless filters, users simply talk to Elena in **English, Hindi, or Hinglish**. She searches the database, presents properties visually in the chat, answers semantic queries about the real estate market, and can seamlessly book site visits.
 
 ---
 
-## 🏗️ System Architecture & Workflow
+## ðŸ—ï¸ System Architecture & Workflow
 
 ### 1. High-Level Architecture
-Naina operates on a decoupled architecture where a React-based frontend orchestrates the native WebSocket connection to Google's Gemini Multimodal Live API, while falling back to a Python FastAPI backend for secure data retrieval and RAG (Retrieval-Augmented Generation).
+Elena operates on a decoupled architecture where a React-based frontend orchestrates the native WebSocket connection to Google's Gemini Multimodal Live API, while falling back to a Python FastAPI backend for secure data retrieval and RAG (Retrieval-Augmented Generation).
 
 ```mermaid
 graph TD
@@ -63,7 +63,7 @@ graph TD
 ---
 
 ### 2. Real-Time Multimodal Voice Pipeline
-Unlike traditional chatbots that rely on slow Text-to-Speech (TTS) and Speech-to-Text (STT) pipelines, Naina uses **Native Audio Streaming**. Raw audio chunks are sent directly to the model, and the model responds with raw audio chunks, achieving ultra-low latency.
+Unlike traditional chatbots that rely on slow Text-to-Speech (TTS) and Speech-to-Text (STT) pipelines, Elena uses **Native Audio Streaming**. Raw audio chunks are sent directly to the model, and the model responds with raw audio chunks, achieving ultra-low latency.
 
 ```mermaid
 sequenceDiagram
@@ -87,7 +87,7 @@ sequenceDiagram
     
     Note over Gemini: Synthesizes response natively based on Tool Response
     Gemini->>Browser: Streams raw PCM16 Audio Response
-    Browser-->>User: Plays Naina's voice ("Ye rahe kuch 3BHK options...")
+    Browser-->>User: Plays Elena's voice ("Ye rahe kuch 3BHK options...")
 ```
 
 ---
@@ -96,7 +96,7 @@ sequenceDiagram
 The chat interface is fully dynamic. The AI acts as an orchestrator for the UI itself.
 
 - **Multimodal UI Injection**: When Gemini triggers a tool call (e.g., `search_properties` or `show_booking_form`), the frontend immediately catches this and renders rich React components (like a `PropertyCarousel` or `AppointmentFlow`) directly into the chat transcript as "messages".
-- **Cross-Component Reactivity**: When an appointment is booked inside the chat panel, a custom DOM event (`naina:lead_update`) is dispatched. The Leads Dashboard listens to this event and instantaneously updates its UI without a page refresh.
+- **Cross-Component Reactivity**: When an appointment is booked inside the chat panel, a custom DOM event (`elena:lead_update`) is dispatched. The Leads Dashboard listens to this event and instantaneously updates its UI without a page refresh.
 - **State Overrides**: The frontend maintains an authoritative JSON state of the user's current city, budget, and selected properties.
 
 ```mermaid
@@ -115,17 +115,17 @@ stateDiagram-v2
 
 ---
 
-## ✨ Core Features
+## âœ¨ Core Features
 
-* 🎙️ **Voice-First Navigation:** Use natural Hinglish to search, filter, and compare properties. 
-* ⚡ **Ultra-Low Latency:** Powered by Google's Gemini 2.0 Flash Multimodal Live API, avoiding TTS/STT roundtrip lag.
-* 🎨 **Editorial Luxury Design:** A sleek, warm, and highly animated interface inspired by luxury magazines, featuring Framer Motion micro-interactions.
-* 📊 **Real-Time Dashboard:** Leads and appointments booked by the AI instantly synchronize with the broker dashboard.
-* 🧠 **Semantic Knowledge Base:** Integrated with ChromaDB, allowing the agent to answer deep market questions (e.g. "What is the RERA carpet area rule?").
+* ðŸŽ™ï¸ **Voice-First Navigation:** Use natural Hinglish to search, filter, and compare properties. 
+* âš¡ **Ultra-Low Latency:** Powered by Google's Gemini 2.0 Flash Multimodal Live API, avoiding TTS/STT roundtrip lag.
+* ðŸŽ¨ **Editorial Luxury Design:** A sleek, warm, and highly animated interface inspired by luxury magazines, featuring Framer Motion micro-interactions.
+* ðŸ“Š **Real-Time Dashboard:** Leads and appointments booked by the AI instantly synchronize with the broker dashboard.
+* ðŸ§  **Semantic Knowledge Base:** Integrated with ChromaDB, allowing the agent to answer deep market questions (e.g. "What is the RERA carpet area rule?").
 
 ---
 
-## 🛠️ Technology Stack
+## ðŸ› ï¸ Technology Stack
 
 | Layer | Technology | Purpose |
 |-------|-----------|---------|
@@ -140,34 +140,34 @@ stateDiagram-v2
 
 ---
 
-## 📂 Project Structure
+## ðŸ“‚ Project Structure
 
 ```text
 realestate/
-├── frontend/                     # Next.js Application
-│   ├── app/
-│   │   ├── agent/                # Main Voice Assistant UI
-│   │   ├── components/           
-│   │   │   ├── agent/            # Chat Bubbles, Carousels, Appointment UI
-│   │   │   ├── home/             # Landing page sections
-│   │   │   ├── layout/           # Navbar, Footer
-│   │   │   └── ui/               # Primitive reusable components
-│   │   └── lib/
-│   │       ├── hooks/            # useGeminiLive.ts (Core WebSockets), useLeads.ts
-│   │       └── ...               # Types, utils, mock data
-│   └── public/                   # Static assets
-│
-└── backend/                      # Python FastAPI Application
-    ├── main.py                   # Server entrypoint and API routes
-    ├── data/
-    │   ├── chroma/               # ChromaDB persistence directory
-    │   └── conversation/         # Predefined intents and agent personas
-    └── requirements.txt          # Python dependencies
+â”œâ”€â”€ frontend/                     # Next.js Application
+â”‚   â”œâ”€â”€ app/
+â”‚   â”‚   â”œâ”€â”€ agent/                # Main Voice Assistant UI
+â”‚   â”‚   â”œâ”€â”€ components/           
+â”‚   â”‚   â”‚   â”œâ”€â”€ agent/            # Chat Bubbles, Carousels, Appointment UI
+â”‚   â”‚   â”‚   â”œâ”€â”€ home/             # Landing page sections
+â”‚   â”‚   â”‚   â”œâ”€â”€ layout/           # Navbar, Footer
+â”‚   â”‚   â”‚   â””â”€â”€ ui/               # Primitive reusable components
+â”‚   â”‚   â””â”€â”€ lib/
+â”‚   â”‚       â”œâ”€â”€ hooks/            # useGeminiLive.ts (Core WebSockets), useLeads.ts
+â”‚   â”‚       â””â”€â”€ ...               # Types, utils, mock data
+â”‚   â””â”€â”€ public/                   # Static assets
+â”‚
+â””â”€â”€ backend/                      # Python FastAPI Application
+    â”œâ”€â”€ main.py                   # Server entrypoint and API routes
+    â”œâ”€â”€ data/
+    â”‚   â”œâ”€â”€ chroma/               # ChromaDB persistence directory
+    â”‚   â””â”€â”€ conversation/         # Predefined intents and agent personas
+    â””â”€â”€ requirements.txt          # Python dependencies
 ```
 
 ---
 
-## 💻 Getting Started
+## ðŸ’» Getting Started
 
 ### 1. Frontend Setup
 

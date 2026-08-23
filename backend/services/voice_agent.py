@@ -1,6 +1,6 @@
 """
-NainaAgent — Full Intelligence Voice Agent
-Pipeline: lang detect → pref extract → parallel search → build context → stream Groq
+ElenaAgent â€” Full Intelligence Voice Agent
+Pipeline: lang detect â†’ pref extract â†’ parallel search â†’ build context â†’ stream Groq
 Target: < 400ms to first token.
 """
 
@@ -18,13 +18,13 @@ except ImportError:
 
 from .knowledge_base import KnowledgeBaseService
 from .language_detector import FastLanguageDetector, LanguageResult
-from .naina_system_prompt import build_system_prompt
+from .elena_system_prompt import build_system_prompt
 
 
-class NainaAgent:
+class ElenaAgent:
     """
     Stateful per-session voice agent.
-    One instance per WebSocket connection — do NOT share across sessions.
+    One instance per WebSocket connection â€” do NOT share across sessions.
     """
 
     def __init__(self, kb: KnowledgeBaseService):
@@ -37,7 +37,7 @@ class NainaAgent:
         # Groq client
         self.groq = AsyncGroq() if GROQ_AVAILABLE else None
 
-        # ── Session state ──────────────────────────────────────────
+        # â”€â”€ Session state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         self.conversation_history: List[Dict] = []
         self.preferences: Dict = {}
         self.intent_score: int = 0
@@ -55,9 +55,9 @@ class NainaAgent:
             self._system_prompt = build_system_prompt()
         return self._system_prompt
 
-    # ─────────────────────────────────────────────────────────────────────────
+    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     # MAIN PIPELINE
-    # ─────────────────────────────────────────────────────────────────────────
+    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     async def process_message(
         self,
@@ -76,16 +76,16 @@ class NainaAgent:
 
         start_time = time.time()
 
-        # ── STEP 1: Language + emotion detection ─────────────────────
+        # â”€â”€ STEP 1: Language + emotion detection â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         lang_result = self.lang_detector.detect(user_message)
         self.detected_language = lang_result.primary
         self.user_emotion = lang_result.emotion
 
-        # ── STEP 2: Extract preferences & update intent score ────────
+        # â”€â”€ STEP 2: Extract preferences & update intent score â”€â”€â”€â”€â”€â”€â”€â”€
         self._extract_preferences_fast(user_message)
         self._update_intent_score(user_message, lang_result)
 
-        # ── STEP 3: Parallel knowledge retrieval ─────────────────────
+        # â”€â”€ STEP 3: Parallel knowledge retrieval â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         context_properties: List[Dict] = []
         market_context: str = ""
 
@@ -115,7 +115,7 @@ class NainaAgent:
                 elif isinstance(r, str):
                     market_context = r
 
-        # ── STEP 4: Build rich context string ────────────────────────
+        # â”€â”€ STEP 4: Build rich context string â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         context = self._build_context(
             user_message, context_properties, market_context, lang_result
         )
@@ -124,14 +124,14 @@ class NainaAgent:
 
         elapsed_ms = (time.time() - start_time) * 1000
         print(
-            f"[Naina] Pre-process: {elapsed_ms:.0f}ms | "
+            f"[Elena] Pre-process: {elapsed_ms:.0f}ms | "
             f"Lang: {lang_result.primary} | "
             f"Emotion: {lang_result.emotion} | "
             f"Score: {self.intent_score} | "
             f"Props: {len(context_properties)}"
         )
 
-        # ── STEP 5: Stream from Groq ──────────────────────────────────
+        # â”€â”€ STEP 5: Stream from Groq â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
         if not self.groq:
             # Fallback: rule-based response (no Groq key)
             fallback = self._rule_based_fallback(user_message, lang_result)
@@ -166,13 +166,13 @@ class NainaAgent:
                 if delta:
                     if not first_token_logged:
                         ttft = (time.time() - start_time) * 1000
-                        print(f"[Naina] First token: {ttft:.0f}ms")
+                        print(f"[Elena] First token: {ttft:.0f}ms")
                         first_token_logged = True
                     full_response += delta
                     yield delta
 
         except Exception as e:
-            print(f"[Naina] Groq error: {e}")
+            print(f"[Elena] Groq error: {e}")
             fallback = self._rule_based_fallback(user_message, lang_result)
             full_response = fallback
             yield fallback
@@ -182,9 +182,9 @@ class NainaAgent:
         )
         self.turn_count += 1
 
-    # ─────────────────────────────────────────────────────────────────────────
+    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     # CONTEXT BUILDER
-    # ─────────────────────────────────────────────────────────────────────────
+    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     def _build_context(
         self,
@@ -195,10 +195,10 @@ class NainaAgent:
     ) -> str:
         parts = [user_message]
 
-        # Language instruction — critical for correct language output
+        # Language instruction â€” critical for correct language output
         lang_map = {
             "hindi": "Respond in warm Hinglish (60% Hindi, 40% English technical terms). Devanagari ok.",
-            "hinglish": "Respond in natural Hinglish — how educated Delhi/Mumbai millennials speak.",
+            "hinglish": "Respond in natural Hinglish â€” how educated Delhi/Mumbai millennials speak.",
             "english": "Respond in friendly professional English. Occasional Hindi warmth ('bilkul', 'haan') is ok.",
             "punjabi": "Respond in English/Hinglish with Punjabi warmth. Use 'ji' frequently.",
             "tamil": "Respond in clear, respectful English. Be formal and thorough.",
@@ -222,7 +222,7 @@ class NainaAgent:
 
         # Properties context
         if properties:
-            prop_ctx = "\n[MATCHING PROPERTIES FOUND — reference these specifically]:\n"
+            prop_ctx = "\n[MATCHING PROPERTIES FOUND â€” reference these specifically]:\n"
             for i, p in enumerate(properties[:3], 1):
                 nearby = p.get("nearby", {})
                 metro = nearby.get("metro", {}) if isinstance(nearby, dict) else {}
@@ -231,8 +231,8 @@ class NainaAgent:
                 prop_ctx += (
                     f"\n{i}. {p.get('title', '')}\n"
                     f"   Builder: {p.get('builder', '')} | "
-                    f"Price: ₹{p.get('price', 0):,} | "
-                    f"₹{p.get('pricePerSqft', p.get('price_psf', 0)):,}/sqft\n"
+                    f"Price: â‚¹{p.get('price', 0):,} | "
+                    f"â‚¹{p.get('pricePerSqft', p.get('price_psf', 0)):,}/sqft\n"
                     f"   Area: {p.get('area', '')} sqft | "
                     f"{p.get('bhk', '')} BHK | {p.get('status', '')}\n"
                     f"   Floor: {p.get('floor', 'N/A')} | "
@@ -287,9 +287,9 @@ class NainaAgent:
 
         return "\n".join(parts)
 
-    # ─────────────────────────────────────────────────────────────────────────
+    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     # PREFERENCE EXTRACTION (rule-based, < 10ms)
-    # ─────────────────────────────────────────────────────────────────────────
+    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     def _extract_preferences_fast(self, message: str) -> None:
         msg = message.lower()
@@ -335,7 +335,7 @@ class NainaAgent:
             if kw in msg:
                 prev_city = self.preferences.get("city")
                 if prev_city and prev_city != city:
-                    # City fundamentally changed — reset active property search context
+                    # City fundamentally changed â€” reset active property search context
                     self.preferences.pop("locality_hint", None)
                     self.last_properties = []
                     self.selected_property_id = None
@@ -346,7 +346,7 @@ class NainaAgent:
                     self.preferences["locality_hint"] = kw
                 break
 
-        # Budget — handles lakh, lac, crore, cr, L
+        # Budget â€” handles lakh, lac, crore, cr, L
         budget_patterns = [
             (r"(\d+(?:\.\d+)?)\s*crore", 1e7),
             (r"(\d+(?:\.\d+)?)\s*(?:cr)\b", 1e7),
@@ -387,9 +387,9 @@ class NainaAgent:
         elif "penthouse" in msg:
             self.preferences["property_type"] = "penthouse"
 
-    # ─────────────────────────────────────────────────────────────────────────
+    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     # INTENT SCORING
-    # ─────────────────────────────────────────────────────────────────────────
+    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     def _update_intent_score(self, message: str, lang_result: LanguageResult) -> None:
         msg = message.lower()
@@ -416,9 +416,9 @@ class NainaAgent:
         elif lang_result.emotion == "rushed":
             self.intent_score = min(100, self.intent_score + 20)
 
-    # ─────────────────────────────────────────────────────────────────────────
+    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     # SAFE WRAPPERS (handle KB unavailability gracefully)
-    # ─────────────────────────────────────────────────────────────────────────
+    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     async def _safe_semantic_search(self, query: str) -> List[Dict]:
         try:
@@ -433,19 +433,19 @@ class NainaAgent:
                 query=query, filters=filters, n_results=3
             )
         except Exception as e:
-            print(f"[Naina] Search error (non-fatal): {e}")
+            print(f"[Elena] Search error (non-fatal): {e}")
             return []
 
     async def _safe_market_context(self, city: str) -> str:
         try:
             return await self.kb.get_market_context(city)
         except Exception as e:
-            print(f"[Naina] Market context error (non-fatal): {e}")
+            print(f"[Elena] Market context error (non-fatal): {e}")
             return ""
 
-    # ─────────────────────────────────────────────────────────────────────────
+    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     # RULE-BASED FALLBACK (when Groq is unavailable)
-    # ─────────────────────────────────────────────────────────────────────────
+    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     def _rule_based_fallback(
         self, message: str, lang_result: LanguageResult
@@ -454,9 +454,9 @@ class NainaAgent:
         lang = lang_result.primary
 
         greetings = {
-            "hindi": "Namaste ji! Main Naina hoon. Budget aur location batao — main best options dhundhti hoon.",
-            "english": "Hello! I'm Naina, your property advisor. Tell me your budget and preferred location!",
-            "hinglish": "Hello ji! Naina hoon. Kya dhundh rahe ho — budget aur area batao, main help karungi!",
+            "hindi": "Namaste ji! Main Elena hoon. Budget aur location batao â€” main best options dhundhti hoon.",
+            "english": "Hello! I'm Elena, your property advisor. Tell me your budget and preferred location!",
+            "hinglish": "Hello ji! Elena hoon. Kya dhundh rahe ho â€” budget aur area batao, main help karungi!",
         }
 
         if any(w in msg for w in ["hello", "hi", "namaste", "hey", "bol"]):
@@ -466,21 +466,21 @@ class NainaAgent:
             city = self.preferences.get("city", "your city")
             if lang == "english":
                 return f"Property prices in {city} vary by area and size. Can you tell me your budget range so I can give you accurate numbers?"
-            return f"{city} mein rates area ke hisaab se alag hote hain — aapka budget roughly kitna hai? Taki main exact figures bataa sakoon."
+            return f"{city} mein rates area ke hisaab se alag hote hain â€” aapka budget roughly kitna hai? Taki main exact figures bataa sakoon."
 
         if any(w in msg for w in ["visit", "dekhna", "appointment", "book"]):
             if lang == "english":
-                return "Absolutely! I can arrange a site visit. Which day works for you — weekday or weekend?"
-            return "Bilkul! Visit arrange kar deti hoon — weekday chahiye ya weekend?"
+                return "Absolutely! I can arrange a site visit. Which day works for you â€” weekday or weekend?"
+            return "Bilkul! Visit arrange kar deti hoon â€” weekday chahiye ya weekend?"
 
         # Default qualifier
         if lang == "english":
             return "I'd love to help! Could you tell me your budget range and which city or area you're looking in?"
-        return "Zaroor help karungi! Budget roughly kitna hai aur kahan dhundh rahe ho — city ya area batao?"
+        return "Zaroor help karungi! Budget roughly kitna hai aur kahan dhundh rahe ho â€” city ya area batao?"
 
-    # ─────────────────────────────────────────────────────────────────────────
+    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     # HISTORY MANAGEMENT
-    # ─────────────────────────────────────────────────────────────────────────
+    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
     def _get_recent_history(self) -> List[Dict]:
         """Returns last 12 turns to stay within context window."""

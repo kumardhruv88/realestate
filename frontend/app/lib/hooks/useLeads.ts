@@ -63,8 +63,8 @@ export function useLeads() {
       });
     };
 
-    window.addEventListener('naina:lead_update', handleLeadUpdate as EventListener);
-    return () => window.removeEventListener('naina:lead_update', handleLeadUpdate as EventListener);
+    window.addEventListener('elena:lead_update', handleLeadUpdate as EventListener);
+    return () => window.removeEventListener('elena:lead_update', handleLeadUpdate as EventListener);
   }, []);
   
   const updateLeadStatus = useCallback(

@@ -60,7 +60,7 @@ export default function AppointmentFlow({ property, sessionId, onConfirmed, onDi
     
     // Call the backend to actually register the appointment
     try {
-      const activeSessionId = sessionId || (typeof window !== 'undefined' ? localStorage.getItem('naina_session_id') : '') || `lead-${Date.now()}`;
+      const activeSessionId = sessionId || (typeof window !== 'undefined' ? localStorage.getItem('elena_session_id') : '') || `lead-${Date.now()}`;
       
       await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001'}/api/leads/book-appointment`, {
         method: 'POST',
@@ -81,7 +81,7 @@ export default function AppointmentFlow({ property, sessionId, onConfirmed, onDi
       });
       
       // Dispatch event to force Leads dashboard update across windows/tabs
-      const event = new CustomEvent('naina:lead_update', {
+      const event = new CustomEvent('elena:lead_update', {
         detail: {
           sessionId: activeSessionId,
           leadStatus: 'APPOINTMENT_CONFIRMED',
@@ -122,7 +122,7 @@ export default function AppointmentFlow({ property, sessionId, onConfirmed, onDi
                 Appointment Details
               </span>
               {onDismiss && (
-                <button onClick={onDismiss} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.85rem' }}>✕</button>
+                <button onClick={onDismiss} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.85rem' }}>âœ•</button>
               )}
             </div>
 
@@ -150,7 +150,7 @@ export default function AppointmentFlow({ property, sessionId, onConfirmed, onDi
                   style={{ borderBottom: '1px solid var(--border)', border: 'none', background: 'transparent', padding: '8px 0', fontFamily: 'var(--font-sans)', fontSize: '0.88rem', color: 'var(--text-primary)', outline: 'none' }}
                 />
                 <input
-                  type="email" placeholder="Email (optional — for confirmation)" value={userEmail}
+                  type="email" placeholder="Email (optional â€” for confirmation)" value={userEmail}
                   onChange={e => setUserEmail(e.target.value)}
                   style={{ borderBottom: '1px solid var(--border)', border: 'none', background: 'transparent', padding: '8px 0', fontFamily: 'var(--font-sans)', fontSize: '0.88rem', color: 'var(--text-primary)', outline: 'none' }}
                 />
@@ -200,7 +200,7 @@ export default function AppointmentFlow({ property, sessionId, onConfirmed, onDi
                   textTransform: 'uppercase', letterSpacing: '0.12em', transition: 'background 0.2s',
                 }}
               >
-                {loading ? 'Booking...' : 'Confirm Appointment →'}
+                {loading ? 'Booking...' : 'Confirm Appointment â†’'}
               </button>
               <div style={{ textAlign: 'center', fontFamily: 'var(--font-sans)', fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: '8px' }}>
                 I'll handle everything else. Broker will be notified.
@@ -241,7 +241,7 @@ export default function AppointmentFlow({ property, sessionId, onConfirmed, onDi
             </div>
 
             <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-              {userEmail ? '✅ Confirmation sent to your email.' : '📱 Broker has been notified.'} See you there!
+              {userEmail ? 'âœ… Confirmation sent to your email.' : 'ðŸ“± Broker has been notified.'} See you there!
             </div>
           </motion.div>
         )}

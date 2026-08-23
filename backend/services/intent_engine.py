@@ -1,5 +1,5 @@
 """
-Intent Engine Service — mirrors the frontend intentScoring.ts logic in Python.
+Intent Engine Service â€” mirrors the frontend intentScoring.ts logic in Python.
 Provides backend-authoritative intent scoring for the Leads dashboard.
 """
 
@@ -29,7 +29,7 @@ POSSESSION_WORDS = ["possession", "handover", "ready", "when complete", "kabhi m
 def score_messages(messages: list[dict], session: dict = None) -> dict:
     """
     Score intent signals from a list of messages.
-    Messages: [{role: "user" | "naina", text: "..."}]
+    Messages: [{role: "user" | "elena", text: "..."}]
     Session: {isReturnVisitor: bool, city: str, bhk: int, budget: int}
     """
     session = session or {}

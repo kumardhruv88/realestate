@@ -13,7 +13,7 @@ import { mockProperties } from '../lib/mockData';
 
 const LANGUAGES = ['Hindi', 'English', 'Hinglish', 'Tamil', 'Punjabi', 'Telugu'];
 
-// ─── Enhanced Intent Detection ───────────────────────────────────────────────
+// â”€â”€â”€ Enhanced Intent Detection â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 const SHOW_INTENTS   = ['dikhao', 'dikhaiye', 'dikkaho', 'dikkhao', 'show me', 'show the', 'dekhna hai', 'photos dikhao', 'images dikhao', 'property dikhao', 'flat dikhao', 'options dikhao', 'list karo', 'batao', 'search karo'];
 const SEARCH_INTENTS = ['dhundho', 'dhundo', 'chahiye', 'find', 'kya available', 'kya hai', 'mujhe', 'mujko', 'mujhe chahiye', 'dena hai', 'lena hai', 'looking for'];
 const BOOK_INTENTS   = ['appointment', 'visit book', 'milna hai', 'meeting fix', 'broker se milna', 'book karo', 'visit lagao', 'site visit', 'meeting book', 'appointment fix', 'kal milna', 'schedule karo', 'book visit'];
@@ -90,38 +90,38 @@ function filterPropertiesByText(text: string): Property[] {
   return (filtered.length > 0 ? filtered : mockProperties).slice(0, 6);
 }
 
-// ─── Natural broker response for search results ───────────────────────────────
+// â”€â”€â”€ Natural broker response for search results â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function buildBrokerResponse(text: string, results: Property[], city: string | null): string {
   const count = results.length;
   const bhk   = extractBHK(text);
 
   const openers = [
-    `Haan ji! Ek second — meri database mein check karti hoon...`,
+    `Haan ji! Ek second â€” meri database mein check karti hoon...`,
     `Bilkul! Main abhi dekh rahi hoon aapke liye...`,
-    `Haan, let me search — ek second...`,
+    `Haan, let me search â€” ek second...`,
     `Ji haan, main abhi property dhundh rahi hoon...`,
   ];
 
   if (count === 0) {
-    return `Hmm, is waqt ${city || 'is area'} mein matching property nahi mili. Budget ya area thoda change karein toh options aayenge — kya main Gurgaon ya Bangalore bhi dekh loon?`;
+    return `Hmm, is waqt ${city || 'is area'} mein matching property nahi mili. Budget ya area thoda change karein toh options aayenge â€” kya main Gurgaon ya Bangalore bhi dekh loon?`;
   }
 
   const firstProp = results[0];
-  const priceStr  = firstProp.priceLabel || `₹${(firstProp.price / 10000000).toFixed(1)}Cr`;
+  const priceStr  = firstProp.priceLabel || `â‚¹${(firstProp.price / 10000000).toFixed(1)}Cr`;
 
   if (count === 1) {
-    return `${openers[0]} ${city ? city + ' mein' : ''} ek perfect option mili hai — ${firstProp.title}, ${priceStr} mein. ${firstProp.bhk}BHK, ${firstProp.area.toLocaleString('en-IN')} sqft. Dekhiye yeh details!`;
+    return `${openers[0]} ${city ? city + ' mein' : ''} ek perfect option mili hai â€” ${firstProp.title}, ${priceStr} mein. ${firstProp.bhk}BHK, ${firstProp.area.toLocaleString('en-IN')} sqft. Dekhiye yeh details!`;
   }
 
   const bhkStr = bhk ? `${bhk}BHK ` : '';
-  return `${openers[Math.floor(Math.random() * openers.length)]} ${city ? city + ' mein' : ''} ${bhkStr}${count} options mili hain! Starting from ${priceStr}. Yeh dekhiye — sab ke sab RERA registered hain. Kaunsa acha lagta hai aapko?`;
+  return `${openers[Math.floor(Math.random() * openers.length)]} ${city ? city + ' mein' : ''} ${bhkStr}${count} options mili hain! Starting from ${priceStr}. Yeh dekhiye â€” sab ke sab RERA registered hain. Kaunsa acha lagta hai aapko?`;
 }
 
 const RISKY_BUILDER_NAMES = ['supertech', 'hdil', 'unitech', 'omaxe', 'parsvnath'];
 
-// ─── Small waveform bars under the orb ─────────────────────────────────────
+// â”€â”€â”€ Small waveform bars under the orb â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-// ─── Small waveform bars under the orb ─────────────────────────────────────
+// â”€â”€â”€ Small waveform bars under the orb â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 function WaveformBars({ state }: { state: string }) {
   return (
     <div className="waveform-container">
@@ -137,9 +137,9 @@ function WaveformBars({ state }: { state: string }) {
 }
 
 const STATUS_TEXT: Record<string, string> = {
-  idle:       'Naina is ready. Tap to speak.',
+  idle:       'Elena is ready. Tap to speak.',
   listening:  'Listening...',
-  speaking:   'Naina is speaking...',
+  speaking:   'Elena is speaking...',
   processing: 'Searching best options...',
 };
 
@@ -161,15 +161,15 @@ export default function AgentPage() {
 
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // ── Lock body scroll when on agent page ────────────────────────────────────
+  // â”€â”€ Lock body scroll when on agent page â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   useEffect(() => {
     document.body.classList.add('agent-page-active');
     return () => document.body.classList.remove('agent-page-active');
   }, []);
 
-  // ── Language is now manually selected by the user ───────────────────────────
+  // â”€â”€ Language is now manually selected by the user â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-  // ── Sync gemini speaking state ──────────────────────────────────────────────
+  // â”€â”€ Sync gemini speaking state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   useEffect(() => {
     if (geminiAgent.isConnected) {
       let mappedState: 'idle' | 'listening' | 'processing' | 'speaking' = 'listening';
@@ -217,9 +217,9 @@ export default function AgentPage() {
 
       // Immediate broker-style response
       addVisionMessage({
-        id: `naina-${Date.now()}`,
-        role: 'naina',
-        content: `Bilkul! Main ${propertyToBook.builder} ke saath ${city || propertyToBook.city} ke liye appointment fix karti hoon. Bas aapka naam aur phone number chahiye — main directly call karke confirm kar deta hoon.`,
+        id: `elena-${Date.now()}`,
+        role: 'elena',
+        content: `Bilkul! Main ${propertyToBook.builder} ke saath ${city || propertyToBook.city} ke liye appointment fix karti hoon. Bas aapka naam aur phone number chahiye â€” main directly call karke confirm kar deta hoon.`,
         timestamp: new Date(),
         type: 'appointment',
         appointmentProperty: propertyToBook,
@@ -227,16 +227,16 @@ export default function AgentPage() {
       setActiveTab('leads');
 
     } else if (intent === 'show' || intent === 'search') {
-      // Loading state — natural broker filler
+      // Loading state â€” natural broker filler
       setVoiceState('processing');
       const fillers = [
-        city ? `${city} mein search kar rahi hoon... ek second!` : 'Database check kar rahi hoon — ek second!',
+        city ? `${city} mein search kar rahi hoon... ek second!` : 'Database check kar rahi hoon â€” ek second!',
         'Main abhi property dhundh rahi hoon aapke liye...',
         'Ruko, abhi check karti hoon!',
       ];
       const fillerMsg: ConversationMessage = {
         id: `filler-${Date.now()}`,
-        role: 'naina',
+        role: 'elena',
         content: fillers[Math.floor(Math.random() * fillers.length)],
         timestamp: new Date(),
         type: 'text',
@@ -254,7 +254,7 @@ export default function AgentPage() {
 
         addVisionMessage({
           id: `carousel-${Date.now()}`,
-          role: 'naina',
+          role: 'elena',
           content: brokerResponse,
           timestamp: new Date(Date.now() + 1),
           type: results.length > 0 ? 'carousel' : 'text',
@@ -299,7 +299,7 @@ export default function AgentPage() {
         )}
       </AnimatePresence>
 
-      {/* ── FULL-VIEWPORT LAYOUT — no scroll ── */}
+      {/* â”€â”€ FULL-VIEWPORT LAYOUT â€” no scroll â”€â”€ */}
       <div style={{
         display: 'flex',
         height: 'calc(100vh - 72px)',
@@ -308,7 +308,7 @@ export default function AgentPage() {
         marginTop: '72px', /* accounts for fixed navbar */
       }}>
 
-        {/* ── LEFT PANEL ── */}
+        {/* â”€â”€ LEFT PANEL â”€â”€ */}
         <div
           className="agent-left-panel"
           style={{
@@ -325,10 +325,10 @@ export default function AgentPage() {
           {/* Identity */}
           <div style={{ marginBottom: '20px' }}>
             <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.62rem', textTransform: 'uppercase', letterSpacing: '0.15em', color: 'var(--text-muted)', marginBottom: '8px' }}>
-              — YOUR AI PROPERTY ADVISOR
+              â€” YOUR AI PROPERTY ADVISOR
             </div>
             <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(1.6rem, 2.5vw, 2.2rem)', fontWeight: 700, color: 'var(--text-primary)', marginBottom: '10px', lineHeight: 1.1 }}>
-              Talk to <em style={{ color: 'var(--text-accent)' }}>Naina.</em>
+              Talk to <em style={{ color: 'var(--text-accent)' }}>Elena.</em>
             </h1>
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap', marginTop: '12px' }}>
               {['English', 'Hindi', 'Hinglish'].map((lang, idx) => (
@@ -449,12 +449,12 @@ export default function AgentPage() {
               style={{ width: 7, height: 7, borderRadius: '50%', background: geminiAgent.isConnected ? '#4CAF50' : 'var(--text-muted)', flexShrink: 0 }}
             />
             <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.62rem', color: 'var(--text-muted)' }}>
-              {geminiAgent.isConnected ? 'Naina online' : 'Connecting...'}
+              {geminiAgent.isConnected ? 'Elena online' : 'Connecting...'}
             </span>
           </div>
         </div>
 
-        {/* ── RIGHT PANEL — 60% scrollable ── */}
+        {/* â”€â”€ RIGHT PANEL â€” 60% scrollable â”€â”€ */}
         <div
           className="agent-right-panel"
           style={{ flex: 1, backgroundColor: 'var(--white)', minWidth: 0 }}
@@ -471,8 +471,8 @@ export default function AgentPage() {
             onBookVisit={(prop) => {
               setLastDiscussedProperty(prop);
               addVisionMessage({
-                id: `naina-book-${Date.now()}`,
-                role: 'naina',
+                id: `elena-book-${Date.now()}`,
+                role: 'elena',
                 content: `Bilkul! Main ${prop.builder} ke saath appointment fix karti hoon. Neeche details bhar dein:`,
                 timestamp: new Date(),
                 type: 'appointment',
@@ -482,8 +482,8 @@ export default function AgentPage() {
             }}
             onAppointmentConfirmed={(details) => {
               addVisionMessage({
-                id: `naina-conf-${Date.now()}`,
-                role: 'naina',
+                id: `elena-conf-${Date.now()}`,
+                role: 'elena',
                 content: `Ho gaya! ${details.date} ko ${details.time} baje ka appointment confirm ho gaya. Broker ka wait karenge. Koi aur help chahiye?`,
                 timestamp: new Date(),
                 type: 'text',

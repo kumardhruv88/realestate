@@ -109,7 +109,7 @@ function LeadCard({ lead, onClick, onDragEnd }: { lead: any; onClick: () => void
         <div style={{ display: 'flex', alignItems: 'center', gap: '4px', backgroundColor: scoreBgMap[intentLabel], padding: '3px 8px', flexShrink: 0 }}>
           <Zap size={9} color="#fff" fill="#fff" />
           <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.58rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#fff' }}>
-            {intentLabel} · {Math.round(lead.intent_score)}
+            {intentLabel} Â· {Math.round(lead.intent_score)}
           </span>
         </div>
       </div>
@@ -128,7 +128,7 @@ function LeadCard({ lead, onClick, onDragEnd }: { lead: any; onClick: () => void
           {lead.broker_name || 'Unassigned Broker'} {lead.broker_phone ? `- ${lead.broker_phone}` : ''}
         </span>
         <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.65rem', color: 'var(--text-muted)' }}>
-          How contacted: Via Naina Voice Agent
+          How contacted: Via Elena Voice Agent
         </span>
       </div>
       <div style={{ marginTop: '0.5rem', fontFamily: 'var(--font-sans)', fontSize: '0.65rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
@@ -232,13 +232,13 @@ export default function LeadsPage() {
       <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '4rem 2rem' }}>
 
         <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} style={{ marginBottom: '4rem' }}>
-          <span className="section-label" style={{ display: 'block', marginBottom: '1rem' }}>§ 06 / LEAD PIPELINE</span>
+          <span className="section-label" style={{ display: 'block', marginBottom: '1rem' }}>Â§ 06 / LEAD PIPELINE</span>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: '1rem' }}>
             <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(2.5rem, 5vw, 4rem)', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.02em', margin: 0 }}>
               Your <em style={{ color: 'var(--text-accent)' }}>Leads.</em>
             </h1>
             <p style={{ fontFamily: 'var(--font-sans)', fontSize: '0.9rem', color: 'var(--text-muted)', maxWidth: '400px', lineHeight: 1.6, margin: 0 }}>
-              Track every enquiry from first contact to site visit. Real-time pipeline powered by Naina.
+              Track every enquiry from first contact to site visit. Real-time pipeline powered by Elena.
             </p>
           </div>
         </motion.div>

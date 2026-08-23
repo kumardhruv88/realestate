@@ -7,7 +7,7 @@ const columns = [
       { label: 'Browse Properties', href: '/properties' },
       { label: 'Market Trends', href: '/market' },
       { label: 'Cities', href: '/cities' },
-      { label: 'Talk to Naina', href: '/agent' },
+      { label: 'Talk to Elena', href: '/agent' },
     ],
   },
   {
@@ -71,7 +71,7 @@ export default function Footer() {
               display: 'block',
             }}
           >
-            Naina.
+            Elena.
           </span>
           <p
             className="section-label"
@@ -134,7 +134,7 @@ export default function Footer() {
           }}
         >
           <p className="section-label" style={{ color: 'rgba(255,255,255,0.3)' }}>
-            © 2024 Naina Technologies Pvt. Ltd.
+            Â© 2024 Elena Technologies Pvt. Ltd.
           </p>
           <p className="section-label" style={{ color: 'rgba(255,255,255,0.3)' }}>
             Powered by AI. Built for India.

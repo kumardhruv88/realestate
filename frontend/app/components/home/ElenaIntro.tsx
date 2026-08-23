@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 import SectionLabel from '../ui/SectionLabel';
 
-export default function NainaIntro() {
+export default function ElenaIntro() {
   return (
     <section
       style={{
@@ -15,10 +15,10 @@ export default function NainaIntro() {
       }}
     >
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
-        <SectionLabel sectionNumber="05" leftLabel="NAINA" rightLabel="YOUR AI ADVISOR" darkMode />
+        <SectionLabel sectionNumber="05" leftLabel="ELENA" rightLabel="YOUR AI ADVISOR" darkMode />
 
         <div
-          className="naina-grid"
+          className="elena-grid"
           style={{
             display: 'grid',
             gridTemplateColumns: '1fr 1fr',
@@ -43,7 +43,7 @@ export default function NainaIntro() {
                 marginBottom: '1.75rem',
               }}
             >
-              Meet <em style={{ color: 'var(--text-accent)' }}>Naina.</em>
+              Meet <em style={{ color: 'var(--text-accent)' }}>Elena.</em>
             </h2>
 
             <p
@@ -56,7 +56,7 @@ export default function NainaIntro() {
                 maxWidth: '480px',
               }}
             >
-              Not a chatbot. A property advisor who speaks your language —
+              Not a chatbot. A property advisor who speaks your language â€”
               Hindi, English, Hinglish, Tamil, Punjabi, and more. Ask her
               about prices in Noida Sector 76. She&apos;ll ask you back what
               you actually need.
@@ -84,7 +84,7 @@ export default function NainaIntro() {
             </div>
 
             <Link href="/agent" className="btn btn-outlined-linen">
-              Start talking →
+              Start talking â†’
             </Link>
           </motion.div>
 
@@ -116,7 +116,7 @@ export default function NainaIntro() {
                 &quot;Kaunsa area aapko pasand hai?&quot;
               </div>
               <span className="section-label" style={{ color: 'rgba(242, 237, 230, 0.25)' }}>
-                Naina · Hindi · 0.3s response
+                Elena Â· Hindi Â· 0.3s response
               </span>
             </div>
           </motion.div>
@@ -196,7 +196,7 @@ function WaveformVisualization() {
           </span>
         </div>
         <span className="section-label" style={{ color: 'rgba(242, 237, 230, 0.25)' }}>
-          Multilingual · Real-time
+          Multilingual Â· Real-time
         </span>
       </div>
     </div>

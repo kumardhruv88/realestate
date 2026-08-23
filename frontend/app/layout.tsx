@@ -11,12 +11,12 @@ import PageTransition from './components/ui/PageTransition';
 import BackToTop from './components/ui/BackToTop';
 
 export const metadata: Metadata = {
-  title: 'Naina — India\'s AI Property Advisor',
-  description: 'Find your home, not just a house. Talk to Naina — India\'s first multilingual AI property advisor. Available in Hindi, English, and every language in between.',
+  title: 'Elena â€” India\'s AI Property Advisor',
+  description: 'Find your home, not just a house. Talk to Elena â€” India\'s first multilingual AI property advisor. Available in Hindi, English, and every language in between.',
   keywords: 'real estate India, AI property search, buy house India, Hindi property advisor, Mumbai Bangalore Delhi NCR properties',
   openGraph: {
-    title: 'Naina — India\'s AI Property Advisor',
-    description: 'Find your home, not just a house. Talk to Naina — multilingual AI property search for India.',
+    title: 'Elena â€” India\'s AI Property Advisor',
+    description: 'Find your home, not just a house. Talk to Elena â€” multilingual AI property search for India.',
     type: 'website',
   },
 };

@@ -1,8 +1,8 @@
-// Local storage view history — tracks recently viewed properties
+// Local storage view history â€” tracks recently viewed properties
 
 import { Property } from './types';
 
-const KEY = 'naina_viewed';
+const KEY = 'elena_viewed';
 const MAX = 10;
 
 export function trackPropertyView(property: Property): void {

@@ -1,7 +1,7 @@
 "use client"
 import { useState, useEffect, useCallback, useRef } from "react"
 import { Property, LeadInfo, Message } from "../types"
-import { NainaWebSocket, VoiceState } from "../websocket"
+import { ElenaWebSocket, VoiceState } from "../websocket"
 import { api } from "../api"
 
 export interface AgentState {
@@ -14,8 +14,8 @@ export interface AgentState {
   error: string | null
 }
 
-export function useNainaAgent() {
-  const wsRef = useRef<NainaWebSocket | null>(null)
+export function useElenaAgent() {
+  const wsRef = useRef<ElenaWebSocket | null>(null)
   const currentMsgRef = useRef<string>("")
   
   const [state, setState] = useState<AgentState>({
@@ -29,7 +29,7 @@ export function useNainaAgent() {
   })
   
   const addMessage = useCallback(
-    (role: "user" | "naina", content: string) => {
+    (role: "user" | "elena", content: string) => {
       const msg: Message = {
         id: `${Date.now()}_${Math.random()}`,
         role,
@@ -44,16 +44,16 @@ export function useNainaAgent() {
     }, []
   )
   
-  const updateLastNainaMessage = useCallback(
+  const updateLastElenaMessage = useCallback(
     (content: string) => {
       setState(prev => {
         const msgs = [...prev.messages]
-        const lastNaina = [...msgs]
+        const lastElena = [...msgs]
           .reverse()
-          .find(m => m.role === "naina")
-        if (lastNaina) {
-          lastNaina.content = content
-          lastNaina.isStreaming = true
+          .find(m => m.role === "elena")
+        if (lastElena) {
+          lastElena.content = content
+          lastElena.isStreaming = true
         }
         return { ...prev, messages: msgs }
       })
@@ -72,13 +72,13 @@ export function useNainaAgent() {
   }, [])
   
   useEffect(() => {
-    const ws = new NainaWebSocket()
+    const ws = new ElenaWebSocket()
     wsRef.current = ws
     
     ws.connect({
       onFiller: (text) => {
         currentMsgRef.current = text
-        addMessage("naina", text)
+        addMessage("elena", text)
         setState(prev => ({ 
           ...prev, voiceState: "speaking" 
         }))
@@ -86,7 +86,7 @@ export function useNainaAgent() {
       
       onToken: (token) => {
         currentMsgRef.current += token
-        updateLastNainaMessage(currentMsgRef.current)
+        updateLastElenaMessage(currentMsgRef.current)
       },
       
       onProperties: (props) => {
@@ -98,7 +98,7 @@ export function useNainaAgent() {
           api.leads.create({
             property_id: prop.id,
             property_name: prop.title,
-            user_name: "Naina User",
+            user_name: "Elena User",
             user_phone: "pending",
             city: prop.city,
             budget: prop.price,

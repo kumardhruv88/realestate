@@ -21,14 +21,14 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
 )
-logger = logging.getLogger("naina")
+logger = logging.getLogger("elena")
 
 kb = KnowledgeBaseService()
 optimizer = ResponseOptimizer()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logger.info("Starting Naina backend...")
+    logger.info("Starting Elena backend...")
     
     await kb.initialize()
     await optimizer.preload_city_cache(
@@ -39,20 +39,20 @@ async def lifespan(app: FastAPI):
     app.state.kb = kb
     app.state.optimizer = optimizer
     
-    logger.info("Naina backend ready.")
+    logger.info("Elena backend ready.")
     yield
     
     logger.info("Shutting down...")
 
 app = FastAPI(
-    title="Naina Real Estate API",
+    title="Elena Real Estate API",
     version="1.0.0",
     docs_url="/api/docs" if os.getenv("ENV") != "production" else None,
     redoc_url=None,
     lifespan=lifespan
 )
 
-# Middleware order matters — outermost runs first
+# Middleware order matters â€” outermost runs first
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(RequestLoggingMiddleware)
 app.add_middleware(InputSanitizationMiddleware)

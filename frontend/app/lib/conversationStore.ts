@@ -5,8 +5,8 @@
  * self-improvement loop via Groq analysis.
  */
 
-const STORE_KEY = 'naina_conversations';
-const RATINGS_KEY = 'naina_ratings';
+const STORE_KEY = 'elena_conversations';
+const RATINGS_KEY = 'elena_ratings';
 
 export interface StoredConversation {
   sessionId:   string;

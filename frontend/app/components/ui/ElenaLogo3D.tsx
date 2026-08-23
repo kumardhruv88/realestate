@@ -3,11 +3,11 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
-interface NainaLogo3DProps {
+interface ElenaLogo3DProps {
   size?: { w: number; h: number };
 }
 
-export default function NainaLogo3D({ size = { w: 120, h: 52 } }: NainaLogo3DProps) {
+export default function ElenaLogo3D({ size = { w: 120, h: 52 } }: ElenaLogo3DProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const hoveredRef = useRef(false);
   const frameRef = useRef<number>(0);
@@ -68,7 +68,7 @@ export default function NainaLogo3D({ size = { w: 120, h: 52 } }: NainaLogo3DPro
     scene.add(letter);
 
     // Intro animation state
-    let introProgress = 0; // 0 → 1 over 1.5s
+    let introProgress = 0; // 0 â†’ 1 over 1.5s
     const introDuration = 1.5;
     const clock = new THREE.Clock();
     let introComplete = false;
@@ -93,7 +93,7 @@ export default function NainaLogo3D({ size = { w: 120, h: 52 } }: NainaLogo3DPro
         }
       } else {
         // Continuous gentle rotation
-        const targetSpeed = hoveredRef.current ? 3.14 : 0.785; // π or π/4 rad/s
+        const targetSpeed = hoveredRef.current ? 3.14 : 0.785; // Ï€ or Ï€/4 rad/s
         letter.rotation.y += targetSpeed * delta;
       }
 
@@ -117,6 +117,6 @@ export default function NainaLogo3D({ size = { w: 120, h: 52 } }: NainaLogo3DPro
   }, [size.w, size.h]);
 
   return (
-    <div ref={mountRef} style={{ width: size.w, height: size.h, cursor: 'default' }} aria-label="Naina logo" />
+    <div ref={mountRef} style={{ width: size.w, height: size.h, cursor: 'default' }} aria-label="Elena logo" />
   );
 }

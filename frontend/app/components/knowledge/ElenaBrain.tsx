@@ -35,7 +35,7 @@ interface Edge {
   type: 'local' | 'long-range';
 }
 
-export default function NainaBrain() {
+export default function ElenaBrain() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   
   // State refs (to avoid re-renders)
@@ -75,7 +75,7 @@ export default function NainaBrain() {
         type = 'mid';
       }
 
-      // Random offset of ±15% to radius
+      // Random offset of Â±15% to radius
       const rOffset = 1 + (Math.random() * 0.3 - 0.15);
       const r = SPHERE_RADIUS * rOffset;
 
@@ -482,7 +482,7 @@ export default function NainaBrain() {
   };
 
   return (
-    <div className="naina-brain-container" style={{ position: 'relative', width: '100%', maxWidth: '600px', margin: '0 auto', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+    <div className="elena-brain-container" style={{ position: 'relative', width: '100%', maxWidth: '600px', margin: '0 auto', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
       <canvas
         ref={canvasRef}
         width={CANVAS_SIZE}
@@ -501,7 +501,7 @@ export default function NainaBrain() {
       />
       <style jsx>{`
         @media (max-width: 768px) {
-          .naina-brain-container {
+          .elena-brain-container {
             display: none !important;
           }
         }

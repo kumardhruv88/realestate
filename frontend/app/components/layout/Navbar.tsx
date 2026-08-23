@@ -5,7 +5,7 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import NRIToggle from '../../nri/NRIToggle';
 
-const NainaLogo3D = dynamic(() => import('../ui/NainaLogo3D'), { ssr: false });
+const ElenaLogo3D = dynamic(() => import('../ui/ElenaLogo3D'), { ssr: false });
 
 
 export default function Navbar() {
@@ -61,13 +61,13 @@ export default function Navbar() {
             justifyContent: 'space-between',
           }}
         >
-          {/* Logo — 3D when ready, fallback text */}
+          {/* Logo â€” 3D when ready, fallback text */}
           <Link href="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', height: '52px' }}>
             {logo3DReady
-              ? <NainaLogo3D size={{ w: 120, h: 52 }} />
+              ? <ElenaLogo3D size={{ w: 120, h: 52 }} />
               : (
                 <span style={{ fontFamily: 'var(--font-serif)', fontSize: '1.6rem', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-                  Naina.
+                  Elena.
                 </span>
               )
             }
@@ -104,7 +104,7 @@ export default function Navbar() {
               className="btn btn-outlined-dark"
               style={{ fontSize: '0.65rem', padding: '0.6rem 1.4rem', whiteSpace: 'nowrap' }}
             >
-              Talk to Naina →
+              Talk to Elena â†’
             </Link>
           </div>
         </nav>

@@ -11,16 +11,16 @@ interface Notification {
 }
 
 const NOTIFICATION_POOL: Omit<Notification, 'id'>[] = [
-  { icon: '🔴', text: 'Just listed: 2BHK Sector 150 Noida — ₹58L', timestamp: '2 minutes ago' },
-  { icon: '📈', text: 'Price update: Whitefield Bangalore +3.2% this week', timestamp: '15 minutes ago' },
-  { icon: '👁', text: '12 people viewing Gurgaon Sector 43 properties', timestamp: 'Live' },
-  { icon: '✅', text: 'Deal closed: 3BHK Koramangala ₹1.4Cr', timestamp: '1 hour ago' },
-  { icon: '🏗', text: 'New launch: Prestige Lakeside Habitat, Whitefield', timestamp: 'Today' },
-  { icon: '⚡', text: 'Price drop: DLF Cyber City 2BHK — ₹8,000/sqft', timestamp: '3 hours ago' },
-  { icon: '🔥', text: 'Hot deal: 3BHK Dwarka Expressway under ₹90L', timestamp: '5 minutes ago' },
-  { icon: '📍', text: '8 site visits booked today in Noida Sector 150', timestamp: 'Live' },
-  { icon: '🏆', text: "Naina's pick: Sobha Royal Park, Sector 106 GGN", timestamp: 'Just now' },
-  { icon: '📊', text: 'Mumbai property prices hit new all-time high this quarter', timestamp: '1 day ago' },
+  { icon: 'ðŸ”´', text: 'Just listed: 2BHK Sector 150 Noida â€” â‚¹58L', timestamp: '2 minutes ago' },
+  { icon: 'ðŸ“ˆ', text: 'Price update: Whitefield Bangalore +3.2% this week', timestamp: '15 minutes ago' },
+  { icon: 'ðŸ‘', text: '12 people viewing Gurgaon Sector 43 properties', timestamp: 'Live' },
+  { icon: 'âœ…', text: 'Deal closed: 3BHK Koramangala â‚¹1.4Cr', timestamp: '1 hour ago' },
+  { icon: 'ðŸ—', text: 'New launch: Prestige Lakeside Habitat, Whitefield', timestamp: 'Today' },
+  { icon: 'âš¡', text: 'Price drop: DLF Cyber City 2BHK â€” â‚¹8,000/sqft', timestamp: '3 hours ago' },
+  { icon: 'ðŸ”¥', text: 'Hot deal: 3BHK Dwarka Expressway under â‚¹90L', timestamp: '5 minutes ago' },
+  { icon: 'ðŸ“', text: '8 site visits booked today in Noida Sector 150', timestamp: 'Live' },
+  { icon: 'ðŸ†', text: "Elena's pick: Sobha Royal Park, Sector 106 GGN", timestamp: 'Just now' },
+  { icon: 'ðŸ“Š', text: 'Mumbai property prices hit new all-time high this quarter', timestamp: '1 day ago' },
 ];
 
 export default function NotificationManager() {
@@ -105,7 +105,7 @@ export default function NotificationManager() {
                 onClick={() => dismiss(notif.id)}
                 style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)', fontSize: '0.85rem', padding: '2px', flexShrink: 0, pointerEvents: 'all' }}
               >
-                ✕
+                âœ•
               </button>
             </div>
           </motion.div>

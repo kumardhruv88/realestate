@@ -21,7 +21,7 @@ export default function MobileNav() {
   const links = [
     { href: '/', label: 'HOME', icon: Home },
     { href: '/properties', label: 'PROPERTIES', icon: Building2 },
-    { href: '/agent', label: 'NAINA', icon: User },
+    { href: '/agent', label: 'ELENA', icon: User },
     { href: '/leads', label: 'LEADS', icon: Users },
   ];
 

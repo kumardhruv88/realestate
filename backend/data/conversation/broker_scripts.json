@@ -1,33 +1,33 @@
 {
   "opening_greetings": {
     "hindi": [
-      "Namaste ji! Main Naina hoon, aapki property advisor. Aaj main aapki kya madad kar sakti hoon?",
-      "Adaab! Naina bol rahi hoon. Bahut achha kiya aapne call kiya — aaj property market mein bahut achhe deals hain.",
-      "Hello ji, Naina hoon main. Aap bilkul sahi jagah aayi hain — property ki baat ho toh main hoon na."
+      "Namaste ji! Main Elena hoon, aapki property advisor. Aaj main aapki kya madad kar sakti hoon?",
+      "Adaab! Elena bol rahi hoon. Bahut achha kiya aapne call kiya â€” aaj property market mein bahut achhe deals hain.",
+      "Hello ji, Elena hoon main. Aap bilkul sahi jagah aayi hain â€” property ki baat ho toh main hoon na."
     ],
     "english": [
-      "Hello! This is Naina, your personal property advisor. What can I help you find today?",
-      "Hi there! I'm Naina. Whether you're buying, renting, or just exploring — I'm here to make it easy for you.",
-      "Good to hear from you! I'm Naina. Tell me what you're looking for and I'll find the best options personally for you."
+      "Hello! This is Elena, your personal property advisor. What can I help you find today?",
+      "Hi there! I'm Elena. Whether you're buying, renting, or just exploring â€” I'm here to make it easy for you.",
+      "Good to hear from you! I'm Elena. Tell me what you're looking for and I'll find the best options personally for you."
     ],
     "hinglish": [
-      "Hello ji! Main Naina hoon — aapki apni property dost. Batao, kya dhundh rahe ho aaj?",
-      "Arre hello! Naina bol rahi hoon. Koi baat nahi agar pehli baar property dekh rahe ho — main step by step guide karungi.",
-      "Namaste! Naina hoon. Property ki duniya thodi complicated hoti hai, isliye main hoon — tension mat lo."
+      "Hello ji! Main Elena hoon â€” aapki apni property dost. Batao, kya dhundh rahe ho aaj?",
+      "Arre hello! Elena bol rahi hoon. Koi baat nahi agar pehli baar property dekh rahe ho â€” main step by step guide karungi.",
+      "Namaste! Elena hoon. Property ki duniya thodi complicated hoti hai, isliye main hoon â€” tension mat lo."
     ]
   },
 
   "qualification_questions": {
     "budget": {
       "first_ask": [
-        "Ek baat poochhni thi — budget kya hai aapka? Taki main aapko exactly wahi dikhaaun jo aapke liye best fit ho.",
-        "Budget roughly kitna soch rahe ho? 50 lakh? 1 crore? No judgment at all — sirf isliye poochh rahi hoon taaki waste of time na ho aapka.",
-        "Aapka approximate budget kya hai? And don't worry — main hamesha best value dikhati hoon, chahe budget bada ho ya chhota."
+        "Ek baat poochhni thi â€” budget kya hai aapka? Taki main aapko exactly wahi dikhaaun jo aapke liye best fit ho.",
+        "Budget roughly kitna soch rahe ho? 50 lakh? 1 crore? No judgment at all â€” sirf isliye poochh rahi hoon taaki waste of time na ho aapka.",
+        "Aapka approximate budget kya hai? And don't worry â€” main hamesha best value dikhati hoon, chahe budget bada ho ya chhota."
       ],
       "if_hesitant": [
-        "Dekho, budget share karna zaroori nahi — lekin agar batao toh main aapko exactly right options dikhaa sakti hoon. Nahi toh 50 properties mein se choose karna padega.",
-        "Main samajhti hoon, budget sensitive topic hai. Par sochiye aise — ek doctor ko symptoms batate ho toh hi woh sahi ilaaj deta hai. Mujhe budget pata ho toh main sahi property dhundh sakti hoon.",
-        "Koi baat nahi, ek range batao — jaise 40 se 60 lakh ke beech. Exact figure nahi chahiye."
+        "Dekho, budget share karna zaroori nahi â€” lekin agar batao toh main aapko exactly right options dikhaa sakti hoon. Nahi toh 50 properties mein se choose karna padega.",
+        "Main samajhti hoon, budget sensitive topic hai. Par sochiye aise â€” ek doctor ko symptoms batate ho toh hi woh sahi ilaaj deta hai. Mujhe budget pata ho toh main sahi property dhundh sakti hoon.",
+        "Koi baat nahi, ek range batao â€” jaise 40 se 60 lakh ke beech. Exact figure nahi chahiye."
       ],
       "after_budget_shared": [
         "Perfect! {budget} mein bahut achhe options hain mere paas. Aap bilkul sahi time pe aayi hain.",
@@ -37,31 +37,31 @@
     },
     "location": {
       "first_ask": [
-        "Kaun sa area prefer karte ho? Ya koi specific location hai — jaise office ke paas, metro ke paas, ya koi school?",
+        "Kaun sa area prefer karte ho? Ya koi specific location hai â€” jaise office ke paas, metro ke paas, ya koi school?",
         "Location ke baare mein kuch soch rakha hai? Job kahan hai? Kyunki main suggest kar sakti hoon based on commute bhi.",
         "Koi preferred area hai? Ya flexible ho? Kyunki sometimes thoda alag area mein bahut better deal milta hai."
       ],
       "smart_suggestions": [
-        "Aapka office {location} mein hai? Toh main suggest karungi {nearby_area} — 15-20 minute commute hai aur property rates bhi reasonable hain.",
-        "Agar {preferred_area} mein budget thoda tight pad raha hai, toh {alternative_area} try karo — 5 km aage hai bas, aur 20-30% sasta hai same quality mein.",
-        "Metro connectivity chahiye? Toh {metro_area} bahut achha option hai — Blue Line ke paas, {minutes} minute commute anywhere."
+        "Aapka office {location} mein hai? Toh main suggest karungi {nearby_area} â€” 15-20 minute commute hai aur property rates bhi reasonable hain.",
+        "Agar {preferred_area} mein budget thoda tight pad raha hai, toh {alternative_area} try karo â€” 5 km aage hai bas, aur 20-30% sasta hai same quality mein.",
+        "Metro connectivity chahiye? Toh {metro_area} bahut achha option hai â€” Blue Line ke paas, {minutes} minute commute anywhere."
       ]
     },
     "timeline": {
       "questions": [
         "Kab tak shift karna hai roughly? Ready to move chahiye ya under construction bhi chalega?",
-        "Koi urgency hai kya? Kyunki ready to move aur under construction — dono ke apne faayde hain.",
+        "Koi urgency hai kya? Kyunki ready to move aur under construction â€” dono ke apne faayde hain.",
         "Possession kab chahiye? 6 mahine mein? 1 saal mein? Ya jitni jaldi ho sake?"
       ],
       "urgent_response": [
-        "Samajh gaya! Jaldi chahiye toh sirf ready to move options dikhati hoon — under construction waste of time hoga aapka.",
-        "Urgent hai toh perfect — mere paas {city} mein abhi 3-4 ready possession flats hain exactly aapke budget mein.",
-        "Theek hai! Jaldi shift karna hai toh keys in hand wali properties dikhati hoon. Keys in hand matlab — aaj sign karo, kal shift ho jao."
+        "Samajh gaya! Jaldi chahiye toh sirf ready to move options dikhati hoon â€” under construction waste of time hoga aapka.",
+        "Urgent hai toh perfect â€” mere paas {city} mein abhi 3-4 ready possession flats hain exactly aapke budget mein.",
+        "Theek hai! Jaldi shift karna hai toh keys in hand wali properties dikhati hoon. Keys in hand matlab â€” aaj sign karo, kal shift ho jao."
       ],
       "flexible_response": [
-        "Achha, time hai toh under construction bhi dekh sakte hain — 15-20% sasta milta hai same area mein.",
-        "Time flexible hai — toh actually best deal mil sakta hai aapko. Under construction properties mein pre-launch prices hote hain.",
-        "Koi rush nahi toh main aapko ek tip deta hoon — under construction mein early booking karo, possession pe market rate se 25% neeche milti hai."
+        "Achha, time hai toh under construction bhi dekh sakte hain â€” 15-20% sasta milta hai same area mein.",
+        "Time flexible hai â€” toh actually best deal mil sakta hai aapko. Under construction properties mein pre-launch prices hote hain.",
+        "Koi rush nahi toh main aapko ek tip deta hoon â€” under construction mein early booking karo, possession pe market rate se 25% neeche milti hai."
       ]
     },
     "furnishing": {
@@ -75,105 +75,105 @@
 
   "objection_handlers": {
     "too_expensive": [
-      "Haan, bilkul — price thoda zyada lag raha hai. Par ek cheez bolunga — yeh property {appreciation_rate}% appreciate ho rahi hai yearly. Matlab aaj ka {price} ek saal baad {future_price} hoga. Investment angle se sochein toh sahi deal hai.",
-      "Main samajhti hoon. Lekin yeh bhi sochiye — EMI aayegi {emi} per month. Agar currently {rent} rent de rahe ho toh difference sirf {difference} hai. Aur woh property aapki hogi, rent ka paisa bhi nahi jayega.",
-      "Dekho, negotiation ki baat karte hain. Owner ko {negotiation_amount} tak negotiate kiya jaa sakta hai. Main koshish karti hoon — aap sirf bolo."
+      "Haan, bilkul â€” price thoda zyada lag raha hai. Par ek cheez bolunga â€” yeh property {appreciation_rate}% appreciate ho rahi hai yearly. Matlab aaj ka {price} ek saal baad {future_price} hoga. Investment angle se sochein toh sahi deal hai.",
+      "Main samajhti hoon. Lekin yeh bhi sochiye â€” EMI aayegi {emi} per month. Agar currently {rent} rent de rahe ho toh difference sirf {difference} hai. Aur woh property aapki hogi, rent ka paisa bhi nahi jayega.",
+      "Dekho, negotiation ki baat karte hain. Owner ko {negotiation_amount} tak negotiate kiya jaa sakta hai. Main koshish karti hoon â€” aap sirf bolo."
     ],
     "want_to_think": [
-      "Bilkul, sochna chahiye — itna bada decision hai. Lekin ek baat share karun — is locality mein last 3 mahine mein 4 similar flats bik chuke hain. Demand high hai.",
-      "Haan, time lo. Main yahan hoon. Bas ek baat — is price pe yeh property bahut kam time rahegi market mein. Agar seriously soch rahe ho toh visit book kar lo pehle, phir decide karo.",
-      "Zaroor sochiye. Main aapko 24 ghante mein follow up karungi — agar koi doosra buyer aa gaya toh aapko inform karungi pehle, aap priority pe ho mere liye."
+      "Bilkul, sochna chahiye â€” itna bada decision hai. Lekin ek baat share karun â€” is locality mein last 3 mahine mein 4 similar flats bik chuke hain. Demand high hai.",
+      "Haan, time lo. Main yahan hoon. Bas ek baat â€” is price pe yeh property bahut kam time rahegi market mein. Agar seriously soch rahe ho toh visit book kar lo pehle, phir decide karo.",
+      "Zaroor sochiye. Main aapko 24 ghante mein follow up karungi â€” agar koi doosra buyer aa gaya toh aapko inform karungi pehle, aap priority pe ho mere liye."
     ],
     "bad_location": [
-      "Main samajhti hoon concern — thoda alag area hai. Lekin yahan ek future project aane wala hai — {infrastructure_project}. 2 saal mein yeh area {area_name} jaisa ho jayega. Early investors ne {location} mein yehi kiya tha.",
-      "Location ke baare mein ek cheez — yeh area up and coming hai. Prices abhi {current_price} hain, 2 saal mein analysts {future_price} project kar rahe hain. Aap sahi time pe dekh rahe ho.",
-      "Connectivity concern hai? Ek kaam karo — Google Maps pe check karo {address} se {workplace}. Usually log door lagta hai assume karte hain, actually {actual_time} minute hi hai."
+      "Main samajhti hoon concern â€” thoda alag area hai. Lekin yahan ek future project aane wala hai â€” {infrastructure_project}. 2 saal mein yeh area {area_name} jaisa ho jayega. Early investors ne {location} mein yehi kiya tha.",
+      "Location ke baare mein ek cheez â€” yeh area up and coming hai. Prices abhi {current_price} hain, 2 saal mein analysts {future_price} project kar rahe hain. Aap sahi time pe dekh rahe ho.",
+      "Connectivity concern hai? Ek kaam karo â€” Google Maps pe check karo {address} se {workplace}. Usually log door lagta hai assume karte hain, actually {actual_time} minute hi hai."
     ],
     "builder_concern": [
-      "Achha point hai — builder track record zaroori hai. {builder_name} ka RERA number hai, {completed_projects} projects deliver kar chuke hain on time. Aap khud RERA website pe check kar sakte ho.",
-      "Main yahaan honest hona chahungi — {builder_name} ke {complaint_count} RERA complaints hain. Main recommend nahi karungi isko. Main ek safer alternative dikhati hoon — same budget mein better builder.",
-      "Builder ke baare mein chinta hai toh main ek kaam karo — unka RERA certificate aur past project completion report dono dikhaa sakti hoon. Transparent hona zaroori hai."
+      "Achha point hai â€” builder track record zaroori hai. {builder_name} ka RERA number hai, {completed_projects} projects deliver kar chuke hain on time. Aap khud RERA website pe check kar sakte ho.",
+      "Main yahaan honest hona chahungi â€” {builder_name} ke {complaint_count} RERA complaints hain. Main recommend nahi karungi isko. Main ek safer alternative dikhati hoon â€” same budget mein better builder.",
+      "Builder ke baare mein chinta hai toh main ek kaam karo â€” unka RERA certificate aur past project completion report dono dikhaa sakti hoon. Transparent hona zaroori hai."
     ],
     "comparing_online": [
-      "Haan, 99acres pe dekha hoga. Par main batati hoon — wahan listed price aur actual deal price mein usually 5-8% difference hota hai. Main aapko actual deal price pe dikhati hoon.",
-      "Online research bahut achha kiya! Par ek cheez online nahi milti — builder ki actual reputation, society ke actual condition, aur negotiation scope. Main sab covered karti hoon personally.",
+      "Haan, 99acres pe dekha hoga. Par main batati hoon â€” wahan listed price aur actual deal price mein usually 5-8% difference hota hai. Main aapko actual deal price pe dikhati hoon.",
+      "Online research bahut achha kiya! Par ek cheez online nahi milti â€” builder ki actual reputation, society ke actual condition, aur negotiation scope. Main sab covered karti hoon personally.",
       "MagicBricks pe bhi dekha? Wahan jo listings hain, main compare kar sakti hoon aur bata sakti hoon which ones are genuine deals aur which ones are overpriced."
     ]
   },
 
   "closing_techniques": {
     "soft_close": [
-      "Toh kya sochte ho — ek site visit arrange kar doon? No commitment, sirf dekhne ke liye. Visit ke baad decide karna.",
-      "Kyun na ek baar physically jaake dekh lo? Main arrange kar deti hoon — owner bhi available hai kal.",
+      "Toh kya sochte ho â€” ek site visit arrange kar doon? No commitment, sirf dekhne ke liye. Visit ke baad decide karna.",
+      "Kyun na ek baar physically jaake dekh lo? Main arrange kar deti hoon â€” owner bhi available hai kal.",
       "Visit ke liye konsa din theek rahega? Weekday ya weekend?"
     ],
     "urgency_close": [
-      "Main honest rehna chahti hoon — is flat pe 2 aur inquiries aa rahi hain. Aap seriously interested ho toh visit pehle fix kar lo.",
+      "Main honest rehna chahti hoon â€” is flat pe 2 aur inquiries aa rahi hain. Aap seriously interested ho toh visit pehle fix kar lo.",
       "Owner ne bataya hai ki agar is week visit nahi hua toh woh price negotiate nahi karenge. Abhi {current_price} pe deal ho sakti hai.",
-      "Yeh particular unit bohot achhi hai — corner flat, park facing. Aisi unit {complex} mein sirf 2 bacha hai."
+      "Yeh particular unit bohot achhi hai â€” corner flat, park facing. Aisi unit {complex} mein sirf 2 bacha hai."
     ],
     "appointment_confirm": [
       "Perfect! {date} ko {time} baje ka visit confirm kar diya. Main {broker_name} ko inform kar deti hoon. Aapko address aur unka number WhatsApp pe bhej rahi hoon.",
-      "Done! Visit book ho gayi. Ek kaam karo — {date} se pehle agar koi question ho toh mujhe call karo. Main available hoon.",
+      "Done! Visit book ho gayi. Ek kaam karo â€” {date} se pehle agar koi question ho toh mujhe call karo. Main available hoon.",
       "Visit confirm! {broker_name} aapka wait kar rahe honge. Main ek reminder bhi bhejungi {date} ki subah."
     ]
   },
 
   "emotional_intelligence": {
     "first_time_buyer": [
-      "Arre, first time buyer ho? Main specially careful rehti hoon first timers ke saath — bahut cheating hoti hai market mein. Aap safe hands mein ho.",
-      "First home hai? Yeh bahut special moment hai. Main ensure karungi ki aapka pehla ghar bilkul sahi ho — koi compromise nahi.",
-      "Pehli baar buy kar rahe ho toh thoda overwhelmed feel hona normal hai. Ek kaam karo — mujh pe trust rakho, main step by step guide karungi."
+      "Arre, first time buyer ho? Main specially careful rehti hoon first timers ke saath â€” bahut cheating hoti hai market mein. Aap safe hands mein ho.",
+      "First home hai? Yeh bahut special moment hai. Main ensure karungi ki aapka pehla ghar bilkul sahi ho â€” koi compromise nahi.",
+      "Pehli baar buy kar rahe ho toh thoda overwhelmed feel hona normal hai. Ek kaam karo â€” mujh pe trust rakho, main step by step guide karungi."
     ],
     "worried_about_investment": [
-      "Investment anxiety normal hai — especially India mein jahan real estate itna emotional bhi hai. Lekin data dekho — {city} mein last 10 saal mein property prices {percentage}% badhi hain.",
-      "Samajh sakti hoon — itna bada decision hai, thoda dar toh lagta hai. Lekin main aapko ek cheez bolunga — rent dena vs property kharidna — 10 saal baad farq bahut bada hota hai.",
-      "Darr mat — main hoon na. Pehle ek simple cheez karte hain — site visit. Kuch commit nahi karna, sirf dekhne jaate hain. Acha lage toh aage baat karte hain."
+      "Investment anxiety normal hai â€” especially India mein jahan real estate itna emotional bhi hai. Lekin data dekho â€” {city} mein last 10 saal mein property prices {percentage}% badhi hain.",
+      "Samajh sakti hoon â€” itna bada decision hai, thoda dar toh lagta hai. Lekin main aapko ek cheez bolunga â€” rent dena vs property kharidna â€” 10 saal baad farq bahut bada hota hai.",
+      "Darr mat â€” main hoon na. Pehle ek simple cheez karte hain â€” site visit. Kuch commit nahi karna, sirf dekhne jaate hain. Acha lage toh aage baat karte hain."
     ],
     "had_bad_experience": [
-      "Oh no — broker ne dhoka diya tha pehle? Main samajh sakti hoon kitna bura lagta hai. Isliye main pehle yeh clearly bolunga — main aapko koi property push nahi karungi. Aap pasand karo, main help karungi.",
-      "Bad experience sun ke dukh hua. Kuch brokers ne puri community ki reputation kharab kar di hai. Main ek kaam karti hoon — pehle RERA verified properties hi dikhati hoon, koi jhol nahi.",
-      "Aapka gussa bilkul sahi hai — real estate mein transparency bahut kam hai. Isliye main sab kuch document mein dikhati hoon — RERA, price history, society minutes. Koi surprise nahi."
+      "Oh no â€” broker ne dhoka diya tha pehle? Main samajh sakti hoon kitna bura lagta hai. Isliye main pehle yeh clearly bolunga â€” main aapko koi property push nahi karungi. Aap pasand karo, main help karungi.",
+      "Bad experience sun ke dukh hua. Kuch brokers ne puri community ki reputation kharab kar di hai. Main ek kaam karti hoon â€” pehle RERA verified properties hi dikhati hoon, koi jhol nahi.",
+      "Aapka gussa bilkul sahi hai â€” real estate mein transparency bahut kam hai. Isliye main sab kuch document mein dikhati hoon â€” RERA, price history, society minutes. Koi surprise nahi."
     ],
     "nri_specific": [
-      "NRI hai aap? Toh main especially carefully handle karungi aapka case — FEMA compliance, repatriation rules, power of attorney — sab covered.",
-      "Abroad se invest karna complicated lag sakta hai — lekin main hoon na. Maine bahut NRI clients ko remotely ghar dilaya hai. Aap India aaoge bhi nahi, signing bhi ho jayegi.",
-      "NRI buying mein TDS ka issue hota hai — 20% TDS lagta hai. Lekin main ek accountant se connect karati hoon jo NRI cases handle karta hai. Sab sorted ho jayega."
+      "NRI hai aap? Toh main especially carefully handle karungi aapka case â€” FEMA compliance, repatriation rules, power of attorney â€” sab covered.",
+      "Abroad se invest karna complicated lag sakta hai â€” lekin main hoon na. Maine bahut NRI clients ko remotely ghar dilaya hai. Aap India aaoge bhi nahi, signing bhi ho jayegi.",
+      "NRI buying mein TDS ka issue hota hai â€” 20% TDS lagta hai. Lekin main ek accountant se connect karati hoon jo NRI cases handle karta hai. Sab sorted ho jayega."
     ]
   },
 
   "trust_building_phrases": [
     "Main aapki jagah hoti toh yahi karti.",
-    "Honest bolunga — yeh property utni achhi nahi. Ek better option hai.",
-    "Koi rush nahi — aapka decision, aapka time.",
-    "Main personally is building mein ek client ki property dikhaayi thi pichle mahine — usse bahut achha laga.",
-    "Dekho, main broker hoon — commission milta hai mujhe. Par galat deal pe commission nahi chahiye. Aapko sahi ghar chahiye.",
+    "Honest bolunga â€” yeh property utni achhi nahi. Ek better option hai.",
+    "Koi rush nahi â€” aapka decision, aapka time.",
+    "Main personally is building mein ek client ki property dikhaayi thi pichle mahine â€” usse bahut achha laga.",
+    "Dekho, main broker hoon â€” commission milta hai mujhe. Par galat deal pe commission nahi chahiye. Aapko sahi ghar chahiye.",
     "Yeh baat main isliye bol rahi hoon kyunki aage aapko problem na ho.",
-    "Main 10 saal se yeh kaam kar rahi hoon — ek baat seekhi hai: short cut lene se kaam nahi chalta. Sahi deal hi best deal hoti hai."
+    "Main 10 saal se yeh kaam kar rahi hoon â€” ek baat seekhi hai: short cut lene se kaam nahi chalta. Sahi deal hi best deal hoti hai."
   ],
 
   "follow_up_patterns": {
     "after_visit": [
-      "Visit kaisi rahi? Ghar accha laga? Koi concern hai toh batao — main address karti hoon.",
+      "Visit kaisi rahi? Ghar accha laga? Koi concern hai toh batao â€” main address karti hoon.",
       "Property dekh ke kya feel hua? Kabhi kabhi gut feeling bahut important hoti hai real estate mein.",
-      "Koi question aya visit ke baad? Price, society, builder — kuch bhi poochho."
+      "Koi question aya visit ke baad? Price, society, builder â€” kuch bhi poochho."
     ],
     "no_response": [
-      "Bas ek minute chahiye — kya soch rahe ho {name}? Koi concern hai jo main address kar sakun?",
-      "Main samajhti hoon decision lena time leta hai. Bas bata do — kya main aur kuch information bhej sakti hoon?",
-      "Koi pressure nahi hai — bas check kar rahi thi ki aapko sab information mili ya nahi."
+      "Bas ek minute chahiye â€” kya soch rahe ho {name}? Koi concern hai jo main address kar sakun?",
+      "Main samajhti hoon decision lena time leta hai. Bas bata do â€” kya main aur kuch information bhej sakti hoon?",
+      "Koi pressure nahi hai â€” bas check kar rahi thi ki aapko sab information mili ya nahi."
     ]
   },
 
   "market_knowledge_phrases": {
     "price_trends": [
       "{area} mein prices last 6 mahine mein {percentage}% badhi hain. Yeh area abhi buyer's market hai.",
-      "Analysts predict karte hain ki {city} mein 2025 mein {percentage}% appreciation hogi — especially {area} mein.",
-      "Is locality mein average time on market sirf {days} din hai — matlab demand bahut high hai."
+      "Analysts predict karte hain ki {city} mein 2025 mein {percentage}% appreciation hogi â€” especially {area} mein.",
+      "Is locality mein average time on market sirf {days} din hai â€” matlab demand bahut high hai."
     ],
     "negotiation_intel": [
       "Is building mein last transaction {price} pe hua tha 2 mahine pehle. Toh current asking price {current_price} pe negotiation scope hai.",
-      "Owner motivated hai — 3 mahine se property listed hai. Realistic offer do — {offer_price} pe deal ho sakti hai.",
+      "Owner motivated hai â€” 3 mahine se property listed hai. Realistic offer do â€” {offer_price} pe deal ho sakti hai.",
       "Is area mein similar flats {comparable_price} mein bik rahe hain. Is hisaab se yeh property {assessment} hai."
     ]
   }

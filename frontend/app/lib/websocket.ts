@@ -13,7 +13,7 @@ export type WsMessage =
   | { type: "done" }
   | { type: "error"; message: string }
 
-export class NainaWebSocket {
+export class ElenaWebSocket {
   private ws: WebSocket | null = null
   private sessionId: string
   private reconnectAttempts = 0
@@ -107,14 +107,14 @@ export class NainaWebSocket {
                   break;
               }
             } catch (e) {
-              console.error("[NainaWS] Parse error:", e);
+              console.error("[ElenaWS] Parse error:", e);
             }
           }
         }
       }
     } catch (e) {
-      console.error("[NainaWS] Send failed:", e);
-      this.callbacks.onError?.("Failed to communicate with Naina.");
+      console.error("[ElenaWS] Send failed:", e);
+      this.callbacks.onError?.("Failed to communicate with Elena.");
     }
   }
   

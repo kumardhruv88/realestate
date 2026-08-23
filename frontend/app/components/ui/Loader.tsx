@@ -25,7 +25,7 @@ export function Loader({ message = "Loading...", fullPage = false }: LoaderProps
       </div>
       <div className="flex flex-col items-center space-y-2">
         <span className="font-playfair text-2xl tracking-wide text-[var(--text-primary)]">
-          Naina.
+          Elena.
         </span>
         <span className="font-inter text-sm italic text-[var(--text-muted)]">
           {message}

@@ -36,7 +36,7 @@ interface ConversationPanelProps {
 function deriveSessionLeads(messages: ConversationMessage[]) {
   const leads: { property: string; status: string; time: string }[] = [];
   messages.forEach(m => {
-    if (m.role === 'naina') {
+    if (m.role === 'elena') {
       if (m.content.toLowerCase().includes('broker') || m.content.toLowerCase().includes('enquiry')) {
         leads.push({ property: 'Broker Enquiry', status: 'INQUIRED', time: m.timestamp instanceof Date ? m.timestamp.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) : '' });
       }
@@ -75,7 +75,7 @@ const MessageBubble = memo(({ msg, sessionId, onRate, onBookVisit, onAppointment
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
           <div style={{ width: 28, height: 28, background: 'var(--bg-dark)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-serif)', fontSize: '1rem', fontWeight: 600 }}>N</div>
           <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.85rem', color: 'var(--text-primary)' }}>
-            🔍 Searching properties in <strong>{msg.searchQuery}</strong>...
+            ðŸ” Searching properties in <strong>{msg.searchQuery}</strong>...
           </span>
         </div>
         <div style={{ height: 3, background: 'var(--border)', borderRadius: 2, overflow: 'hidden' }}>
@@ -141,7 +141,7 @@ const MessageBubble = memo(({ msg, sessionId, onRate, onBookVisit, onAppointment
       style={{ display: 'flex', flexDirection: 'column', alignItems: msg.role === 'user' ? 'flex-end' : 'flex-start' }}
     >
       <div style={{ display: 'flex', gap: '10px', flexDirection: msg.role === 'user' ? 'row-reverse' : 'row', maxWidth: '88%' }}>
-        {msg.role === 'naina' && (
+        {msg.role === 'elena' && (
           <div style={{ width: 28, height: 28, flexShrink: 0, background: 'var(--bg-dark)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-serif)', fontSize: '1rem', fontWeight: 600 }}>
             N
           </div>
@@ -152,9 +152,9 @@ const MessageBubble = memo(({ msg, sessionId, onRate, onBookVisit, onAppointment
           padding: msg.role === 'user' ? '12px 16px' : '0',
         }}>
           <p style={{
-            fontFamily: msg.role === 'naina' ? 'var(--font-serif)' : 'var(--font-sans)',
-            fontSize: msg.role === 'naina' ? '1.02rem' : '0.92rem',
-            color: msg.role === 'naina' ? 'var(--text-primary)' : 'var(--text-primary)',
+            fontFamily: msg.role === 'elena' ? 'var(--font-serif)' : 'var(--font-sans)',
+            fontSize: msg.role === 'elena' ? '1.02rem' : '0.92rem',
+            color: msg.role === 'elena' ? 'var(--text-primary)' : 'var(--text-primary)',
             lineHeight: 1.7, margin: 0,
           }}>
             {msg.content}
@@ -184,7 +184,7 @@ const GreetingCard = memo(() => (
   >
     <div style={{ width: 36, height: 36, flexShrink: 0, borderRadius: '50%', background: 'var(--text-accent)', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'var(--font-serif)', fontSize: '1.1rem', fontWeight: 700 }}>N</div>
     <div>
-      <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '6px' }}>Namaste! Main Naina hoon.</div>
+      <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '6px' }}>Namaste! Main Elena hoon.</div>
       <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: 1.7 }}>
         Aap Hindi, English, ya Hinglish mein baat kar sakte hain. Kya dhundh rahe hain aaj?
         <br />
@@ -269,7 +269,7 @@ export default function ConversationPanel({
               const url = URL.createObjectURL(blob);
               const a = document.createElement('a');
               a.href = url;
-              a.download = `naina_conversation_${new Date().getTime()}.txt`;
+              a.download = `elena_conversation_${new Date().getTime()}.txt`;
               a.click();
               URL.revokeObjectURL(url);
             }}
@@ -288,14 +288,14 @@ export default function ConversationPanel({
       <div style={{ flex: 1, overflowY: 'auto', padding: '24px 32px' }}>
         <AnimatePresence mode="wait">
 
-          {/* ── Conversation ── */}
+          {/* â”€â”€ Conversation â”€â”€ */}
           {activeTab === 'transcript' && (
             <motion.div key="transcript" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.25 }}
               style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}
             >
               {!hasMessages && <GreetingCard />}
 
-              {/* Quick suggestion chips — hidden once user starts talking */}
+              {/* Quick suggestion chips â€” hidden once user starts talking */}
               {!hasMessages && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
                   {[
@@ -338,14 +338,14 @@ export default function ConversationPanel({
             </motion.div>
           )}
 
-          {/* ── Properties ── */}
+          {/* â”€â”€ Properties â”€â”€ */}
           {activeTab === 'properties' && (
             <motion.div key="properties" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.25 }}
               style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
             >
               {properties.length === 0 ? (
                 <div style={{ textAlign: 'center', padding: '5rem 2rem' }}>
-                  <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.5rem', color: 'var(--text-primary)', marginBottom: '0.5rem' }}>Ask Naina.</div>
+                  <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.5rem', color: 'var(--text-primary)', marginBottom: '0.5rem' }}>Ask Elena.</div>
                   <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
                     Mention a city, budget, or configuration<br />and properties will appear here.
                   </div>
@@ -365,7 +365,7 @@ export default function ConversationPanel({
             </motion.div>
           )}
 
-          {/* ── Leads ── */}
+          {/* â”€â”€ Leads â”€â”€ */}
           {activeTab === 'leads' && (
             <motion.div key="leads" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.25 }}
               style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}
@@ -374,7 +374,7 @@ export default function ConversationPanel({
                 <div style={{ textAlign: 'center', padding: '4rem 2rem' }}>
                   <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.3rem', color: 'var(--text-primary)', marginBottom: '0.75rem' }}>No active leads yet.</div>
                   <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: '1.5rem' }}>
-                    Ask Naina to book a site visit or contact a broker.
+                    Ask Elena to book a site visit or contact a broker.
                   </div>
                 </div>
               ) : (

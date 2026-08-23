@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import Link from 'next/link';
-import NainaBrain from '../components/knowledge/NainaBrain';
+import ElenaBrain from '../components/knowledge/ElenaBrain';
 
 export default function KnowledgePage() {
   const [selectedArticle, setSelectedArticle] = useState<{title: string, category: string} | null>(null);
@@ -31,7 +31,7 @@ export default function KnowledgePage() {
   return (
     <div style={{ minHeight: '100vh', backgroundColor: 'var(--bg-primary)', paddingBottom: '80px' }}>
       
-      {/* ── HERO PARALLAX SECTION ── */}
+      {/* â”€â”€ HERO PARALLAX SECTION â”€â”€ */}
       <div className="hero-container" style={{ position: 'relative', paddingTop: '80px', paddingBottom: '60px', overflow: 'visible', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         {/* Abstract 3D background elements */}
         <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', zIndex: 0, pointerEvents: 'none' }}>
@@ -63,16 +63,16 @@ export default function KnowledgePage() {
           
           <div className="hero-right">
             <div style={{ width: '100%', height: '480px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-              <NainaBrain />
+              <ElenaBrain />
               <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.65rem', color: 'var(--text-muted)', fontStyle: 'italic', textAlign: 'center', marginTop: '16px' }}>
-                Drag to explore Naina's knowledge network
+                Drag to explore Elena's knowledge network
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* ── MAGAZINE STYLE GRID ── */}
+      {/* â”€â”€ MAGAZINE STYLE GRID â”€â”€ */}
       <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 40px' }}>
         <div className="category-grid" style={{ display: 'grid', gap: '20px' }}>
           {KNOWLEDGE_CATEGORIES.map((category, i) => (
@@ -114,7 +114,7 @@ export default function KnowledgePage() {
                           <span className="article-title" style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, fontSize: '0.95rem', color: 'var(--text-primary)', transition: 'color 0.2s ease' }}>
                             {article}
                           </span>
-                          <span className="article-arrow" style={{ fontSize: '0.85rem', color: 'var(--text-muted)', transition: 'color 0.2s ease' }}>→</span>
+                          <span className="article-arrow" style={{ fontSize: '0.85rem', color: 'var(--text-muted)', transition: 'color 0.2s ease' }}>â†’</span>
                         </div>
                       </button>
                     </li>
@@ -126,7 +126,7 @@ export default function KnowledgePage() {
         </div>
       </div>
 
-      {/* ── ARTICLE MODAL ── */}
+      {/* â”€â”€ ARTICLE MODAL â”€â”€ */}
       <AnimatePresence>
         {selectedArticle && (
           <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
@@ -167,7 +167,7 @@ export default function KnowledgePage() {
                     Quarterly tracking indicates sustained absorption rates across premium asset classes. As infrastructure projects mature and connectivity improves, emerging corridors are demonstrating significant yield compression, driving capital values upwards. 
                   </p>
                   <p style={{ fontWeight: 300 }}>
-                    For a detailed consultation and bespoke advisory on leveraging these insights for your portfolio, connect with Naina's intelligence team.
+                    For a detailed consultation and bespoke advisory on leveraging these insights for your portfolio, connect with Elena's intelligence team.
                   </p>
                 </div>
               </div>
