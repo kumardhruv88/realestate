@@ -9,3 +9,7 @@ websockets==13.1
 aiofiles==24.1.0
 python-multipart==0.0.12
 cachetools==5.3.3
+PyJWT==2.9.0
+requests==2.32.3
+beautifulsoup4==4.12.3
+curl-cffi==0.7.3
