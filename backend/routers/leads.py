@@ -72,6 +72,7 @@ class LeadUpdate(BaseModel):
 class AppointmentBook(BaseModel):
     lead_id: str
     session_id: str
+    property_id: Optional[str] = None
     date: str
     time: str
     broker_name: str
@@ -193,10 +194,33 @@ async def book_appointment(booking: AppointmentBook):
                 None
             )
             
-        if lead:
-            # Model cannot confirm appointments directly
-            lead["status"] = "PENDING_CONFIRMATION"
-            lead["appointment_date"] = booking.date
+        if not lead:
+            # Create a new lead if it doesn't exist
+            lead = {
+                "id": booking.session_id, # Use session_id as id for now
+                "session_id": booking.session_id,
+                "property_id": booking.property_id or "",
+                "property_name": booking.property_name,
+                "user_name": booking.user_name,
+                "user_phone": booking.user_phone,
+                "city": "Unknown",
+                "intent_score": 75, # High intent since they booked an appointment
+                "status": "REQUESTED",
+                "broker_name": booking.broker_name,
+                "broker_phone": booking.broker_phone,
+                "created_at": datetime.now().isoformat(),
+                "updated_at": datetime.now().isoformat(),
+                "activities": [{
+                    "type": "inquiry",
+                    "message": f"New inquiry and appointment via Elena for {booking.property_name}",
+                    "timestamp": datetime.now().isoformat()
+                }]
+            }
+            leads_store.append(lead)
+
+        # Model cannot confirm appointments directly
+        lead["status"] = "PENDING_CONFIRMATION"
+        lead["appointment_date"] = booking.date
         lead["appointment_time"] = booking.time
         lead["updated_at"] = datetime.now().isoformat()
         lead["activities"].append({
