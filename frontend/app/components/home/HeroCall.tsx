@@ -61,7 +61,7 @@ export function HeroCall() {
       {/* Call bar */}
       <div className="hp-callbar" style={{ position: 'absolute', top: 16, left: 16, zIndex: 10 }}>
         <Avatar elena size={28} />
-        <span style={{ fontWeight: 600 }}>Elena · AI Property Advisor</span>
+        <span style={{ fontWeight: 500 }}>Elena · AI Property Advisor</span>
         <span style={{ width: 1, height: 14, background: 'var(--border)' }} aria-hidden />
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
           <span className="vc-live-dot" style={{ color: '#3C9A5F' }} aria-hidden />
@@ -108,7 +108,7 @@ export function Handset({ seconds }: { seconds: number }) {
     <div style={{ width: 256, borderRadius: 44, background: 'var(--bg-dark)', padding: 7, boxShadow: '0 50px 80px -40px rgba(26,26,24,0.7)' }}>
       <div style={{ position: 'relative', height: 520, overflow: 'hidden', borderRadius: 37, background: 'linear-gradient(180deg, #C9602F 0%, #A8441A 45%, #3A1F14 100%)', padding: '0 20px', textAlign: 'center', color: 'var(--white)' }}>
         <div style={{ position: 'absolute', top: 10, left: '50%', width: 84, height: 22, transform: 'translateX(-50%)', borderRadius: 999, background: 'var(--bg-dark)' }} />
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 12, paddingLeft: 12, fontSize: 11, fontWeight: 600 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 12, paddingLeft: 12, fontSize: 11, fontWeight: 500 }}>
           <span>9:41</span>
           <span style={{ display: 'flex', gap: 4, paddingRight: 4 }}>
             <Signal size={12} aria-hidden />
@@ -123,7 +123,7 @@ export function Handset({ seconds }: { seconds: number }) {
             E
           </span>
         </div>
-        <p style={{ marginTop: 20, fontFamily: 'var(--font-serif)', fontSize: 24, fontWeight: 600 }}>Elena</p>
+        <p style={{ marginTop: 20, fontFamily: 'var(--font-serif)', fontSize: 24, fontWeight: 500 }}>Elena</p>
         <p className="vc-mono" style={{ marginTop: 4, fontSize: 12, opacity: 0.75 }}>{clock(seconds)}</p>
 
         <div style={{ marginTop: 24, display: 'flex', justifyContent: 'center' }}>

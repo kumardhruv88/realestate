@@ -65,7 +65,7 @@ export function HowItWorksStory({ steps }: { steps: HowStep[] }) {
           <div style={{ position: 'relative', margin: 'auto 0', height: 240 }}>
             {steps.map((s, i) => (
               <div key={s.title} className="hp-how-title" data-state={state(i)} aria-hidden={i !== active}>
-                <span className="vc-mono" style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-accent)' }}>{String(i + 1).padStart(2, '0')}</span>
+                <span className="vc-mono" style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-accent)' }}>{String(i + 1).padStart(2, '0')}</span>
                 <h3 style={{ marginTop: 12, fontSize: 'clamp(2.4rem, 3.6vw, 3.2rem)', lineHeight: 1.06 }}>{s.title}</h3>
                 <p style={{ marginTop: 16, maxWidth: '38ch', fontSize: 15, lineHeight: 1.65, color: 'var(--text-muted)' }}>{s.body}</p>
               </div>
@@ -78,7 +78,7 @@ export function HowItWorksStory({ steps }: { steps: HowStep[] }) {
                 <button
                   onClick={() => goTo(i)}
                   aria-current={i === active ? 'step' : undefined}
-                  style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '6px 0', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left', fontSize: 13, fontFamily: 'var(--font-sans)', fontWeight: i === active ? 600 : 400, color: i === active ? 'var(--text-primary)' : 'var(--text-muted)', transition: 'color .3s' }}
+                  style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', padding: '6px 0', border: 'none', background: 'none', cursor: 'pointer', textAlign: 'left', fontSize: 13, fontFamily: 'var(--font-sans)', fontWeight: i === active ? 500 : 300, color: i === active ? 'var(--text-primary)' : 'var(--text-muted)', transition: 'color .3s' }}
                 >
                   <span style={{ height: 3, width: i === active ? 40 : 20, background: i === active ? 'var(--text-accent)' : 'var(--border)', transition: 'all .5s' }} />
                   {s.title}

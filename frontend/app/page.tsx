@@ -36,8 +36,8 @@ export default function HomePage() {
   const cities = operatingCities();
 
   return (
-    <div style={{ background: 'var(--bg-primary)', padding: '84px clamp(8px, 1.2vw, 16px) 16px' }}>
-      <div style={{ maxWidth: 1440, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 12 }}>
+    <div className="hp-root" style={{ background: 'var(--bg-primary)', padding: '84px clamp(10px, 1.6vw, 24px) 24px' }}>
+      <div style={{ maxWidth: 1440, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
         {/* ---------------- Hero ---------------- */}
         <section className="hp-card">
           <div className="grid gap-4 p-2.5 sm:p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-8">
@@ -91,7 +91,7 @@ export default function HomePage() {
 
               <div className="hp-fade-up" style={{ '--d': '1.1s', marginTop: 'auto', paddingTop: 48 } as React.CSSProperties}>
                 <p className="vc-label">Runs on</p>
-                <ul style={{ listStyle: 'none', marginTop: 12, display: 'flex', flexWrap: 'wrap', gap: '8px 32px', fontSize: 15, fontWeight: 600, color: 'rgba(107,101,96,0.8)' }}>
+                <ul style={{ listStyle: 'none', marginTop: 12, display: 'flex', flexWrap: 'wrap', gap: '8px 32px', fontSize: 15, fontWeight: 500, color: 'rgba(107,101,96,0.8)' }}>
                   <li>Gemini Live</li>
                   <li>Google Search</li>
                   <li>FastAPI</li>
@@ -148,11 +148,11 @@ export default function HomePage() {
 
             <FeatureCard delay={360} title="Sells only what exists" body="Every price, floor and distance comes from the listing. If it isn't there, she says she'll confirm.">
               {STORY ? (
-                <div style={{ background: 'var(--white)', padding: 12 }}>
+                <div style={{ background: 'var(--white)', padding: 14, borderRadius: 16, boxShadow: '0 12px 30px -22px rgba(26,26,24,0.35)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <Avatar elena size={24} />
                     <div style={{ minWidth: 0 }}>
-                      <p style={{ fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{STORY.title}</p>
+                      <p style={{ fontSize: 12, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{STORY.title}</p>
                       <p style={{ fontSize: 10, color: 'var(--text-muted)' }}>RERA {STORY.rera}</p>
                     </div>
                   </div>
@@ -216,7 +216,7 @@ export default function HomePage() {
               ].map((s) => (
                 <div key={s.k} className="hp-wash-soft" style={{ padding: 20 }}>
                   <dt className="vc-label">{s.k}</dt>
-                  <dd style={{ marginTop: 8, fontFamily: 'var(--font-serif)', fontSize: 38, lineHeight: 1, fontWeight: 600 }}>
+                  <dd style={{ marginTop: 8, fontFamily: 'var(--font-serif)', fontSize: 38, lineHeight: 1, fontWeight: 500 }}>
                     <CountUp value={s.n} />
                   </dd>
                   <dd style={{ marginTop: 8, fontSize: 11.5, lineHeight: 1.4, color: 'var(--text-muted)' }}>{s.note}</dd>
@@ -347,7 +347,7 @@ export default function HomePage() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" style={{ marginTop: 40 }}>
             {FEATURED.map((p, i) => (
               <Reveal key={p.id} from="rise" delay={i * 120} style={{ display: 'flex' }}>
-                <div style={{ width: '100%' }}>
+                <div className="hp-prop" style={{ width: '100%' }}>
                   <PropertyCard property={p} index={i} />
                 </div>
               </Reveal>
@@ -368,7 +368,7 @@ export default function HomePage() {
 
           <div className="grid gap-3 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]" style={{ marginTop: 40 }}>
             <Reveal from="rise" className="hp-wash" style={{ padding: 'clamp(24px, 3vw, 32px)' }}>
-              <p style={{ fontFamily: 'var(--font-serif)', fontSize: 22, fontWeight: 600 }}>Functional</p>
+              <p style={{ fontFamily: 'var(--font-serif)', fontSize: 22, fontWeight: 500 }}>Functional</p>
               <ul style={{ listStyle: 'none', marginTop: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
                 {[
                   'Live two-way voice with interruption',
@@ -388,8 +388,8 @@ export default function HomePage() {
               </ul>
             </Reveal>
 
-            <Reveal from="rise" delay={150} style={{ background: 'var(--text-accent)', color: 'var(--white)', padding: 'clamp(24px, 3vw, 32px)' }}>
-              <p style={{ fontFamily: 'var(--font-serif)', fontSize: 22, fontWeight: 600 }}>Simulated</p>
+            <Reveal from="rise" delay={150} style={{ background: 'linear-gradient(150deg, #C45A28 0%, #A8441A 100%)', color: 'var(--white)', padding: 'clamp(24px, 3vw, 32px)', borderRadius: 24 }}>
+              <p style={{ fontFamily: 'var(--font-serif)', fontSize: 22, fontWeight: 500 }}>Simulated</p>
               <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2" style={{ marginTop: 24 }}>
                 {[
                   { icon: Building2, t: 'The listings', b: `All ${CATALOGUE.length} listings are demo data for this showcase.` },
@@ -399,10 +399,10 @@ export default function HomePage() {
                   { icon: Plug, t: 'Integrations', b: 'No external CRM is connected.' },
                 ].map(({ icon: Icon, t, b }, i) => (
                   <div key={t} className="hp-seq" style={{ '--i': i * 0.5 } as React.CSSProperties}>
-                    <span style={{ display: 'flex', width: 36, height: 36, alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,0.15)' }}>
+                    <span style={{ display: 'flex', width: 36, height: 36, alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,0.15)', borderRadius: 12 }}>
                       <Icon size={18} aria-hidden />
                     </span>
-                    <p style={{ marginTop: 12, fontSize: 14.5, fontWeight: 600 }}>{t}</p>
+                    <p style={{ marginTop: 12, fontSize: 14.5, fontWeight: 500 }}>{t}</p>
                     <p style={{ marginTop: 4, fontSize: 13, lineHeight: 1.6, color: 'rgba(255,255,255,0.78)' }}>{b}</p>
                   </div>
                 ))}
@@ -516,7 +516,7 @@ function StepCard({ step, title, body, children }: { step: string; title: string
   return (
     <Reveal className="hp-wash-soft" style={{ display: 'flex', flexDirection: 'column', gap: 20, padding: 12 }}>
       <div style={{ display: 'flex', gap: 20, padding: '12px 12px 0' }}>
-        <span className="vc-mono" style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-accent)' }}>{step}</span>
+        <span className="vc-mono" style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-accent)' }}>{step}</span>
         <div>
           <h3 style={{ fontSize: 20 }}>{title}</h3>
           <p style={{ marginTop: 6, fontSize: 13.5, lineHeight: 1.6, color: 'var(--text-muted)' }}>{body}</p>
@@ -550,7 +550,7 @@ function ScoreRing({ value, size = 46 }: { value: number; size?: number }) {
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} style={{ marginLeft: 'auto', flexShrink: 0 }} aria-label={`Score ${value}`}>
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#EBDDD0" strokeWidth={stroke} />
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--text-accent)" strokeWidth={stroke} strokeDasharray={`${(value / 100) * c} ${c}`} strokeLinecap="round" transform={`rotate(-90 ${size / 2} ${size / 2})`} />
-      <text x="50%" y="54%" textAnchor="middle" dominantBaseline="middle" style={{ fontSize: 12, fontWeight: 600, fill: 'var(--text-primary)', fontFamily: 'var(--font-sans)' }}>
+      <text x="50%" y="54%" textAnchor="middle" dominantBaseline="middle" style={{ fontSize: 12, fontWeight: 500, fill: 'var(--text-primary)', fontFamily: 'var(--font-sans)' }}>
         {value}
       </text>
     </svg>
@@ -559,17 +559,17 @@ function ScoreRing({ value, size = 46 }: { value: number; size?: number }) {
 
 function SummaryMock() {
   return (
-    <div style={{ width: '100%', maxWidth: 360, background: 'var(--white)', padding: 16, boxShadow: '0 18px 40px -26px rgba(26,26,24,0.45)', border: '1px solid var(--border)' }}>
+    <div style={{ width: '100%', maxWidth: 360, background: 'var(--white)', padding: 18, borderRadius: 20, boxShadow: '0 24px 50px -30px rgba(26,26,24,0.4)', border: '1px solid rgba(26,26,24,0.05)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
         <Avatar name="Rahul Verma" size={36} />
         <div style={{ minWidth: 0 }}>
-          <p style={{ fontSize: 13, fontWeight: 600 }}>Rahul Verma</p>
+          <p style={{ fontSize: 13, fontWeight: 500 }}>Rahul Verma</p>
           <p className="vc-mono" style={{ fontSize: 10, color: 'var(--text-muted)' }}>+91 98100•••45 · New lead</p>
         </div>
         <ScoreRing value={90} />
       </div>
-      <div className="hp-seq" style={{ '--i': 0, marginTop: 12, background: 'var(--bg-primary)', padding: '8px 12px' } as React.CSSProperties}>
-        <p style={{ fontSize: 10, fontWeight: 600, color: 'var(--text-accent)' }}>Call summary</p>
+      <div className="hp-seq" style={{ '--i': 0, marginTop: 12, background: 'var(--bg-primary)', padding: '8px 12px', borderRadius: 12 } as React.CSSProperties}>
+        <p style={{ fontSize: 10, fontWeight: 500, color: 'var(--text-accent)' }}>Call summary</p>
         <p style={{ marginTop: 2, fontSize: 11, lineHeight: 1.45, color: 'var(--text-muted)' }}>
           3BHK in Koregaon Park up to ₹1.25 Cr, for the family. Asked about possession and RERA; wants a Saturday visit.
         </p>
@@ -587,8 +587,8 @@ function SummaryMock() {
         ))}
       </dl>
       <div className="hp-seq" style={{ '--i': 4, marginTop: 16, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 } as React.CSSProperties}>
-        <span style={{ display: 'flex', height: 32, alignItems: 'center', justifyContent: 'center', border: '1px solid var(--border)', fontSize: 11.5, fontWeight: 600 }}>Call back</span>
-        <span style={{ display: 'flex', height: 32, alignItems: 'center', justifyContent: 'center', background: 'var(--text-accent)', color: 'var(--white)', fontSize: 11.5, fontWeight: 600 }}>Book visit</span>
+        <span style={{ display: 'flex', height: 32, alignItems: 'center', justifyContent: 'center', border: '1px solid rgba(26,26,24,0.12)', borderRadius: 999, fontSize: 11.5, fontWeight: 500 }}>Call back</span>
+        <span style={{ display: 'flex', height: 32, alignItems: 'center', justifyContent: 'center', background: 'var(--text-accent)', color: 'var(--white)', borderRadius: 999, fontSize: 11.5, fontWeight: 500 }}>Book visit</span>
       </div>
     </div>
   );
@@ -611,9 +611,9 @@ const TONE: Record<'rust' | 'ink' | 'pale', React.CSSProperties> = {
 function CalendarMock() {
   const days = ['Thu', 'Fri', 'Sat', 'Sun'];
   return (
-    <div style={{ display: 'flex', width: '100%', maxWidth: 520, overflow: 'hidden', background: 'var(--white)', fontSize: 10.5, boxShadow: '0 18px 40px -26px rgba(26,26,24,0.45)', border: '1px solid var(--border)' }}>
+    <div style={{ display: 'flex', width: '100%', maxWidth: 520, overflow: 'hidden', background: 'var(--white)', fontSize: 10.5, borderRadius: 20, boxShadow: '0 24px 50px -30px rgba(26,26,24,0.4)', border: '1px solid rgba(26,26,24,0.05)' }}>
       <div className="hidden sm:block" style={{ width: 112, flexShrink: 0, borderRight: '1px solid var(--bg-primary)', padding: 12 }}>
-        <span style={{ fontFamily: 'var(--font-serif)', fontSize: 13, fontWeight: 700, color: 'var(--text-accent)' }}>Elena</span>
+        <span style={{ fontFamily: 'var(--font-serif)', fontSize: 13, fontWeight: 500, color: 'var(--text-accent)' }}>Elena</span>
         <ul style={{ listStyle: 'none', marginTop: 16, display: 'flex', flexDirection: 'column', gap: 4, color: 'var(--text-muted)' }}>
           {(
             [
@@ -622,7 +622,7 @@ function CalendarMock() {
               [CalendarDays, 'Site visits'],
             ] as const
           ).map(([Icon, l], i) => (
-            <li key={l} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 6px', ...(i === 2 ? { background: 'var(--bg-primary)', color: 'var(--text-accent)', fontWeight: 600 } : {}) }}>
+            <li key={l} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 6px', borderRadius: 8, ...(i === 2 ? { background: 'var(--bg-primary)', color: 'var(--text-accent)', fontWeight: 500 } : {}) }}>
               <Icon size={12} aria-hidden />
               {l}
             </li>
@@ -630,16 +630,16 @@ function CalendarMock() {
         </ul>
       </div>
       <div style={{ minWidth: 0, flex: 1, padding: 12 }}>
-        <p style={{ fontSize: 12, fontWeight: 600 }}>Site visits</p>
+        <p style={{ fontSize: 12, fontWeight: 500 }}>Site visits</p>
         <p style={{ color: 'var(--text-muted)' }}>This week</p>
         <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 6 }}>
           {days.map((d) => (
             <div key={d}>
               <p style={{ textAlign: 'center', fontWeight: 500, color: 'var(--text-muted)' }}>{d}</p>
-              <div style={{ marginTop: 6, height: 150, display: 'flex', flexDirection: 'column', gap: 6, background: 'var(--bg-primary)', padding: 4 }}>
+              <div style={{ marginTop: 6, height: 150, display: 'flex', flexDirection: 'column', gap: 6, background: 'var(--bg-primary)', padding: 4, borderRadius: 10 }}>
                 {(VISITS[d] ?? []).map((v) => (
-                  <span key={v.who} className="hp-seq" style={{ '--i': v.i, display: 'block', padding: '6px', lineHeight: 1.25, ...TONE[v.tone] } as React.CSSProperties}>
-                    <span style={{ display: 'block', fontWeight: 600 }}>{v.who}</span>
+                  <span key={v.who} className="hp-seq" style={{ '--i': v.i, display: 'block', padding: '6px', borderRadius: 8, lineHeight: 1.25, ...TONE[v.tone] } as React.CSSProperties}>
+                    <span style={{ display: 'block', fontWeight: 500 }}>{v.who}</span>
                     <span style={{ display: 'block', opacity: 0.85, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{v.where}</span>
                     <span style={{ display: 'block', opacity: 0.7 }}>{v.when}</span>
                   </span>

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700&family=Inter:wght@200;300;400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Noto+Serif+Devanagari:wght@300;400;500&display=swap');
 
 @import "tailwindcss";
 
@@ -889,3 +889,75 @@ body.agent-page-active .page-transition-wrapper {
   [data-reveal], .hp-word, .hp-how-step, .hp-how-title, .hp-how-phone { transition-duration: 0.01ms !important; transition-delay: 0s !important; }
   .hp-marquee, .hp-drift, .hp-spin, .hp-orbit, .hp-orbit-upright, .hp-eq { animation: none; }
 }
+
+/* ========================================================================
+   Homepage refinement — thin, sharp type and soft surfaces.
+   Scoped to .hp-root so the rest of the app keeps its own look.
+   ======================================================================== */
+.hp-root {
+  --font-serif: 'Cormorant Garamond', 'Noto Serif Devanagari', Georgia, serif;
+  --hp-soft-line: rgba(26, 26, 24, 0.07);
+  --hp-shadow: 0 1px 2px rgba(26, 26, 24, 0.03), 0 30px 60px -42px rgba(26, 26, 24, 0.22);
+  font-weight: 300;
+  letter-spacing: 0.003em;
+}
+.hp-root h1, .hp-root h2, .hp-root h3, .hp-root .hp-h2 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+.hp-root h1 { font-weight: 300; letter-spacing: -0.025em; line-height: 1.02 !important; font-size: clamp(3rem, 6vw, 5.2rem) !important; }
+.hp-root .hp-h2 { font-weight: 400; font-size: clamp(2.3rem, 3.9vw, 3.3rem); line-height: 1.05; }
+.hp-root h3 { font-weight: 500; font-size: 23px !important; letter-spacing: -0.01em; }
+.hp-root p { font-weight: 300; }
+.hp-root .hp-hand { font-weight: 400; font-size: 21px; }
+.hp-root .hp-highlight { font-family: 'Noto Serif Devanagari', var(--font-serif); font-weight: 300; border-radius: 10px; }
+.hp-root .vc-label { font-weight: 500; letter-spacing: 0.16em; }
+
+/* Sections: floating panels instead of outlined boxes. */
+.hp-root .hp-card {
+  border: none;
+  border-radius: 32px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFFCF9 100%);
+  box-shadow: var(--hp-shadow);
+}
+.hp-root .hp-wash, .hp-root .hp-wash-soft, .hp-root .hp-how-step { border-radius: 24px; }
+.hp-root .hp-wash { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6); }
+
+/* Pills and bubbles. */
+.hp-root .hp-chip {
+  border-radius: 999px;
+  border-color: var(--hp-soft-line);
+  background: rgba(242, 237, 230, 0.7);
+  font-weight: 400;
+  padding: 7px 14px;
+}
+.hp-root .hp-callbar { border-radius: 999px; border-color: var(--hp-soft-line); font-weight: 300; }
+.hp-root .hp-line { border-radius: 20px; font-weight: 300; }
+.hp-root .hp-line-elena { border-color: var(--hp-soft-line); }
+.hp-root .hp-line-caller { font-weight: 400; }
+.hp-root .hp-chat { border-radius: 16px; font-weight: 400; }
+.hp-root .hp-ask { border-radius: 999px; font-weight: 400; }
+.hp-root .hp-ask.hp-chat-white { border-color: var(--hp-soft-line); }
+
+/* Buttons: pills with hairline outlines. */
+.hp-root .btn {
+  border-radius: 999px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+}
+.hp-root .btn-rust { box-shadow: 0 14px 30px -16px rgba(181, 72, 26, 0.7); }
+.hp-root .btn-rust:hover { transform: translateY(-1px); }
+.hp-root .btn-outlined-dark { border-color: rgba(26, 26, 24, 0.22); }
+.hp-root .btn-outlined-dark:hover { border-color: var(--text-primary); }
+
+/* Listing cards on the homepage. */
+.hp-root .hp-prop > * {
+  border-radius: 22px;
+  overflow: hidden;
+  border-color: var(--hp-soft-line) !important;
+  box-shadow: 0 20px 44px -34px rgba(26, 26, 24, 0.35);
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+.hp-root .hp-prop > *:hover { transform: translateY(-3px); box-shadow: 0 30px 60px -34px rgba(26, 26, 24, 0.4); }

@@ -234,7 +234,7 @@ export function ToolCallDemo() {
 
   return (
     <div ref={ref}>
-      <div className="vc-mono" style={{ minHeight: 96, background: 'var(--bg-dark)', color: '#E9E2D8', padding: 12, fontSize: 10.5, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
+      <div className="vc-mono" style={{ minHeight: 96, background: 'var(--bg-dark)', color: '#E9E2D8', padding: 14, borderRadius: 14, fontSize: 10.5, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
         {CODE.map((s, i) => {
           const take = Math.max(0, Math.min(s.t.length, chars - CODE_STARTS[i]));
           return take ? (
@@ -245,7 +245,7 @@ export function ToolCallDemo() {
         })}
         <span className="hp-caret" aria-hidden />
       </div>
-      <dl style={{ marginTop: 8, background: 'var(--white)', fontSize: 11 }}>
+      <dl style={{ marginTop: 8, background: 'var(--white)', fontSize: 11, borderRadius: 14, overflow: 'hidden', boxShadow: '0 10px 24px -20px rgba(26,26,24,0.35)' }}>
         {FIELDS.map(([k, v], i) => (
           <div
             key={`${k}-${i < filled}`}
@@ -253,7 +253,7 @@ export function ToolCallDemo() {
             style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 12px', borderBottom: i < FIELDS.length - 1 ? '1px solid var(--bg-primary)' : 'none' }}
           >
             <dt style={{ color: 'var(--text-muted)' }}>{k}</dt>
-            <dd style={{ fontWeight: 600, color: i < filled ? 'var(--text-primary)' : 'var(--border)' }}>{i < filled ? v : '—'}</dd>
+            <dd style={{ fontWeight: 500, color: i < filled ? 'var(--text-primary)' : 'var(--border)' }}>{i < filled ? v : '—'}</dd>
           </div>
         ))}
       </dl>
@@ -355,7 +355,7 @@ export function Avatar({ name, size = 32, elena, ring }: { name?: string; size?:
   return (
     <span
       className={elena ? 'vc-avatar elena' : 'vc-avatar caller'}
-      style={{ width: size, height: size, flexShrink: 0, fontSize: Math.round(size * 0.36), boxShadow: ring ? '0 0 0 4px var(--white)' : undefined, fontFamily: elena ? 'var(--font-serif)' : 'var(--font-sans)', fontWeight: 600 }}
+      style={{ width: size, height: size, flexShrink: 0, fontSize: Math.round(size * 0.36), boxShadow: ring ? '0 0 0 4px var(--white)' : undefined, fontFamily: elena ? 'var(--font-serif)' : 'var(--font-sans)', fontWeight: 500 }}
     >
       {initials}
     </span>
