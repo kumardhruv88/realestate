@@ -61,10 +61,11 @@ export function buildLiveConfig(opts: LiveConfigOptions = {}): LiveConnectConfig
         prefixPaddingMs: 200,
       },
     },
-    // Without this a long call hits the context ceiling and the server drops it.
-    // Server-default sliding window (the configuration verified end to end on
-    // the free tier); the lean prompt and 10-minute cap keep token use low.
-    contextWindowCompression: { slidingWindow: {} },
+    // Every turn re-reads the whole context, so an untrimmed window makes each
+    // reply slower than the last (audio is ~32 tokens/s each way). Slide early:
+    // past ~14k tokens the oldest turns drop to ~7k. The lead itself survives —
+    // update_lead_requirements echoes everything captured so far.
+    contextWindowCompression: { triggerTokens: '14000', slidingWindow: { targetTokens: '7000' } },
     sessionResumption: resumeHandle ? { handle: resumeHandle } : {},
     temperature: 0.8,
   };

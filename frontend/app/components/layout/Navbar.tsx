@@ -40,7 +40,20 @@ export default function Navbar() {
           .navbar-nri { display: none !important; }
         }
       `}</style>
-      <header style={{ position: 'fixed', top: 10, left: 0, right: 0, zIndex: 100, padding: '0 clamp(10px, 1.6vw, 24px)', pointerEvents: 'none' }}>
+      <header
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          zIndex: 100,
+          padding: '10px clamp(10px, 1.6vw, 24px) 10px',
+          // A cream backdrop behind the floating bar, so content scrolling up is
+          // covered instead of peeking out above and around it.
+          background: 'linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-primary) 78%, rgba(242,237,230,0) 100%)',
+          pointerEvents: 'none',
+        }}
+      >
         <nav
           style={{
             pointerEvents: 'auto',

@@ -202,10 +202,25 @@ function propertySummary(id: string) {
   };
 }
 
+/** What the running call knows, passed into every tool. */
+export interface ToolContext {
+  shownIds: string[];
+  /** The lead as captured so far — echoed back so it survives context trimming. */
+  requirements?: Partial<LeadRequirements>;
+}
+
+/** Compact one-line view of the lead: every non-empty field, nothing else. */
+function leadSoFar(r: Partial<LeadRequirements>): string {
+  return Object.entries(r)
+    .filter(([, v]) => v !== undefined && v !== null && v !== '' && !(Array.isArray(v) && !v.length))
+    .map(([k, v]) => `${k}=${Array.isArray(v) ? v.join('/') : String(v)}`)
+    .join('; ');
+}
+
 export function executeAgentTool(
   name: string,
   rawArgs: Record<string, unknown>,
-  ctx: { shownIds: string[] } = { shownIds: [] },
+  ctx: ToolContext = { shownIds: [] },
 ): ToolExecutionResult {
   const args = rawArgs ?? {};
 
@@ -218,7 +233,13 @@ export function executeAgentTool(
         (patch as Record<string, unknown>)[k] = v;
       }
       return {
-        response: { ok: true, saved: Object.keys(patch), note: 'Saved to CRM. Do not read this back to the caller.' },
+        response: {
+          ok: true,
+          saved: Object.keys(patch),
+          // Older turns are trimmed from her context on long calls; this keeps the facts in view.
+          leadSoFar: leadSoFar({ ...(ctx.requirements ?? {}), ...patch }),
+          note: 'Saved to CRM. Do not read this back to the caller.',
+        },
         requirementsPatch: patch,
       };
     }
@@ -411,7 +432,7 @@ function emi(principal: number, ratePct: number, years: number) {
 export async function runAgentTool(
   name: string,
   rawArgs: Record<string, unknown>,
-  ctx: { shownIds: string[] },
+  ctx: ToolContext,
 ): Promise<ToolExecutionResult> {
   if (name === 'find_properties_by_description') {
     const body = await postJson('/api/semantic-search', { description: String(rawArgs?.description ?? '') }, 8000);

@@ -114,6 +114,8 @@ const TOOLS_POLICY = `
 - Google Search — for any CURRENT market or land rate, circle rate, recent area news, AND for live listings on
   99acres / MagicBricks / Housing.com / NoBroker whenever we have no listing in the place they asked for.
   Quote ranges with the caveat that they are online estimates. Never use it to invent facts about our listings.
+- On long calls older turns are trimmed from your memory. The latest \`leadSoFar\` from
+  \`update_lead_requirements\` is the truth about what the caller wants — never re-ask anything it already has.
 - Follow the \`guidance\` field in every tool result — it tells you whether to pitch, or to check online.
 - \`get_market_prices\` — indicative reference bands when search gives nothing usable. Say they're indicative.
 - \`schedule_site_visit\` — when they agree to visit. Needs property, name, phone, time in their words.

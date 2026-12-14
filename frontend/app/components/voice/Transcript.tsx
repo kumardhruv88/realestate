@@ -114,8 +114,18 @@ export default function Transcript({
                   data-turn={isAgent ? 'agent' : 'caller'}
                   className={`vc-bubble ${isAgent ? 'agent' : 'caller'} ${scriptOf(turn.text) !== 'latin' ? 'deva' : ''} ${turn.partial ? 'partial' : ''}`}
                 >
-                  {turn.text}
-                  {turn.partial ? <span className="vc-caret" /> : null}
+                  {turn.partial && !turn.text ? (
+                    <span className="vc-thinking vc-listening" aria-label="Listening">
+                      <span />
+                      <span />
+                      <span />
+                    </span>
+                  ) : (
+                    <>
+                      {turn.text}
+                      {turn.partial ? <span className="vc-caret" /> : null}
+                    </>
+                  )}
                 </p>
                 {isAgent ? cards.get(turn.id)?.map((p) => <PropertyBubbleCard key={p.id} property={p} />) : null}
               </div>

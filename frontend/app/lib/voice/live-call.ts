@@ -494,7 +494,7 @@ export class LiveCall {
         const args = (fc.args ?? {}) as Record<string, unknown>;
         const at = this.elapsedMs;
         const t0 = performance.now();
-        const result = await runAgentTool(name, args, { shownIds: this.shownIds });
+        const result = await runAgentTool(name, args, { shownIds: this.shownIds, requirements: this.requirements });
         this.toolTimings.push({ name, ms: Math.round(performance.now() - t0) });
 
         if (result.requirementsPatch) {
