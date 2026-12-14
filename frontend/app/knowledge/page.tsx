@@ -31,7 +31,7 @@ export default function KnowledgePage() {
   return (
     <div style={{ minHeight: '100vh', backgroundColor: 'var(--bg-primary)', paddingBottom: '80px' }}>
       
-      {/* â”€â”€ HERO PARALLAX SECTION â”€â”€ */}
+      {/* ── HERO PARALLAX SECTION ── */}
       <div className="hero-container" style={{ position: 'relative', paddingTop: '80px', paddingBottom: '60px', overflow: 'visible', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
         {/* Abstract 3D background elements */}
         <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', zIndex: 0, pointerEvents: 'none' }}>
@@ -72,7 +72,7 @@ export default function KnowledgePage() {
         </div>
       </div>
 
-      {/* â”€â”€ MAGAZINE STYLE GRID â”€â”€ */}
+      {/* ── MAGAZINE STYLE GRID ── */}
       <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 40px' }}>
         <div className="category-grid" style={{ display: 'grid', gap: '20px' }}>
           {KNOWLEDGE_CATEGORIES.map((category, i) => (
@@ -114,7 +114,7 @@ export default function KnowledgePage() {
                           <span className="article-title" style={{ fontFamily: 'var(--font-serif)', fontWeight: 400, fontSize: '0.95rem', color: 'var(--text-primary)', transition: 'color 0.2s ease' }}>
                             {article}
                           </span>
-                          <span className="article-arrow" style={{ fontSize: '0.85rem', color: 'var(--text-muted)', transition: 'color 0.2s ease' }}>â†’</span>
+                          <span className="article-arrow" style={{ fontSize: '0.85rem', color: 'var(--text-muted)', transition: 'color 0.2s ease' }}>→</span>
                         </div>
                       </button>
                     </li>
@@ -126,7 +126,7 @@ export default function KnowledgePage() {
         </div>
       </div>
 
-      {/* â”€â”€ ARTICLE MODAL â”€â”€ */}
+      {/* ── ARTICLE MODAL ── */}
       <AnimatePresence>
         {selectedArticle && (
           <div style={{ position: 'fixed', inset: 0, zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>

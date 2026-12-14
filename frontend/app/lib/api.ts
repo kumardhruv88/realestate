@@ -99,50 +99,24 @@ export const api = {
   },
   
   leads: {
-    getAll: async (params?: Record<string, any>) => {
-      // Mock leads data with intent scoring and rera checks to make it visible
-      const mockLeads = [
-        {
-          id: 'lead-1',
-          name: 'Arjun Mehta',
-          phone: '+91 9876543210',
-          email: 'arjun@example.com',
-          status: 'hot',
-          intentScore: 92,
-          propertyInterest: 'Prestige Sunrise Park',
-          notes: 'Looking for 3BHK in Noida, very high intent. Wants RERA registered properties.',
-          createdAt: new Date().toISOString()
-        },
-        {
-          id: 'lead-2',
-          name: 'Rakesh Sharma',
-          phone: '+91 9876543211',
-          email: 'rakesh@example.com',
-          status: 'warm',
-          intentScore: 75,
-          propertyInterest: 'The Green Residences',
-          notes: 'Interested in Pune. Need to verify RERA details.',
-          createdAt: new Date(Date.now() - 86400000).toISOString()
-        },
-        {
-          id: 'lead-3',
-          name: 'Priya Krishnamurthy',
-          phone: '+91 9876543212',
-          email: 'priya@example.com',
-          status: 'cold',
-          intentScore: 45,
-          propertyInterest: 'Whitefield Manor',
-          notes: 'NRI buyer, exploring options in Bangalore.',
-          createdAt: new Date(Date.now() - 172800000).toISOString()
-        }
-      ];
-      return { leads: mockLeads, total: mockLeads.length };
-    },
-    
-    create: async (lead: Record<string, any>) => ({ id: `lead-${Date.now()}`, ...lead }),
-    update: async (id: string, update: Record<string, any>) => ({ id, ...update }),
-    bookAppointment: async (booking: Record<string, any>) => ({ success: true, bookingId: `book-${Date.now()}` }),
-    getSummary: async () => ({ total: 15, hot: 5, warm: 7, cold: 3 }),
+    // Real CRM, backed by the FastAPI service. Voice calls write here via
+    // /api/leads/voice-call; the booking form via /book-appointment.
+    getAll: async (params?: Record<string, any>) =>
+      apiFetch<{ leads: any[]; total: number }>(
+        `/api/leads/${params ? `?${new URLSearchParams(params).toString()}` : ''}`,
+        {},
+        20000,
+      ),
+    create: async (lead: Record<string, any>) =>
+      apiFetch<{ lead: any }>(`/api/leads/`, { method: 'POST', body: JSON.stringify(lead) }),
+    update: async (id: string, update: Record<string, any>) =>
+      apiFetch<any>(`/api/leads/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(update) }),
+    bookAppointment: async (booking: Record<string, any>) =>
+      apiFetch<{ success: boolean; error?: string }>(`/api/leads/book-appointment`, {
+        method: 'POST',
+        body: JSON.stringify(booking),
+      }, 20000),
+    getSummary: async () => apiFetch<any>(`/api/leads/stats/summary`, {}, 20000),
     getCities: async () => mockCities,
   },
   

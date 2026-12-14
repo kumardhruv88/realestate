@@ -134,7 +134,7 @@ export default function Footer() {
           }}
         >
           <p className="section-label" style={{ color: 'rgba(255,255,255,0.3)' }}>
-            Â© 2024 Elena Technologies Pvt. Ltd.
+            © 2024 Elena Technologies Pvt. Ltd.
           </p>
           <p className="section-label" style={{ color: 'rgba(255,255,255,0.3)' }}>
             Powered by AI. Built for India.

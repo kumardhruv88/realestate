@@ -1,4 +1,4 @@
-// â”€â”€â”€ Property â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Property ─────────────────────────────────────────────────────────────
 export interface NearbyPlace {
   name: string;
   distance: string;
@@ -15,7 +15,7 @@ export interface TourRoom {
   area_sqft: number;
   image: string;
   narration_hi: string;
-  duration?: number; // ms â€” optional, defaults driven by narration length
+  duration?: number; // ms — optional, defaults driven by narration length
 }
 
 export interface Property {
@@ -52,7 +52,7 @@ export interface Property {
   source?: string;
 }
 
-// â”€â”€â”€ City â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── City ──────────────────────────────────────────────────────────────────
 export interface City {
   id: string;
   name: string;
@@ -63,7 +63,7 @@ export interface City {
   trending: boolean;
 }
 
-// â”€â”€â”€ Market â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Market ───────────────────────────────────────────────────────────────
 export interface MarketTrend {
   id: string;
   title: string;
@@ -74,7 +74,7 @@ export interface MarketTrend {
   topAreas: string[];
 }
 
-// â”€â”€â”€ Testimonials â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Testimonials ─────────────────────────────────────────────────────────
 export interface Testimonial {
   id: string;
   quote: string;
@@ -83,14 +83,14 @@ export interface Testimonial {
   propertyType: string;
 }
 
-// â”€â”€â”€ How It Works Step â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── How It Works Step ────────────────────────────────────────────────────
 export interface HowItWorksStep {
   number: string;
   title: string;
   description: string;
 }
 
-// â”€â”€â”€ Filters â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Filters ──────────────────────────────────────────────────────────────
 export interface PropertyFilters {
   city: string;
   type: string;
@@ -101,7 +101,7 @@ export interface PropertyFilters {
   sortBy: 'price-asc' | 'price-desc' | 'newest' | 'area-asc';
 }
 
-// â”€â”€â”€ Intent Scoring â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Intent Scoring ───────────────────────────────────────────────────────
 export interface IntentSignal {
   budgetSpecified: boolean;
   locationSpecified: boolean;
@@ -122,7 +122,7 @@ export interface LeadScore {
   signals: string[];
 }
 
-// â”€â”€â”€ Builder â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Builder ──────────────────────────────────────────────────────────────
 export interface Builder {
   name: string;
   rating: number;
@@ -136,7 +136,7 @@ export interface Builder {
   concerns: string[];
 }
 
-// â”€â”€â”€ Knowledge Article â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Knowledge Article ────────────────────────────────────────────────────
 export interface KnowledgeArticle {
   id: string;
   category: 'buying-guide' | 'legal-rera' | 'home-loans' | 'nri-buying' | 'glossary' | 'city-guides';
@@ -146,7 +146,7 @@ export interface KnowledgeArticle {
   content: string;
 }
 
-// â”€â”€â”€ Lead & Messages â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// ─── Lead & Messages ────────────────────────────────────────────────────────
 
 export interface DisplayProperty {
   id: string;

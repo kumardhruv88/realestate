@@ -1,245 +1,268 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from 'react';
-import { Mic2, Search, TrendingUp, Home, Calculator } from 'lucide-react';
 import Link from 'next/link';
-import FilterBar from '../../components/properties/FilterBar';
-import PropertyGrid from '../../components/properties/PropertyGrid';
-import NotificationManager from '../../components/properties/NotificationManager';
-import SectionLabel from '../../components/ui/SectionLabel';
-import { useProperties } from "../../lib/hooks/useProperties";
-import { Loader } from "../../components/ui/Loader";
+import { useState } from 'react';
+import { ArrowLeft, ArrowRight, BadgeCheck, Building2, CalendarCheck, LayoutGrid, Mic, PhoneCall } from 'lucide-react';
+import type { Property } from '../../lib/types';
+import { getBuilderByName } from '../../lib/builderData';
+import { priceTrend } from '../../lib/voice/catalogue';
+import PropertyImageGallery from '../../components/properties/PropertyImageGallery';
+import EMICalculator from '../../components/properties/EMICalculator';
+import PriceHistoryChart from '../../components/properties/PriceHistoryChart';
+import NeighbourhoodInfo from '../../components/properties/NeighbourhoodInfo';
+import BuilderCard from '../../components/properties/BuilderCard';
+import BookingModal from '../../components/properties/BookingModal';
+import VirtualTourViewer from '../../components/properties/VirtualTourViewer';
 
-// Quick EMI calculator
-function EMICalc() {
-  const [price, setPrice] = useState('');
-  const emi = price ? Math.round((parseFloat(price.replace(/,/g, '')) * 0.0085 * Math.pow(1.0085, 240)) / (Math.pow(1.0085, 240) - 1)) : 0;
-
-  return (
-    <div style={{ border: '1px solid var(--border)', padding: '20px', marginTop: '20px' }}>
-      <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '14px' }}>Quick EMI Check</div>
-      <input
-        type="text"
-        placeholder="Property price (â‚¹)"
-        value={price}
-        onChange={e => setPrice(e.target.value)}
-        style={{ width: '100%', borderBottom: '1px solid var(--border)', border: 'none', background: 'transparent', outline: 'none', fontFamily: 'var(--font-sans)', fontSize: '0.92rem', color: 'var(--text-primary)', padding: '8px 0', marginBottom: '12px' }}
-      />
-      {emi > 0 && (
-        <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-          EMI at 8.5% for 20Y: <strong style={{ color: 'var(--text-accent)', fontFamily: 'var(--font-serif)' }}>â‚¹{emi.toLocaleString('en-IN')}/mo</strong>
-        </div>
-      )}
-    </div>
-  );
+function growthPct(p: Property): number | undefined {
+  const h = p.priceHistory;
+  if (!h?.length || h.length < 2 || !h[0].price) return undefined;
+  return Math.round(((h[h.length - 1].price - h[0].price) / h[0].price) * 100);
 }
 
-// Recently viewed sidebar section
-function RecentlyViewed() {
-  const [viewed, setViewed] = useState<any[]>([]);
-  useEffect(() => {
-    try {
-      const stored = JSON.parse(localStorage.getItem('elena_viewed') || '[]');
-      setViewed(stored.slice(0, 3));
-    } catch {}
-  }, []);
-  if (!viewed.length) return null;
-
-  return (
-    <div style={{ border: '1px solid var(--border)', padding: '20px', marginTop: '20px' }}>
-      <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', marginBottom: '14px' }}>Recently Viewed</div>
-      {viewed.map(p => (
-        <Link key={p.id} href={`/property/${p.id}`} style={{ textDecoration: 'none', display: 'flex', gap: '10px', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid var(--border)' }}>
-          {p.image && <img src={p.image} alt={p.title} style={{ width: 56, height: 42, objectFit: 'cover', flexShrink: 0 }} />}
-          <div>
-            <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.78rem', color: 'var(--text-primary)', lineHeight: 1.3 }}>{p.title}</div>
-            <div style={{ fontFamily: 'var(--font-serif)', fontSize: '0.82rem', color: 'var(--text-accent)' }}>â‚¹{((p.price || 0) / 10000000).toFixed(1)} Cr</div>
-          </div>
-        </Link>
-      ))}
-    </div>
-  );
+/** The first sentence of the room narration — what Elena actually says about it on a call. */
+function elenaLine(p: Property): string {
+  const n = p.tourRooms?.[0]?.narration_hi;
+  if (n) return n.split(/(?<=[.!?।])\s/)[0];
+  return p.status === 'Ready to Move' ? `${p.bhk}BHK ready to move hai, ${p.priceLabel} mein.` : `${p.status} — ${p.priceLabel} se start.`;
 }
 
-// Top areas sidebar
-const TOP_AREAS = [
-  { rank: '01', name: 'Sector 150 Noida', pct: '+18.4%' },
-  { rank: '02', name: 'Dwarka Expressway', pct: '+15.2%' },
-  { rank: '03', name: 'Golf Course Ext Rd', pct: '+14.8%' },
-  { rank: '04', name: 'Sohna Road GGN', pct: '+13.1%' },
-  { rank: '05', name: 'Greater Noida West', pct: '+12.6%' },
-];
+export default function PropertyDetailClient({ property: p, next }: { property: Property; next: { id: string; title: string } }) {
+  const [booking, setBooking] = useState(false);
+  const [tourImage, setTourImage] = useState<string | null>(null);
+  const builder = getBuilderByName(p.builder);
+  const growth = growthPct(p);
+  const ring = Math.max(4, Math.min(100, growth ?? 0));
+  const R = 64;
+  const C = 2 * Math.PI * R;
 
-export default function PropertiesPage() {
-  const { properties, total, loading, error, filters, updateFilter } = useProperties();
+  const units = [
+    { label: 'Price', value: p.priceLabel, sub: `₹${p.pricePerSqft.toLocaleString('en-IN')}/sq ft`, accent: true },
+    { label: 'Configuration', value: `${p.bhk}BHK`, sub: `${p.area.toLocaleString('en-IN')} sq ft · ${p.type}` },
+    { label: 'Floor · Facing', value: p.floor, sub: `${p.facing} facing · ${p.parking} parking` },
+  ];
 
   return (
-    <main style={{ backgroundColor: 'var(--bg-primary)', minHeight: '100vh', paddingTop: '72px' }}>
-      {/* Notification Manager */}
-      <NotificationManager />
-
-      {/* â”€â”€ HERO STRIP â”€â”€ */}
-      <div style={{ backgroundColor: 'var(--bg-primary)', padding: '40px 0' }}>
-        <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 2rem', display: 'flex', gap: '48px', alignItems: 'center' }}>
-          {/* Left */}
-          <div style={{ flex: '0 0 58%' }}>
-            <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.15em', color: 'var(--text-muted)', marginBottom: '16px' }}>Â§ 01 / PROPERTIES</div>
-            <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(2.2rem, 3.5vw, 3.2rem)', fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.05, marginBottom: '16px' }}>
-              Properties,{' '}
-              <em style={{ color: 'var(--text-accent)' }}>curated.</em>
-            </h1>
-            <p style={{ fontFamily: 'var(--font-sans)', fontSize: '0.92rem', color: 'var(--text-muted)', lineHeight: 1.55, marginBottom: '20px', maxWidth: '480px' }}>
-              Verified listings across 28 Indian cities. Updated daily. Powered by Elena AI.
-            </p>
-            <div style={{ display: 'flex', gap: '6px', alignItems: 'center', fontFamily: 'var(--font-sans)', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-              <span>12,000+ listings</span>
-              <span style={{ opacity: 0.4 }}>Â·</span>
-              <span>28 cities</span>
-              <span style={{ opacity: 0.4 }}>Â·</span>
-              <span>Updated today</span>
-            </div>
-          </div>
-
-
-        </div>
-      </div>
-
-      {/* â”€â”€ LIVE MARKET TICKER â”€â”€ */}
-      <div className="market-ticker-strip">
-        <div className="marquee-wrapper">
-          <div className="marquee-track" style={{ display: 'flex', gap: '0' }}>
-            {[
-              'Delhi NCR â†‘14.8%', 'Mumbai â†‘11.2%', 'Bangalore â†‘16.8%', 'Pune â†‘9.4%',
-              'Noida Sector 150: â‚¹5,800/sqft', 'Gurgaon Golf Rd: â‚¹11,400/sqft',
-              'New Launch: Lodha Bellavista Thane', 'Hot Deal: 3BHK Whitefield â‚¹72L',
-              'Hyderabad Hitech City â†‘13.2%', 'Chennai OMR: â‚¹6,200/sqft',
-              'Delhi NCR â†‘14.8%', 'Mumbai â†‘11.2%', 'Bangalore â†‘16.8%', 'Pune â†‘9.4%',
-            ].map((item, i) => (
-              <span key={i} style={{ fontFamily: 'var(--font-sans)', fontSize: '0.72rem', color: 'white', textTransform: 'uppercase', letterSpacing: '0.08em', padding: '0 32px', whiteSpace: 'nowrap' }}>
-                {item}
+    <div style={{ background: 'var(--bg-primary)', minHeight: '100vh', padding: '88px clamp(12px, 2.5vw, 32px) 48px' }}>
+      <div style={{ maxWidth: 1400, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {/* ---------------- Hero ---------------- */}
+        <section
+          style={{
+            position: 'relative',
+            overflow: 'hidden',
+            minHeight: 'min(86vh, 820px)',
+            color: 'var(--white)',
+            backgroundImage: `linear-gradient(100deg, rgba(26,26,24,0.92) 0%, rgba(26,26,24,0.72) 42%, rgba(26,26,24,0.18) 100%), url(${p.images[1] ?? p.image})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            padding: 'clamp(20px, 3vw, 40px)',
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
+          <nav style={{ display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
+            <Link href="/properties" style={navLink}>
+              <span style={circleBtn}>
+                <ArrowLeft size={16} />
               </span>
-            ))}
-          </div>
-        </div>
-      </div>
+              All properties
+            </Link>
+            <div style={{ marginLeft: 'auto', display: 'flex', gap: 22 }}>
+              <Link href="/properties#inventory" style={navLink}>
+                <Building2 size={15} /> Inventory
+              </Link>
+              <Link href="/leads" style={navLink}>
+                <LayoutGrid size={15} /> Leads
+              </Link>
+            </div>
+            <Link href={`/property/${next.id}`} style={{ ...navLink, marginLeft: 'auto' }}>
+              {next.title}
+              <span style={circleBtn}>
+                <ArrowRight size={16} />
+              </span>
+            </Link>
+          </nav>
 
-      {/* â”€â”€ FILTER BAR â”€â”€ */}
-      <FilterBar
-        filters={filters as any}
-        onFilter={updateFilter as any}
-        total={total}
-      />
-
-      {/* â”€â”€ MAIN CONTENT AREA â”€â”€ */}
-      <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '40px 2rem', display: 'flex', gap: '40px', alignItems: 'flex-start' }}>
-
-        {/* LEFT â€” Property listing (68%) */}
-        <div style={{ flex: '0 0 68%', minWidth: 0 }}>
-          {/* Results header */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '28px' }}>
-            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.3rem', color: 'var(--text-primary)' }}>
-              Showing {(total || properties.length).toLocaleString('en-IN')} properties
-            </h2>
-            <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.72rem', color: 'var(--text-muted)', fontStyle: 'italic' }}>Sorted by: Most Relevant</span>
-          </div>
-
-          {error && (
-            <div style={{ marginBottom: '16px' }}>
-              <p style={{ color: 'var(--text-muted)', fontStyle: 'italic', fontSize: '0.875rem' }}>
-                {error} â€” showing cached results.
+          <div style={{ marginTop: 'clamp(32px, 7vh, 80px)', display: 'grid', gridTemplateColumns: 'minmax(0, 1.3fr) minmax(0, 1fr)', gap: 24, alignItems: 'start' }} className="vc-hero-grid">
+            <div>
+              <p className="vc-label" style={{ color: 'rgba(255,255,255,0.6)' }}>— {p.city}</p>
+              <h1 style={{ marginTop: 14, fontSize: 'clamp(2.6rem, 6.5vw, 5.6rem)', lineHeight: 0.98, color: 'var(--white)', maxWidth: '12ch' }}>
+                {p.title}
+                <em style={{ color: 'var(--text-accent)' }}>.</em>
+              </h1>
+              <p style={{ marginTop: 22, fontSize: '1.05rem', color: 'rgba(255,255,255,0.88)' }}>
+                {p.location} · {p.type} · {p.status}
+              </p>
+              <p style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.95rem' }}>
+                <span className="vc-avatar elena" style={{ width: 24, height: 24, fontSize: '0.75rem' }}>
+                  {p.builder[0]}
+                </span>
+                {p.builder}
+              </p>
+              <p style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.74rem', color: 'rgba(255,255,255,0.6)' }}>
+                <BadgeCheck size={13} /> {p.rera} · demo registration, verify on the state RERA portal
               </p>
             </div>
-          )}
 
-          {loading ? (
-            <Loader message="Finding properties..." />
-          ) : (
-            <PropertyGrid properties={properties} />
-          )}
-        </div>
-
-        {/* RIGHT SIDEBAR â€” Market Intelligence (32%) */}
-        <div style={{ flex: '0 0 32%', position: 'sticky', top: '140px' }}>
-
-          {/* Market Pulse */}
-          <div style={{ border: '1px solid var(--border)', padding: '20px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '20px' }}>
-              <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.1rem', color: 'var(--text-primary)' }}>Market Pulse</div>
-              <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.68rem', color: 'var(--text-muted)' }}>Delhi NCR Â· Updated today</div>
-            </div>
-
-            {[
-              { label: 'Avg Price PSF', value: 'â‚¹8,240', change: 'â†‘ 14.8% YoY' },
-              { label: 'New Listings (30d)', value: '1,284', change: 'â†‘ 12% vs last month' },
-              { label: 'Avg Days on Market', value: '34 days', change: 'â†“ 6 days faster' },
-            ].map((stat, i) => (
-              <div key={i} style={{ padding: '14px 0', borderBottom: i < 2 ? '1px solid var(--border)' : 'none' }}>
-                <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>{stat.label}</div>
-                <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.5rem', color: 'var(--text-accent)', lineHeight: 1 }}>{stat.value}</div>
-                <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '3px' }}>{stat.change}</div>
+            {growth != null ? (
+              <div style={{ justifySelf: 'end', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                <svg width={170} height={170} viewBox="0 0 170 170" aria-label={`Price per sq ft up ${growth}% over 24 months`}>
+                  <circle cx={85} cy={85} r={R} fill="rgba(26,26,24,0.75)" stroke="rgba(255,255,255,0.85)" strokeWidth={4} />
+                  <circle cx={85} cy={85} r={R} fill="none" stroke="var(--text-accent)" strokeWidth={10} strokeLinecap="round" strokeDasharray={`${(ring / 100) * C} ${C}`} transform="rotate(-90 85 85)" />
+                  <text x={85} y={88} textAnchor="middle" style={{ fontFamily: 'var(--font-serif)', fontWeight: 700, fontSize: 38, fill: '#fff' }}>
+                    {growth >= 0 ? '+' : ''}
+                    {growth}%
+                  </text>
+                  <text x={85} y={112} textAnchor="middle" style={{ fontFamily: 'var(--font-sans)', fontSize: 11, fill: 'rgba(255,255,255,0.75)', letterSpacing: 1 }}>
+                    PRICE / SQ FT
+                  </text>
+                </svg>
+                <span style={{ marginTop: 10, background: 'var(--bg-primary)', color: 'var(--text-primary)', padding: '6px 14px', fontSize: '0.76rem', fontWeight: 600 }}>
+                  {priceTrend(p)?.replace('per sq ft ', '')}
+                </span>
               </div>
-            ))}
+            ) : null}
           </div>
 
-          {/* Top Areas This Week */}
-          <div style={{ border: '1px solid var(--border)', padding: '20px', marginTop: '20px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '16px' }}>
-              <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1rem', color: 'var(--text-primary)' }}>Top Areas</div>
-              <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.68rem', color: 'var(--text-muted)' }}>By appreciation</div>
-            </div>
-            {TOP_AREAS.map((area, i) => (
-              <div key={area.rank} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: i < TOP_AREAS.length - 1 ? '1px solid var(--border)' : 'none' }}>
-                <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-                  <span style={{ fontFamily: 'var(--font-serif)', fontSize: '0.92rem', color: 'var(--text-accent)', minWidth: '24px' }}>{area.rank}</span>
-                  <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.78rem', color: 'var(--text-primary)' }}>{area.name}</span>
+          <div style={{ marginTop: 'auto', paddingTop: 40, display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', gap: 14 }}>
+            {units.map((u, i) => (
+              <div
+                key={u.label}
+                className="vc-rise"
+                style={{
+                  animationDelay: `${i * 80}ms`,
+                  minWidth: 200,
+                  padding: '18px 22px',
+                  background: u.accent ? 'var(--text-accent)' : i === 1 ? 'var(--white)' : 'var(--bg-primary)',
+                  color: u.accent ? 'var(--white)' : 'var(--text-primary)',
+                  transform: i === 1 ? 'translateY(-36px)' : undefined,
+                }}
+              >
+                {i === 1 ? (
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginBottom: 14 }}>
+                    {p.images.slice(0, 2).map((src) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img key={src} src={src} alt="" style={{ width: '100%', height: 92, objectFit: 'cover' }} />
+                    ))}
+                  </div>
+                ) : null}
+                <p style={{ fontFamily: 'var(--font-serif)', fontSize: '1.4rem', fontWeight: 700 }}>{u.value}</p>
+                <p className="vc-label" style={{ marginTop: 8, color: u.accent ? 'rgba(255,255,255,0.75)' : undefined }}>{u.label}</p>
+                <p style={{ marginTop: 2, fontSize: '0.8rem', opacity: 0.85 }}>{u.sub}</p>
+              </div>
+            ))}
+
+            <div style={{ marginLeft: 'auto', background: 'var(--white)', color: 'var(--text-primary)', padding: '18px 22px', maxWidth: 340 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <span className="vc-avatar elena vc-live-ring" style={{ width: 34, height: 34, fontSize: '1rem' }}>E</span>
+                <div>
+                  <p style={{ fontWeight: 600, fontSize: '0.9rem' }}>Elena</p>
+                  <p style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.7rem', color: 'var(--text-muted)' }}>
+                    <PhoneCall size={11} /> on the call
+                  </p>
                 </div>
-                <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.75rem', color: 'var(--text-accent)', fontWeight: 600 }}>{area.pct}</span>
               </div>
-            ))}
-          </div>
-
-          {/* Elena Quick Search */}
-          <div style={{ border: '1px solid var(--text-accent)', padding: '20px', marginTop: '20px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-              <Mic2 size={20} color="var(--text-accent)" />
-              <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1rem', color: 'var(--text-primary)' }}>Ask Elena</div>
+              <p style={{ marginTop: 12, fontFamily: 'var(--font-serif)', fontSize: '1.1rem', lineHeight: 1.35 }}>&ldquo;{elenaLine(p)}&rdquo;</p>
             </div>
-            <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.5, marginBottom: '16px' }}>
-              Tell me what you need in any language â€” Hindi, English or Hinglish.
-            </div>
-            <Link href="/agent" style={{ textDecoration: 'none' }}>
-              <button style={{ width: '100%', padding: '12px', backgroundColor: 'var(--text-accent)', color: 'white', border: 'none', fontFamily: 'var(--font-sans)', fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.1em', cursor: 'pointer' }}>
-                Talk to Elena â†’
-              </button>
-            </Link>
           </div>
+        </section>
 
-          {/* EMI Calculator */}
-          <EMICalc />
+        {/* ---------------- Actions ---------------- */}
+        <section className="vc-card" style={{ padding: '18px 24px', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
+          <p style={{ fontFamily: 'var(--font-serif)', fontSize: '1.15rem', marginRight: 'auto' }}>
+            Questions about {p.title}? Elena knows every detail on this sheet.
+          </p>
+          <Link href={`/agent?about=${p.id}`} className="btn btn-rust">
+            <Mic size={15} /> Ask Elena about this flat
+          </Link>
+          <button onClick={() => setBooking(true)} className="btn btn-outlined-dark">
+            <CalendarCheck size={15} /> Book a site visit
+          </button>
+        </section>
 
-          {/* Recently Viewed */}
-          <RecentlyViewed />
+        {/* ---------------- Details ---------------- */}
+        <div className="vc-grid-call">
+          <section className="vc-card" style={{ padding: 'clamp(20px, 3vw, 36px)' }}>
+            <PropertyImageGallery images={p.images} title={p.title} onOpenTour={p.tourRooms?.length ? () => setTourImage(p.tourRooms![0].image) : undefined} />
+            <p className="vc-label" style={{ marginTop: 28 }}>About this home</p>
+            <p style={{ marginTop: 10, lineHeight: 1.75, color: 'var(--text-muted)', maxWidth: '70ch' }}>{p.description}</p>
 
-          {/* Market Trends Snapshot */}
-          <div style={{ border: '1px solid var(--border)', padding: '20px', marginTop: '20px' }}>
-            <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '14px' }}>Cheap Flats in Delhi NCR</div>
-            {[
-              { area: 'Greater Noida West', price: 'â‚¹3,800/sqft', type: '2BHK from â‚¹38L' },
-              { area: 'Noida Ext (Gaur City)', price: 'â‚¹4,200/sqft', type: '3BHK from â‚¹55L' },
-              { area: 'Indirapuram', price: 'â‚¹5,100/sqft', type: '2BHK from â‚¹48L' },
-              { area: 'Siddharth Vihar', price: 'â‚¹4,600/sqft', type: '3BHK from â‚¹62L' },
-            ].map(item => (
-              <div key={item.area} style={{ padding: '10px 0', borderBottom: '1px solid var(--border)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.78rem', color: 'var(--text-primary)' }}>{item.area}</span>
-                  <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.72rem', color: 'var(--text-accent)' }}>{item.price}</span>
+            <p className="vc-label" style={{ marginTop: 28 }}>Amenities</p>
+            <div style={{ marginTop: 10, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+              {p.amenities.map((a) => (
+                <span key={a} className="vc-pill" style={{ color: 'var(--text-primary)' }}>
+                  {a}
+                </span>
+              ))}
+            </div>
+
+            {p.tourRooms?.length ? (
+              <>
+                <p className="vc-label" style={{ marginTop: 32 }}>Room by room</p>
+                <div style={{ marginTop: 12, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 12 }}>
+                  {p.tourRooms.map((r) => (
+                    <button key={r.room} onClick={() => setTourImage(r.image)} className="vc-card" style={{ textAlign: 'left', cursor: 'pointer', padding: 0, overflow: 'hidden' }}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={r.image} alt={r.room} style={{ width: '100%', height: 130, objectFit: 'cover', display: 'block' }} />
+                      <div style={{ padding: '10px 12px' }}>
+                        <p style={{ fontFamily: 'var(--font-serif)', fontWeight: 700 }}>{r.room}</p>
+                        <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>{r.area_sqft} sq ft · open 360° view</p>
+                      </div>
+                    </button>
+                  ))}
                 </div>
-                <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: '2px' }}>{item.type}</div>
+              </>
+            ) : null}
+
+            <p className="vc-label" style={{ marginTop: 32 }}>Price history (₹ per sq ft)</p>
+            <div style={{ marginTop: 10 }}>
+              <PriceHistoryChart data={p.priceHistory} />
+            </div>
+          </section>
+
+          <aside style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div className="vc-card" style={{ padding: 22 }}>
+              <EMICalculator price={p.price} />
+            </div>
+            <div className="vc-card" style={{ padding: 22 }}>
+              <p className="vc-label" style={{ marginBottom: 10 }}>Neighbourhood</p>
+              <NeighbourhoodInfo places={p.nearbyPlaces} />
+            </div>
+            {p.broker ? (
+              <div className="vc-card" style={{ padding: 22 }}>
+                <p className="vc-label">Listing broker</p>
+                <p style={{ marginTop: 8, fontFamily: 'var(--font-serif)', fontSize: '1.1rem', fontWeight: 700 }}>{p.broker.name}</p>
+                <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Calls you to confirm every visit Elena books.</p>
               </div>
-            ))}
-          </div>
+            ) : null}
+            {builder ? <BuilderCard builder={builder} /> : null}
+          </aside>
         </div>
       </div>
-    </main>
+
+      <BookingModal isOpen={booking} onClose={() => setBooking(false)} propertyTitle={p.title} propertyId={p.id} broker={p.broker} />
+      {tourImage ? <VirtualTourViewer imageUrl={tourImage} onClose={() => setTourImage(null)} /> : null}
+    </div>
   );
 }
+
+const navLink: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 10,
+  color: 'var(--white)',
+  textDecoration: 'none',
+  fontSize: '0.92rem',
+  fontWeight: 600,
+};
+
+const circleBtn: React.CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: 42,
+  height: 42,
+  borderRadius: '50%',
+  background: 'rgba(255,255,255,0.14)',
+  border: '1px solid rgba(255,255,255,0.25)',
+};

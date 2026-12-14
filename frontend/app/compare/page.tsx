@@ -9,7 +9,7 @@ import { getBuilderByName } from '../lib/builderData';
 // Specs to compare
 const SPECS = [
   { key: 'priceLabel', label: 'Price' },
-  { key: 'pricePerSqft', label: 'â‚¹ per sq.ft', format: (v: number) => `â‚¹${v.toLocaleString('en-IN')}` },
+  { key: 'pricePerSqft', label: '₹ per sq.ft', format: (v: number) => `₹${v.toLocaleString('en-IN')}` },
   { key: 'area', label: 'Area', format: (v: number) => `${v.toLocaleString('en-IN')} sq.ft` },
   { key: 'bhk', label: 'Configuration', format: (v: number) => `${v} BHK` },
   { key: 'type', label: 'Property Type' },
@@ -20,12 +20,12 @@ const SPECS = [
   { key: 'parking', label: 'Parking', format: (v: number) => `${v} Covered` },
   { key: 'builder', label: 'Builder' },
   { key: 'rera', label: 'RERA Number' },
-  { key: 'verified', label: 'RERA Verified', format: (v: boolean) => v ? 'âœ“ Verified' : 'Not Verified' },
+  { key: 'verified', label: 'RERA Verified', format: (v: boolean) => v ? '✓ Verified' : 'Not Verified' },
 ];
 
 function getValue(prop: Record<string, unknown>, key: string, format?: (v: unknown) => string): string {
   const v = prop[key];
-  if (v === undefined || v === null) return 'â€”';
+  if (v === undefined || v === null) return '—';
   if (format) return format(v as never);
   return String(v);
 }
@@ -72,7 +72,7 @@ export default function ComparePage() {
           </Link>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
             <div>
-              <span className="section-label" style={{ display: 'block', marginBottom: '0.75rem' }}>Â§ COMPARE</span>
+              <span className="section-label" style={{ display: 'block', marginBottom: '0.75rem' }}>§ COMPARE</span>
               <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(2rem, 4vw, 3rem)', color: 'var(--text-primary)', letterSpacing: '-0.02em', margin: 0 }}>
                 Side-by-Side <em style={{ color: 'var(--text-accent)' }}>Analysis.</em>
               </h1>
@@ -99,7 +99,7 @@ export default function ComparePage() {
                     </button>
                     <img src={prop.image} alt={prop.title} style={{ width: '100%', height: 120, objectFit: 'cover', marginBottom: '0.75rem' }} />
                     <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.6rem', letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-accent)', marginBottom: '0.25rem' }}>
-                      â—† {prop.city}
+                      ◆ {prop.city}
                     </div>
                     <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1rem', color: 'var(--text-primary)', lineHeight: 1.3 }}>{prop.title}</div>
                   </th>
@@ -182,7 +182,7 @@ export default function ComparePage() {
         {/* Elena CTA */}
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} style={{ marginTop: '4rem', backgroundColor: 'var(--bg-dark)', padding: '3rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '2rem' }}>
           <div>
-            <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.5rem', color: 'var(--white)', marginBottom: '0.5rem' }}>Ask Elena to compare these â†’</div>
+            <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.5rem', color: 'var(--white)', marginBottom: '0.5rem' }}>Ask Elena to compare these →</div>
             <p style={{ fontFamily: 'var(--font-sans)', fontSize: '0.85rem', color: 'rgba(255,255,255,0.6)', margin: 0 }}>Get a personalised recommendation based on your budget, lifestyle, and investment goals.</p>
           </div>
           <Link href="/agent" style={{ fontFamily: 'var(--font-sans)', fontSize: '0.72rem', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', backgroundColor: 'var(--text-accent)', color: 'var(--white)', padding: '1rem 2.5rem', textDecoration: 'none' }}>

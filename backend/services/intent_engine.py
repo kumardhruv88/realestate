@@ -1,5 +1,5 @@
 """
-Intent Engine Service â€” mirrors the frontend intentScoring.ts logic in Python.
+Intent Engine Service — mirrors the frontend intentScoring.ts logic in Python.
 Provides backend-authoritative intent scoring for the Leads dashboard.
 """
 

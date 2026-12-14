@@ -68,7 +68,7 @@ export default function ElenaLogo3D({ size = { w: 120, h: 52 } }: ElenaLogo3DPro
     scene.add(letter);
 
     // Intro animation state
-    let introProgress = 0; // 0 â†’ 1 over 1.5s
+    let introProgress = 0; // 0 → 1 over 1.5s
     const introDuration = 1.5;
     const clock = new THREE.Clock();
     let introComplete = false;
@@ -93,7 +93,7 @@ export default function ElenaLogo3D({ size = { w: 120, h: 52 } }: ElenaLogo3DPro
         }
       } else {
         // Continuous gentle rotation
-        const targetSpeed = hoveredRef.current ? 3.14 : 0.785; // Ï€ or Ï€/4 rad/s
+        const targetSpeed = hoveredRef.current ? 3.14 : 0.785; // π or π/4 rad/s
         letter.rotation.y += targetSpeed * delta;
       }
 

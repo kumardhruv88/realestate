@@ -1,5 +1,5 @@
 """
-Knowledge Base Service â€” ChromaDB vector store for 18+ expert articles.
+Knowledge Base Service — ChromaDB vector store for 18+ expert articles.
 Handles initialization, ingestion, and semantic retrieval.
 """
 
@@ -13,14 +13,14 @@ COLLECTION_NAME = os.getenv("CHROMA_COLLECTION_KNOWLEDGE", "elena_knowledge")
 
 
 SEED_ARTICLES = [
-    {"id": "ka-001", "category": "buying-guide", "title": "First Home Buyer's Complete Checklist", "content": "Everything you need to know before signing your first property agreement â€” from budget planning to possession handover. Start by setting a clear budget including stamp duty (5â€“8%), registration (1%), and GST on under-construction properties (5% without ITC). Get pre-approved for a home loan to understand your actual purchasing power. Always verify RERA registration before any payment."},
-    {"id": "ka-002", "category": "buying-guide", "title": "Ready to Move vs Under Construction", "content": "Ready-to-move: no GST, immediate possession, known quality. Under construction: lower price, longer wait, builder risk. For end-use: prefer RTM. For investment: UC gives 15â€“25% appreciation potential by possession."},
+    {"id": "ka-001", "category": "buying-guide", "title": "First Home Buyer's Complete Checklist", "content": "Everything you need to know before signing your first property agreement — from budget planning to possession handover. Start by setting a clear budget including stamp duty (5–8%), registration (1%), and GST on under-construction properties (5% without ITC). Get pre-approved for a home loan to understand your actual purchasing power. Always verify RERA registration before any payment."},
+    {"id": "ka-002", "category": "buying-guide", "title": "Ready to Move vs Under Construction", "content": "Ready-to-move: no GST, immediate possession, known quality. Under construction: lower price, longer wait, builder risk. For end-use: prefer RTM. For investment: UC gives 15–25% appreciation potential by possession."},
     {"id": "ka-004", "category": "legal-rera", "title": "RERA India: Your Rights as a Homebuyer", "content": "RERA 2016 guarantees: builder must register project, carpet area disclosure is mandatory, possession delay attracts 10.75% interest penalty, 5-year structural defect liability post-possession. Check MahaRERA, UP-RERA, K-RERA for state-specific portals."},
     {"id": "ka-007", "category": "home-loans", "title": "Home Loan Eligibility: What Banks Check", "content": "Banks check: CIBIL score (min 750 recommended), income (EMI should be max 40% of net monthly), job stability (min 2 years for salaried), property legality, and existing EMIs. Improve: clear existing loans, increase income documentation, add co-applicant."},
     {"id": "ka-010", "category": "nri-buying", "title": "Can NRIs Buy Property in India? Complete 2024 Guide", "content": "FEMA allows NRIs to buy residential and commercial properties freely. Prohibited: agricultural land, plantation, farmhouses without RBI approval. Funding: NRE, NRO, FCNR accounts. TDS: buyer deducts 20% LTCG or 30% STCG on NRI seller. Repatriation: up to USD 1M/year from NRE account."},
-    {"id": "ka-013", "category": "glossary", "title": "Real Estate Glossary: 80 Terms Every Buyer Must Know", "content": "Carpet area: actual usable floor area inside walls. Built-up: carpet + wall thickness. Super built-up: built-up + common areas. FSI/FAR: floor space index â€” ratio of building floor area to plot area. OC: occupancy certificate from municipal authority, mandatory for possession. EC: encumbrance certificate proving no dues on property."},
-    {"id": "ka-014", "category": "glossary", "title": "Carpet Area vs Built-up vs Super Built-up", "content": "Carpet area is what you actually live in. RERA mandates pricing on carpet area. Built-up adds wall thickness (5â€“10% more). Super built-up adds common areas (staircases, lobbies, 25â€“40% loading). A 1000 sqft super built-up is often only 650â€“750 sqft carpet."},
-    {"id": "ka-015", "category": "city-guides", "title": "Delhi NCR Property Investment Guide 2024", "content": "Best micro-markets: Sector 150 Noida (18.2% YoY), Golf Course Ext Road (14.5%), Dwarka Expressway (12.1%). Budget range: 2BHK starts â‚¹45L (Noida) to â‚¹1.5Cr (Gurgaon). Metro Phase 4 connectivity boosting peripheral areas. IT/office demand in Cyber City and Noida Expressway driving residential."},
+    {"id": "ka-013", "category": "glossary", "title": "Real Estate Glossary: 80 Terms Every Buyer Must Know", "content": "Carpet area: actual usable floor area inside walls. Built-up: carpet + wall thickness. Super built-up: built-up + common areas. FSI/FAR: floor space index — ratio of building floor area to plot area. OC: occupancy certificate from municipal authority, mandatory for possession. EC: encumbrance certificate proving no dues on property."},
+    {"id": "ka-014", "category": "glossary", "title": "Carpet Area vs Built-up vs Super Built-up", "content": "Carpet area is what you actually live in. RERA mandates pricing on carpet area. Built-up adds wall thickness (5–10% more). Super built-up adds common areas (staircases, lobbies, 25–40% loading). A 1000 sqft super built-up is often only 650–750 sqft carpet."},
+    {"id": "ka-015", "category": "city-guides", "title": "Delhi NCR Property Investment Guide 2024", "content": "Best micro-markets: Sector 150 Noida (18.2% YoY), Golf Course Ext Road (14.5%), Dwarka Expressway (12.1%). Budget range: 2BHK starts ₹45L (Noida) to ₹1.5Cr (Gurgaon). Metro Phase 4 connectivity boosting peripheral areas. IT/office demand in Cyber City and Noida Expressway driving residential."},
 ]
 
 
@@ -130,7 +130,7 @@ class KnowledgeBaseService:
             if self.collection.count() == 0:
                 await self._seed()
         except ImportError:
-            print("  âš  chromadb not installed â€” knowledge base running in stub mode")
+            print("  ⚠ chromadb not installed — knowledge base running in stub mode")
             self.collection = None
 
     async def _seed(self):
@@ -143,7 +143,7 @@ class KnowledgeBaseService:
                 documents=[article["content"]],
                 metadatas=[{"category": article["category"], "title": article["title"]}],
             )
-        print(f"  âœ“ Seeded {len(SEED_ARTICLES)} knowledge articles into ChromaDB")
+        print(f"  ✓ Seeded {len(SEED_ARTICLES)} knowledge articles into ChromaDB")
 
     async def search(self, query: str, category: Optional[str] = None, n: int = 5) -> list[dict]:
         """Semantic search for relevant articles."""

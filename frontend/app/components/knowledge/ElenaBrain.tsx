@@ -75,7 +75,7 @@ export default function ElenaBrain() {
         type = 'mid';
       }
 
-      // Random offset of Â±15% to radius
+      // Random offset of ±15% to radius
       const rOffset = 1 + (Math.random() * 0.3 - 0.15);
       const r = SPHERE_RADIUS * rOffset;
 

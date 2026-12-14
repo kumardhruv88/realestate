@@ -171,7 +171,7 @@ async def update_lead(lead_id: str, update: LeadUpdate):
     # Add activity
     lead["activities"].append({
         "type": "status_change",
-        "message": f"Status: {old_status} â†’ {update.status}",
+        "message": f"Status: {old_status} → {update.status}",
         "timestamp": datetime.now().isoformat()
     })
     
@@ -278,6 +278,111 @@ async def book_appointment(booking: AppointmentBook):
             "error": "Could not process the appointment request at this time.",
             "message": "Internal error"
         }
+
+class VoiceCallSnapshot(BaseModel):
+    """Everything the live voice console knows about one call. Sent every few
+    seconds while the call runs and once more, with the summary, at hang-up."""
+    session_id: str
+    status: str = "in_progress"  # in_progress | completed | failed
+    started_at: Optional[str] = None
+    ended_at: Optional[str] = None
+    duration_sec: Optional[int] = None
+    outcome: Optional[str] = None
+    requirements: dict = {}
+    transcript: List[dict] = []
+    tool_calls: List[dict] = []
+    summary: Optional[dict] = None
+    matched_property_name: Optional[str] = None
+    fields_captured: int = 0
+
+    @field_validator("session_id")
+    @classmethod
+    def valid_session(cls, v):
+        import re
+        if not re.fullmatch(r"[A-Za-z0-9_\-]{6,80}", v):
+            raise ValueError("Invalid session id")
+        return v
+
+
+@router.post("/voice-call", dependencies=[Depends(rate_limit_dependency)])
+async def upsert_voice_call(call: VoiceCallSnapshot):
+    """Create or update the lead for a voice call, keyed by session id."""
+    req = call.requirements or {}
+    now = datetime.now().isoformat()
+    summary = call.summary or {}
+    qual = summary.get("qualification") or {}
+
+    lead = next((l for l in leads_store if l.get("session_id") == call.session_id), None)
+    if lead is None:
+        lead = {
+            "id": f"LEAD{len(leads_store) + 1:04d}",
+            "session_id": call.session_id,
+            "created_at": call.started_at or now,
+            "activities": [{"type": "call", "message": "Voice call with Elena started", "timestamp": now}],
+        }
+        leads_store.append(lead)
+
+    cities = req.get("preferredCities") or []
+    locations = req.get("preferredLocations") or []
+    property_ids = req.get("interestedPropertyIds") or []
+    previous_visit = lead.get("site_visit_preference")
+
+    lead.update({
+        "channel": "voice",
+        "call_status": call.status,
+        "user_name": req.get("name") or lead.get("user_name") or "Unidentified caller",
+        "user_phone": req.get("phone") or lead.get("user_phone") or "",
+        "user_email": req.get("email") or lead.get("user_email"),
+        "city": cities[0] if cities else (locations[0] if locations else lead.get("city", "")),
+        "locality": ", ".join(locations) if locations else lead.get("locality", ""),
+        "budget": req.get("budgetMaxInr") or req.get("budgetMinInr") or lead.get("budget"),
+        "bhk": lead.get("bhk"),
+        "property_id": property_ids[0] if property_ids else lead.get("property_id", ""),
+        "property_name": call.matched_property_name or lead.get("property_name", ""),
+        "requirements": req,
+        "transcript": call.transcript[-300:],
+        "tool_calls": call.tool_calls[-100:],
+        "fields_captured": call.fields_captured,
+        "site_visit_requested": bool(req.get("siteVisitRequested")),
+        "site_visit_preference": req.get("siteVisitPreference"),
+        "callback_preference": req.get("callbackPreference"),
+        "notes": req.get("notes") or lead.get("notes"),
+        "started_at": call.started_at or lead.get("started_at"),
+        "ended_at": call.ended_at or lead.get("ended_at"),
+        "duration_sec": call.duration_sec if call.duration_sec is not None else lead.get("duration_sec"),
+        "outcome": call.outcome or lead.get("outcome"),
+        "updated_at": now,
+    })
+    configs = req.get("configurations") or []
+    for c in configs:
+        digits = "".join(ch for ch in str(c) if ch.isdigit())
+        if digits:
+            lead["bhk"] = int(digits[0])
+            break
+    if summary:
+        lead["summary"] = summary
+        lead["intent_score"] = int(qual.get("score") or 0)
+        lead["band"] = qual.get("band")
+    else:
+        # Live estimate until the summariser scores it.
+        lead["intent_score"] = max(lead.get("intent_score") or 0, min(60, call.fields_captured * 5))
+    lead["status"] = (
+        "PENDING_CONFIRMATION" if lead["site_visit_requested"]
+        else "LIVE" if call.status == "in_progress"
+        else "REQUESTED"
+    )
+    if lead["site_visit_requested"] and lead["site_visit_preference"] != previous_visit:
+        lead.setdefault("activities", []).append({
+            "type": "appointment",
+            "message": f"Site visit requested for {lead['property_name'] or 'a property'} — {lead['site_visit_preference'] or 'time TBC'}",
+            "timestamp": now,
+        })
+    if call.status != "in_progress" and not any(a.get("type") == "call_end" for a in lead.get("activities", [])):
+        lead.setdefault("activities", []).append({"type": "call_end", "message": f"Call ended ({call.outcome or call.status})", "timestamp": now})
+
+    _save_json(LEADS_FILE, leads_store)
+    return {"lead": lead}
+
 
 @router.get("/stats/summary")
 async def leads_summary():

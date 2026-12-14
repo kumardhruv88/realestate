@@ -1,6 +1,6 @@
 """
-ElenaAgent â€” Full Intelligence Voice Agent
-Pipeline: lang detect â†’ pref extract â†’ parallel search â†’ build context â†’ stream Groq
+ElenaAgent — Full Intelligence Voice Agent
+Pipeline: lang detect → pref extract → parallel search → build context → stream Groq
 Target: < 400ms to first token.
 """
 
@@ -24,7 +24,7 @@ from .elena_system_prompt import build_system_prompt
 class ElenaAgent:
     """
     Stateful per-session voice agent.
-    One instance per WebSocket connection â€” do NOT share across sessions.
+    One instance per WebSocket connection — do NOT share across sessions.
     """
 
     def __init__(self, kb: KnowledgeBaseService):
@@ -37,7 +37,7 @@ class ElenaAgent:
         # Groq client
         self.groq = AsyncGroq() if GROQ_AVAILABLE else None
 
-        # â”€â”€ Session state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        # ── Session state ──────────────────────────────────────────
         self.conversation_history: List[Dict] = []
         self.preferences: Dict = {}
         self.intent_score: int = 0
@@ -55,9 +55,9 @@ class ElenaAgent:
             self._system_prompt = build_system_prompt()
         return self._system_prompt
 
-    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # ─────────────────────────────────────────────────────────────────────────
     # MAIN PIPELINE
-    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # ─────────────────────────────────────────────────────────────────────────
 
     async def process_message(
         self,
@@ -76,16 +76,16 @@ class ElenaAgent:
 
         start_time = time.time()
 
-        # â”€â”€ STEP 1: Language + emotion detection â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        # ── STEP 1: Language + emotion detection ─────────────────────
         lang_result = self.lang_detector.detect(user_message)
         self.detected_language = lang_result.primary
         self.user_emotion = lang_result.emotion
 
-        # â”€â”€ STEP 2: Extract preferences & update intent score â”€â”€â”€â”€â”€â”€â”€â”€
+        # ── STEP 2: Extract preferences & update intent score ────────
         self._extract_preferences_fast(user_message)
         self._update_intent_score(user_message, lang_result)
 
-        # â”€â”€ STEP 3: Parallel knowledge retrieval â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        # ── STEP 3: Parallel knowledge retrieval ─────────────────────
         context_properties: List[Dict] = []
         market_context: str = ""
 
@@ -115,7 +115,7 @@ class ElenaAgent:
                 elif isinstance(r, str):
                     market_context = r
 
-        # â”€â”€ STEP 4: Build rich context string â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        # ── STEP 4: Build rich context string ────────────────────────
         context = self._build_context(
             user_message, context_properties, market_context, lang_result
         )
@@ -131,7 +131,7 @@ class ElenaAgent:
             f"Props: {len(context_properties)}"
         )
 
-        # â”€â”€ STEP 5: Stream from Groq â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        # ── STEP 5: Stream from Groq ──────────────────────────────────
         if not self.groq:
             # Fallback: rule-based response (no Groq key)
             fallback = self._rule_based_fallback(user_message, lang_result)
@@ -182,9 +182,9 @@ class ElenaAgent:
         )
         self.turn_count += 1
 
-    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # ─────────────────────────────────────────────────────────────────────────
     # CONTEXT BUILDER
-    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # ─────────────────────────────────────────────────────────────────────────
 
     def _build_context(
         self,
@@ -195,10 +195,10 @@ class ElenaAgent:
     ) -> str:
         parts = [user_message]
 
-        # Language instruction â€” critical for correct language output
+        # Language instruction — critical for correct language output
         lang_map = {
             "hindi": "Respond in warm Hinglish (60% Hindi, 40% English technical terms). Devanagari ok.",
-            "hinglish": "Respond in natural Hinglish â€” how educated Delhi/Mumbai millennials speak.",
+            "hinglish": "Respond in natural Hinglish — how educated Delhi/Mumbai millennials speak.",
             "english": "Respond in friendly professional English. Occasional Hindi warmth ('bilkul', 'haan') is ok.",
             "punjabi": "Respond in English/Hinglish with Punjabi warmth. Use 'ji' frequently.",
             "tamil": "Respond in clear, respectful English. Be formal and thorough.",
@@ -222,7 +222,7 @@ class ElenaAgent:
 
         # Properties context
         if properties:
-            prop_ctx = "\n[MATCHING PROPERTIES FOUND â€” reference these specifically]:\n"
+            prop_ctx = "\n[MATCHING PROPERTIES FOUND — reference these specifically]:\n"
             for i, p in enumerate(properties[:3], 1):
                 nearby = p.get("nearby", {})
                 metro = nearby.get("metro", {}) if isinstance(nearby, dict) else {}
@@ -231,8 +231,8 @@ class ElenaAgent:
                 prop_ctx += (
                     f"\n{i}. {p.get('title', '')}\n"
                     f"   Builder: {p.get('builder', '')} | "
-                    f"Price: â‚¹{p.get('price', 0):,} | "
-                    f"â‚¹{p.get('pricePerSqft', p.get('price_psf', 0)):,}/sqft\n"
+                    f"Price: ₹{p.get('price', 0):,} | "
+                    f"₹{p.get('pricePerSqft', p.get('price_psf', 0)):,}/sqft\n"
                     f"   Area: {p.get('area', '')} sqft | "
                     f"{p.get('bhk', '')} BHK | {p.get('status', '')}\n"
                     f"   Floor: {p.get('floor', 'N/A')} | "
@@ -287,9 +287,9 @@ class ElenaAgent:
 
         return "\n".join(parts)
 
-    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # ─────────────────────────────────────────────────────────────────────────
     # PREFERENCE EXTRACTION (rule-based, < 10ms)
-    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # ─────────────────────────────────────────────────────────────────────────
 
     def _extract_preferences_fast(self, message: str) -> None:
         msg = message.lower()
@@ -335,7 +335,7 @@ class ElenaAgent:
             if kw in msg:
                 prev_city = self.preferences.get("city")
                 if prev_city and prev_city != city:
-                    # City fundamentally changed â€” reset active property search context
+                    # City fundamentally changed — reset active property search context
                     self.preferences.pop("locality_hint", None)
                     self.last_properties = []
                     self.selected_property_id = None
@@ -346,7 +346,7 @@ class ElenaAgent:
                     self.preferences["locality_hint"] = kw
                 break
 
-        # Budget â€” handles lakh, lac, crore, cr, L
+        # Budget — handles lakh, lac, crore, cr, L
         budget_patterns = [
             (r"(\d+(?:\.\d+)?)\s*crore", 1e7),
             (r"(\d+(?:\.\d+)?)\s*(?:cr)\b", 1e7),
@@ -387,9 +387,9 @@ class ElenaAgent:
         elif "penthouse" in msg:
             self.preferences["property_type"] = "penthouse"
 
-    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # ─────────────────────────────────────────────────────────────────────────
     # INTENT SCORING
-    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # ─────────────────────────────────────────────────────────────────────────
 
     def _update_intent_score(self, message: str, lang_result: LanguageResult) -> None:
         msg = message.lower()
@@ -416,9 +416,9 @@ class ElenaAgent:
         elif lang_result.emotion == "rushed":
             self.intent_score = min(100, self.intent_score + 20)
 
-    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # ─────────────────────────────────────────────────────────────────────────
     # SAFE WRAPPERS (handle KB unavailability gracefully)
-    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # ─────────────────────────────────────────────────────────────────────────
 
     async def _safe_semantic_search(self, query: str) -> List[Dict]:
         try:
@@ -443,9 +443,9 @@ class ElenaAgent:
             print(f"[Elena] Market context error (non-fatal): {e}")
             return ""
 
-    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # ─────────────────────────────────────────────────────────────────────────
     # RULE-BASED FALLBACK (when Groq is unavailable)
-    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # ─────────────────────────────────────────────────────────────────────────
 
     def _rule_based_fallback(
         self, message: str, lang_result: LanguageResult
@@ -454,9 +454,9 @@ class ElenaAgent:
         lang = lang_result.primary
 
         greetings = {
-            "hindi": "Namaste ji! Main Elena hoon. Budget aur location batao â€” main best options dhundhti hoon.",
+            "hindi": "Namaste ji! Main Elena hoon. Budget aur location batao — main best options dhundhti hoon.",
             "english": "Hello! I'm Elena, your property advisor. Tell me your budget and preferred location!",
-            "hinglish": "Hello ji! Elena hoon. Kya dhundh rahe ho â€” budget aur area batao, main help karungi!",
+            "hinglish": "Hello ji! Elena hoon. Kya dhundh rahe ho — budget aur area batao, main help karungi!",
         }
 
         if any(w in msg for w in ["hello", "hi", "namaste", "hey", "bol"]):
@@ -466,21 +466,21 @@ class ElenaAgent:
             city = self.preferences.get("city", "your city")
             if lang == "english":
                 return f"Property prices in {city} vary by area and size. Can you tell me your budget range so I can give you accurate numbers?"
-            return f"{city} mein rates area ke hisaab se alag hote hain â€” aapka budget roughly kitna hai? Taki main exact figures bataa sakoon."
+            return f"{city} mein rates area ke hisaab se alag hote hain — aapka budget roughly kitna hai? Taki main exact figures bataa sakoon."
 
         if any(w in msg for w in ["visit", "dekhna", "appointment", "book"]):
             if lang == "english":
-                return "Absolutely! I can arrange a site visit. Which day works for you â€” weekday or weekend?"
-            return "Bilkul! Visit arrange kar deti hoon â€” weekday chahiye ya weekend?"
+                return "Absolutely! I can arrange a site visit. Which day works for you — weekday or weekend?"
+            return "Bilkul! Visit arrange kar deti hoon — weekday chahiye ya weekend?"
 
         # Default qualifier
         if lang == "english":
             return "I'd love to help! Could you tell me your budget range and which city or area you're looking in?"
-        return "Zaroor help karungi! Budget roughly kitna hai aur kahan dhundh rahe ho â€” city ya area batao?"
+        return "Zaroor help karungi! Budget roughly kitna hai aur kahan dhundh rahe ho — city ya area batao?"
 
-    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # ─────────────────────────────────────────────────────────────────────────
     # HISTORY MANAGEMENT
-    # â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    # ─────────────────────────────────────────────────────────────────────────
 
     def _get_recent_history(self) -> List[Dict]:
         """Returns last 12 turns to stay within context window."""

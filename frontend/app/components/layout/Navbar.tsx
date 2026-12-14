@@ -61,7 +61,7 @@ export default function Navbar() {
             justifyContent: 'space-between',
           }}
         >
-          {/* Logo â€” 3D when ready, fallback text */}
+          {/* Logo — 3D when ready, fallback text */}
           <Link href="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', height: '52px' }}>
             {logo3DReady
               ? <ElenaLogo3D size={{ w: 120, h: 52 }} />
@@ -104,7 +104,7 @@ export default function Navbar() {
               className="btn btn-outlined-dark"
               style={{ fontSize: '0.65rem', padding: '0.6rem 1.4rem', whiteSpace: 'nowrap' }}
             >
-              Talk to Elena â†’
+              Talk to Elena →
             </Link>
           </div>
         </nav>

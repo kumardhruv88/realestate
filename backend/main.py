@@ -52,7 +52,7 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-# Middleware order matters â€” outermost runs first
+# Middleware order matters — outermost runs first
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(RequestLoggingMiddleware)
 app.add_middleware(InputSanitizationMiddleware)

@@ -1,245 +1,246 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from 'react';
-import { Mic2, Search, TrendingUp, Home, Calculator } from 'lucide-react';
 import Link from 'next/link';
-import FilterBar from '../components/properties/FilterBar';
-import PropertyGrid from '../components/properties/PropertyGrid';
-import NotificationManager from '../components/properties/NotificationManager';
-import SectionLabel from '../components/ui/SectionLabel';
-import { useProperties } from "../lib/hooks/useProperties";
-import { Loader } from "../components/ui/Loader";
+import { useMemo, useState } from 'react';
+import { BookOpen, Info, Layers, PhoneCall, SlidersHorizontal } from 'lucide-react';
+import { CATALOGUE, formatInr } from '../lib/voice/catalogue';
+import type { Property } from '../lib/types';
 
-// Quick EMI calculator
-function EMICalc() {
-  const [price, setPrice] = useState('');
-  const emi = price ? Math.round((parseFloat(price.replace(/,/g, '')) * 0.0085 * Math.pow(1.0085, 240)) / (Math.pow(1.0085, 240) - 1)) : 0;
+/* ----------------------------------------------------------------------------
+ * The agent's knowledge base: the fixed set of listings Elena may quote on a
+ * call, shown the way she sees them. Every number here is the same number she
+ * reads from get_property_details.
+ * -------------------------------------------------------------------------- */
 
+const ALL = 'All';
+const STATUS_LABEL: Record<string, string> = { 'Ready to Move': 'Ready', 'Under Construction': 'Under Construction', 'New Launch': 'New Launch' };
+
+function Chips({ label, options, value, onChange }: { label: string; options: string[]; value: string; onChange: (v: string) => void }) {
   return (
-    <div style={{ border: '1px solid var(--border)', padding: '20px', marginTop: '20px' }}>
-      <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '14px' }}>Quick EMI Check</div>
-      <input
-        type="text"
-        placeholder="Property price (â‚¹)"
-        value={price}
-        onChange={e => setPrice(e.target.value)}
-        style={{ width: '100%', borderBottom: '1px solid var(--border)', border: 'none', background: 'transparent', outline: 'none', fontFamily: 'var(--font-sans)', fontSize: '0.92rem', color: 'var(--text-primary)', padding: '8px 0', marginBottom: '12px' }}
-      />
-      {emi > 0 && (
-        <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.82rem', color: 'var(--text-muted)' }}>
-          EMI at 8.5% for 20Y: <strong style={{ color: 'var(--text-accent)', fontFamily: 'var(--font-serif)' }}>â‚¹{emi.toLocaleString('en-IN')}/mo</strong>
-        </div>
-      )}
+    <div>
+      <p className="vc-label" style={{ marginBottom: 10 }}>{label}</p>
+      <div style={{ display: 'inline-flex', flexWrap: 'wrap', border: '1px solid var(--border)', background: 'var(--bg-primary)' }}>
+        {[ALL, ...options].map((o) => (
+          <button
+            key={o}
+            onClick={() => onChange(o)}
+            aria-pressed={value === o}
+            style={{
+              padding: '9px 16px',
+              border: 'none',
+              cursor: 'pointer',
+              fontFamily: 'var(--font-sans)',
+              fontSize: '0.82rem',
+              fontWeight: value === o ? 600 : 400,
+              background: value === o ? 'var(--white)' : 'transparent',
+              color: value === o ? 'var(--text-accent)' : 'var(--text-primary)',
+              boxShadow: value === o ? 'inset 0 -2px 0 var(--text-accent)' : 'none',
+            }}
+          >
+            {o}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
 
-// Recently viewed sidebar section
-function RecentlyViewed() {
-  const [viewed, setViewed] = useState<any[]>([]);
-  useEffect(() => {
-    try {
-      const stored = JSON.parse(localStorage.getItem('elena_viewed') || '[]');
-      setViewed(stored.slice(0, 3));
-    } catch {}
-  }, []);
-  if (!viewed.length) return null;
-
-  return (
-    <div style={{ border: '1px solid var(--border)', padding: '20px', marginTop: '20px' }}>
-      <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-muted)', marginBottom: '14px' }}>Recently Viewed</div>
-      {viewed.map(p => (
-        <Link key={p.id} href={`/property/${p.id}`} style={{ textDecoration: 'none', display: 'flex', gap: '10px', alignItems: 'center', padding: '10px 0', borderBottom: '1px solid var(--border)' }}>
-          {p.image && <img src={p.image} alt={p.title} style={{ width: 56, height: 42, objectFit: 'cover', flexShrink: 0 }} />}
-          <div>
-            <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.78rem', color: 'var(--text-primary)', lineHeight: 1.3 }}>{p.title}</div>
-            <div style={{ fontFamily: 'var(--font-serif)', fontSize: '0.82rem', color: 'var(--text-accent)' }}>â‚¹{((p.price || 0) / 10000000).toFixed(1)} Cr</div>
-          </div>
-        </Link>
-      ))}
-    </div>
-  );
+/** Log scale: prices span ~15×, so a linear axis would crush the affordable end. */
+function useScale(list: Property[]) {
+  const min = Math.min(...list.map((p) => p.price)) * 0.8;
+  const max = Math.max(...list.map((p) => p.price)) * 1.15;
+  return (v: number) => ((Math.log(v) - Math.log(min)) / (Math.log(max) - Math.log(min))) * 100;
 }
-
-// Top areas sidebar
-const TOP_AREAS = [
-  { rank: '01', name: 'Sector 150 Noida', pct: '+18.4%' },
-  { rank: '02', name: 'Dwarka Expressway', pct: '+15.2%' },
-  { rank: '03', name: 'Golf Course Ext Rd', pct: '+14.8%' },
-  { rank: '04', name: 'Sohna Road GGN', pct: '+13.1%' },
-  { rank: '05', name: 'Greater Noida West', pct: '+12.6%' },
-];
 
 export default function PropertiesPage() {
-  const { properties, total, loading, error, filters, updateFilter } = useProperties();
+  const [city, setCity] = useState(ALL);
+  const [type, setType] = useState(ALL);
+  const [status, setStatus] = useState(ALL);
+
+  const cities = useMemo(() => Array.from(new Set(CATALOGUE.map((p) => p.city))), []);
+  const types = useMemo(() => Array.from(new Set(CATALOGUE.map((p) => p.type))), []);
+  const statuses = useMemo(() => Array.from(new Set(CATALOGUE.map((p) => STATUS_LABEL[p.status] ?? p.status))), []);
+
+  const shown = CATALOGUE.filter(
+    (p) =>
+      (city === ALL || p.city === city) &&
+      (type === ALL || p.type === type) &&
+      (status === ALL || (STATUS_LABEL[p.status] ?? p.status) === status),
+  );
+  const ladder = [...shown].sort((a, b) => a.price - b.price);
+  const scale = useScale(CATALOGUE);
+  const ticks = [5e6, 1e7, 2.5e7, 5e7, 1e8].filter((t) => scale(t) > 0 && scale(t) < 100);
+  const ready = CATALOGUE.filter((p) => p.status === 'Ready to Move').length;
+  const minP = Math.min(...CATALOGUE.map((p) => p.price));
+  const maxP = Math.max(...CATALOGUE.map((p) => p.price));
 
   return (
-    <main style={{ backgroundColor: 'var(--bg-primary)', minHeight: '100vh', paddingTop: '72px' }}>
-      {/* Notification Manager */}
-      <NotificationManager />
-
-      {/* â”€â”€ HERO STRIP â”€â”€ */}
-      <div style={{ backgroundColor: 'var(--bg-primary)', padding: '40px 0' }}>
-        <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 2rem', display: 'flex', gap: '48px', alignItems: 'center' }}>
-          {/* Left */}
-          <div style={{ flex: '0 0 58%' }}>
-            <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.15em', color: 'var(--text-muted)', marginBottom: '16px' }}>Â§ 01 / PROPERTIES</div>
-            <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(2.2rem, 3.5vw, 3.2rem)', fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.05, marginBottom: '16px' }}>
-              Properties,{' '}
-              <em style={{ color: 'var(--text-accent)' }}>curated.</em>
+    <div style={{ background: 'var(--bg-primary)', minHeight: '100vh', padding: '96px clamp(12px, 2.5vw, 32px) 48px' }}>
+      <div style={{ maxWidth: 1400, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {/* ---------------- Header + stats ---------------- */}
+        <section className="vc-card" style={{ padding: 'clamp(24px, 4vw, 52px)' }}>
+          <span className="vc-chip">
+            <BookOpen size={12} /> The agent&rsquo;s knowledge base
+          </span>
+          <div style={{ marginTop: 22, display: 'grid', gridTemplateColumns: 'minmax(0, 1.2fr) minmax(0, 1fr)', gap: 32 }} className="vc-hero-grid">
+            <h1 style={{ fontSize: 'clamp(2.2rem, 4.5vw, 3.8rem)', lineHeight: 1.04 }}>
+              Everything Elena knows, and <em style={{ color: 'var(--text-accent)' }}>nothing she doesn&rsquo;t.</em>
             </h1>
-            <p style={{ fontFamily: 'var(--font-sans)', fontSize: '0.92rem', color: 'var(--text-muted)', lineHeight: 1.55, marginBottom: '20px', maxWidth: '480px' }}>
-              Verified listings across 28 Indian cities. Updated daily. Powered by Elena AI.
+            <p style={{ fontSize: '0.95rem', lineHeight: 1.75, color: 'var(--text-muted)' }}>
+              This is not a listings page. It is the fixed set of facts the agent is permitted to state on a call. A compact
+              index goes into her system instruction; the full sheet is what{' '}
+              <code className="vc-mono" style={{ background: 'var(--bg-primary)', padding: '1px 6px', color: 'var(--text-accent)' }}>get_property_details</code>{' '}
+              returns when a caller asks something specific. Anything outside it — another city, a plot, today&rsquo;s land
+              rate — she looks up live with{' '}
+              <code className="vc-mono" style={{ background: 'var(--bg-primary)', padding: '1px 6px', color: 'var(--text-accent)' }}>get_market_prices</code>{' '}
+              instead of guessing.
             </p>
-            <div style={{ display: 'flex', gap: '6px', alignItems: 'center', fontFamily: 'var(--font-sans)', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-              <span>12,000+ listings</span>
-              <span style={{ opacity: 0.4 }}>Â·</span>
-              <span>28 cities</span>
-              <span style={{ opacity: 0.4 }}>Â·</span>
-              <span>Updated today</span>
-            </div>
           </div>
 
-
-        </div>
-      </div>
-
-      {/* â”€â”€ LIVE MARKET TICKER â”€â”€ */}
-      <div className="market-ticker-strip">
-        <div className="marquee-wrapper">
-          <div className="marquee-track" style={{ display: 'flex', gap: '0' }}>
+          <div style={{ marginTop: 36, display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
             {[
-              'Delhi NCR â†‘14.8%', 'Mumbai â†‘11.2%', 'Bangalore â†‘16.8%', 'Pune â†‘9.4%',
-              'Noida Sector 150: â‚¹5,800/sqft', 'Gurgaon Golf Rd: â‚¹11,400/sqft',
-              'New Launch: Lodha Bellavista Thane', 'Hot Deal: 3BHK Whitefield â‚¹72L',
-              'Hyderabad Hitech City â†‘13.2%', 'Chennai OMR: â‚¹6,200/sqft',
-              'Delhi NCR â†‘14.8%', 'Mumbai â†‘11.2%', 'Bangalore â†‘16.8%', 'Pune â†‘9.4%',
-            ].map((item, i) => (
-              <span key={i} style={{ fontFamily: 'var(--font-sans)', fontSize: '0.72rem', color: 'white', textTransform: 'uppercase', letterSpacing: '0.08em', padding: '0 32px', whiteSpace: 'nowrap' }}>
-                {item}
+              { k: 'Listings', v: String(CATALOGUE.length), accent: true },
+              { k: 'Price range', v: `${formatInr(minP)} – ${formatInr(maxP)}` },
+              { k: 'Cities', v: String(cities.length), sub: cities.join(' · ') },
+              { k: 'Ready to move', v: String(ready) },
+            ].map((s) => (
+              <div key={s.k} style={{ padding: '22px 24px', minHeight: 150, background: s.accent ? 'var(--text-accent)' : 'var(--bg-primary)', color: s.accent ? 'var(--white)' : 'var(--text-primary)', border: s.accent ? 'none' : '1px solid var(--border)' }}>
+                <p className="vc-label" style={{ color: s.accent ? 'rgba(255,255,255,0.75)' : undefined }}>{s.k}</p>
+                <p style={{ marginTop: 12, fontFamily: 'var(--font-serif)', fontSize: '1.9rem', fontWeight: 700 }}>{s.v}</p>
+                {s.sub ? <p style={{ marginTop: 6, fontSize: '0.74rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>{s.sub}</p> : null}
+              </div>
+            ))}
+          </div>
+
+          <div style={{ marginTop: 22, display: 'flex', gap: 12, padding: '14px 18px', background: '#FBF3E4', borderLeft: '3px solid var(--text-accent)', maxWidth: 900 }}>
+            <Info size={16} color="var(--text-accent)" style={{ flexShrink: 0, marginTop: 3 }} />
+            <p style={{ fontSize: '0.84rem', lineHeight: 1.6 }}>
+              <strong style={{ color: 'var(--text-accent)' }}>Demo inventory.</strong> These listings are illustrative; RERA
+              numbers are placeholders, and the photographs are representative stock. Live market rates Elena quotes come
+              from the web at call time and are labelled as estimates.
+            </p>
+          </div>
+        </section>
+
+        {/* ---------------- Filter ---------------- */}
+        <section className="vc-card" style={{ padding: '24px clamp(20px, 3vw, 40px)' }} id="inventory">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <h3 style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: '1.2rem' }}>
+              <SlidersHorizontal size={18} color="var(--text-accent)" /> Filter
+            </h3>
+            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+              <strong style={{ color: 'var(--text-primary)' }}>{shown.length}</strong> of {CATALOGUE.length} listings
+            </span>
+          </div>
+          <div style={{ marginTop: 20, display: 'flex', flexWrap: 'wrap', gap: 24 }}>
+            <Chips label="City" options={cities} value={city} onChange={setCity} />
+            <Chips label="Type" options={types} value={type} onChange={setType} />
+            <Chips label="Status" options={statuses} value={status} onChange={setStatus} />
+          </div>
+        </section>
+
+        {/* ---------------- Price ladder ---------------- */}
+        <section className="vc-card" style={{ padding: 'clamp(24px, 3vw, 44px)' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: 20 }}>
+            <div>
+              <span className="vc-chip">
+                <Layers size={12} /> Price ladder
               </span>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* â”€â”€ FILTER BAR â”€â”€ */}
-      <FilterBar
-        filters={filters as any}
-        onFilter={updateFilter as any}
-        total={total}
-      />
-
-      {/* â”€â”€ MAIN CONTENT AREA â”€â”€ */}
-      <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '40px 2rem', display: 'flex', gap: '40px', alignItems: 'flex-start' }}>
-
-        {/* LEFT â€” Property listing (68%) */}
-        <div style={{ flex: '0 0 68%', minWidth: 0 }}>
-          {/* Results header */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '28px' }}>
-            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.3rem', color: 'var(--text-primary)' }}>
-              Showing {(total || properties.length).toLocaleString('en-IN')} properties
-            </h2>
-            <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.72rem', color: 'var(--text-muted)', fontStyle: 'italic' }}>Sorted by: Most Relevant</span>
+              <h2 style={{ marginTop: 16, fontSize: 'clamp(1.7rem, 3.2vw, 2.6rem)' }}>
+                Why ₹1 Cr and ₹2.5 Cr land on <em style={{ color: 'var(--text-accent)' }}>different homes</em>
+              </h2>
+            </div>
+            <p style={{ maxWidth: 340, fontSize: '0.84rem', lineHeight: 1.6, color: 'var(--text-muted)' }}>
+              Each bar is one listing&rsquo;s price against a shared scale. Log scale — the range spans{' '}
+              {Math.round(maxP / minP)}×.
+            </p>
           </div>
 
-          {error && (
-            <div style={{ marginBottom: '16px' }}>
-              <p style={{ color: 'var(--text-muted)', fontStyle: 'italic', fontSize: '0.875rem' }}>
-                {error} â€” showing cached results.
-              </p>
-            </div>
-          )}
-
-          {loading ? (
-            <Loader message="Finding properties..." />
-          ) : (
-            <PropertyGrid properties={properties} />
-          )}
-        </div>
-
-        {/* RIGHT SIDEBAR â€” Market Intelligence (32%) */}
-        <div style={{ flex: '0 0 32%', position: 'sticky', top: '140px' }}>
-
-          {/* Market Pulse */}
-          <div style={{ border: '1px solid var(--border)', padding: '20px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '20px' }}>
-              <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.1rem', color: 'var(--text-primary)' }}>Market Pulse</div>
-              <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.68rem', color: 'var(--text-muted)' }}>Delhi NCR Â· Updated today</div>
-            </div>
-
-            {[
-              { label: 'Avg Price PSF', value: 'â‚¹8,240', change: 'â†‘ 14.8% YoY' },
-              { label: 'New Listings (30d)', value: '1,284', change: 'â†‘ 12% vs last month' },
-              { label: 'Avg Days on Market', value: '34 days', change: 'â†“ 6 days faster' },
-            ].map((stat, i) => (
-              <div key={i} style={{ padding: '14px 0', borderBottom: i < 2 ? '1px solid var(--border)' : 'none' }}>
-                <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.68rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '4px' }}>{stat.label}</div>
-                <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1.5rem', color: 'var(--text-accent)', lineHeight: 1 }}>{stat.value}</div>
-                <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '3px' }}>{stat.change}</div>
+          <div className="vc-wash" style={{ marginTop: 26, padding: 'clamp(12px, 2vw, 22px)', border: '1px solid var(--border)' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '260px 1fr', gap: 16, padding: '0 14px 10px' }} className="vc-ladder-row">
+              <span />
+              <div style={{ position: 'relative', height: 16 }}>
+                {ticks.map((t) => (
+                  <span key={t} style={{ position: 'absolute', left: `${scale(t)}%`, transform: 'translateX(-50%)', fontSize: '0.72rem', color: 'var(--text-muted)', whiteSpace: 'nowrap' }}>
+                    {formatInr(t)}
+                  </span>
+                ))}
               </div>
-            ))}
-          </div>
-
-          {/* Top Areas This Week */}
-          <div style={{ border: '1px solid var(--border)', padding: '20px', marginTop: '20px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: '16px' }}>
-              <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1rem', color: 'var(--text-primary)' }}>Top Areas</div>
-              <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.68rem', color: 'var(--text-muted)' }}>By appreciation</div>
             </div>
-            {TOP_AREAS.map((area, i) => (
-              <div key={area.rank} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: i < TOP_AREAS.length - 1 ? '1px solid var(--border)' : 'none' }}>
-                <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-                  <span style={{ fontFamily: 'var(--font-serif)', fontSize: '0.92rem', color: 'var(--text-accent)', minWidth: '24px' }}>{area.rank}</span>
-                  <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.78rem', color: 'var(--text-primary)' }}>{area.name}</span>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              {ladder.map((p) => {
+                // Bar spans ±8% around the listed price, the usual negotiating band.
+                const lo = scale(p.price * 0.92);
+                const hi = scale(p.price * 1.08);
+                const isNew = p.status === 'New Launch';
+                return (
+                  <Link key={p.id} href={`/property/${p.id}`} className="vc-ladder-row" style={{ display: 'grid', gridTemplateColumns: '260px 1fr', gap: 16, alignItems: 'center', padding: '12px 14px', background: 'var(--white)', border: '1px solid var(--border)', textDecoration: 'none', color: 'inherit' }}>
+                    <div style={{ minWidth: 0 }}>
+                      <p style={{ fontWeight: 600, fontSize: '0.92rem', color: isNew ? 'var(--text-accent)' : 'var(--text-primary)' }}>{p.title}</p>
+                      <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {p.location} · {p.status}
+                      </p>
+                    </div>
+                    <div style={{ position: 'relative', height: 22 }}>
+                      {ticks.map((t) => (
+                        <span key={t} style={{ position: 'absolute', left: `${scale(t)}%`, top: 4, bottom: 4, width: 1, background: 'var(--border)' }} />
+                      ))}
+                      <span style={{ position: 'absolute', left: 0, right: 0, top: 10, height: 2, background: 'var(--bg-primary)' }} />
+                      <span style={{ position: 'absolute', left: `${lo}%`, width: `${hi - lo}%`, top: 7, height: 8, background: isNew ? 'rgba(181,72,26,0.45)' : 'var(--text-accent)' }} />
+                      <span style={{ position: 'absolute', left: `calc(${hi}% + 10px)`, top: 1, fontSize: '0.78rem', whiteSpace: 'nowrap' }}>
+                        {p.priceLabel} · {p.bhk}BHK
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
+              {ladder.length === 0 ? <p style={{ padding: 20, color: 'var(--text-muted)', fontStyle: 'italic' }}>Nothing matches those filters.</p> : null}
+            </div>
+          </div>
+        </section>
+
+        {/* ---------------- Every listing ---------------- */}
+        <section className="vc-card" style={{ padding: 'clamp(20px, 3vw, 40px)' }}>
+          <span className="vc-chip">Every listing</span>
+          <div style={{ marginTop: 22, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
+            {shown.map((p) => (
+              <Link key={p.id} href={`/property/${p.id}`} className="vc-card vc-rise" style={{ display: 'flex', flexDirection: 'column', padding: 10, textDecoration: 'none', color: 'inherit' }}>
+                <div style={{ position: 'relative' }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.image} alt={p.title} style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'cover', display: 'block' }} />
+                  <span style={{ position: 'absolute', top: 12, left: 12, background: 'var(--white)', padding: '4px 10px', fontSize: '0.72rem', fontWeight: 600 }}>{p.status}</span>
                 </div>
-                <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.75rem', color: 'var(--text-accent)', fontWeight: 600 }}>{area.pct}</span>
-              </div>
+                <div style={{ padding: '14px 6px 6px', display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <p style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>{p.location}</p>
+                  <h3 style={{ marginTop: 4, fontSize: '1.25rem' }}>{p.title}</h3>
+                  <p style={{ marginTop: 6, fontSize: '0.84rem', lineHeight: 1.55, color: 'var(--text-muted)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+                    {p.description}
+                  </p>
+                  <p style={{ marginTop: 12, fontFamily: 'var(--font-serif)', fontWeight: 700, fontSize: '1.1rem' }}>{p.priceLabel}</p>
+                  <div style={{ marginTop: 'auto', paddingTop: 12, display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <span className="vc-pill" style={{ color: 'var(--text-accent)', borderColor: 'var(--text-accent)' }}>{p.bhk}BHK</span>
+                    <span className="vc-pill">{p.area.toLocaleString('en-IN')} sq ft</span>
+                    <span style={{ marginLeft: 'auto', fontSize: '0.74rem', color: 'var(--text-muted)' }}>{p.builder}</span>
+                  </div>
+                </div>
+              </Link>
             ))}
           </div>
+        </section>
 
-          {/* Elena Quick Search */}
-          <div style={{ border: '1px solid var(--text-accent)', padding: '20px', marginTop: '20px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-              <Mic2 size={20} color="var(--text-accent)" />
-              <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1rem', color: 'var(--text-primary)' }}>Ask Elena</div>
-            </div>
-            <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.78rem', color: 'var(--text-muted)', lineHeight: 1.5, marginBottom: '16px' }}>
-              Tell me what you need in any language â€” Hindi, English or Hinglish.
-            </div>
-            <Link href="/agent" style={{ textDecoration: 'none' }}>
-              <button style={{ width: '100%', padding: '12px', backgroundColor: 'var(--text-accent)', color: 'white', border: 'none', fontFamily: 'var(--font-sans)', fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.1em', cursor: 'pointer' }}>
-                Talk to Elena â†’
-              </button>
+        {/* ---------------- CTA ---------------- */}
+        <section className="vc-card" style={{ padding: 16 }}>
+          <div style={{ background: 'var(--bg-dark)', color: 'var(--white)', padding: 'clamp(40px, 7vw, 88px) 24px', textAlign: 'center' }}>
+            <h2 style={{ fontSize: 'clamp(2rem, 4vw, 3.2rem)', color: 'var(--white)' }}>
+              Ask her about any of <em style={{ color: 'var(--text-accent)' }}>these.</em>
+            </h2>
+            <p style={{ marginTop: 14, color: 'rgba(255,255,255,0.7)' }}>Name a budget and a city and watch her pick. Then change the budget.</p>
+            <Link href="/agent" className="btn btn-rust" style={{ marginTop: 28 }}>
+              <PhoneCall size={15} /> Start a call
             </Link>
           </div>
-
-          {/* EMI Calculator */}
-          <EMICalc />
-
-          {/* Recently Viewed */}
-          <RecentlyViewed />
-
-          {/* Market Trends Snapshot */}
-          <div style={{ border: '1px solid var(--border)', padding: '20px', marginTop: '20px' }}>
-            <div style={{ fontFamily: 'var(--font-serif)', fontSize: '1rem', color: 'var(--text-primary)', marginBottom: '14px' }}>Cheap Flats in Delhi NCR</div>
-            {[
-              { area: 'Greater Noida West', price: 'â‚¹3,800/sqft', type: '2BHK from â‚¹38L' },
-              { area: 'Noida Ext (Gaur City)', price: 'â‚¹4,200/sqft', type: '3BHK from â‚¹55L' },
-              { area: 'Indirapuram', price: 'â‚¹5,100/sqft', type: '2BHK from â‚¹48L' },
-              { area: 'Siddharth Vihar', price: 'â‚¹4,600/sqft', type: '3BHK from â‚¹62L' },
-            ].map(item => (
-              <div key={item.area} style={{ padding: '10px 0', borderBottom: '1px solid var(--border)' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.78rem', color: 'var(--text-primary)' }}>{item.area}</span>
-                  <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.72rem', color: 'var(--text-accent)' }}>{item.price}</span>
-                </div>
-                <div style={{ fontFamily: 'var(--font-sans)', fontSize: '0.68rem', color: 'var(--text-muted)', marginTop: '2px' }}>{item.type}</div>
-              </div>
-            ))}
-          </div>
-        </div>
+        </section>
       </div>
-    </main>
+    </div>
   );
 }

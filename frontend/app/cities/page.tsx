@@ -19,152 +19,152 @@ export const CITY_INTEL: Record<string, {
     tagline: 'India\'s Capital. Its Most Complex Market.',
     avgPSF: 8500,
     growth1Y: '+14.8%',
-    rentalYield: '2.8â€“3.2%',
+    rentalYield: '2.8–3.2%',
     description: 'Delhi NCR remains India\'s largest residential real estate market. Gurgaon commands premium prices driven by corporate demand, while Noida\'s expressway corridor offers extraordinary value with rapid infrastructure upgrades. Greater Noida West is the fastest appreciating micro-market in the country.',
     hotLocalities: [
-      { name: 'Sector 150, Noida', psf: 'â‚¹5,800', change: '+18.4%' },
-      { name: 'Golf Course Ext Rd, GGN', psf: 'â‚¹11,200', change: '+14.8%' },
-      { name: 'Dwarka Expressway', psf: 'â‚¹8,200', change: '+15.2%' },
-      { name: 'Greater Noida West', psf: 'â‚¹4,200', change: '+12.6%' },
+      { name: 'Sector 150, Noida', psf: '₹5,800', change: '+18.4%' },
+      { name: 'Golf Course Ext Rd, GGN', psf: '₹11,200', change: '+14.8%' },
+      { name: 'Dwarka Expressway', psf: '₹8,200', change: '+15.2%' },
+      { name: 'Greater Noida West', psf: '₹4,200', change: '+12.6%' },
     ],
     budgetRecs: [
-      { label: 'Under â‚¹50L', from: 'â‚¹32L', areas: 'Greater Noida Ext, Siddharth Vihar, Raj Nagar Ext' },
-      { label: 'â‚¹50L â€“ â‚¹1Cr', from: 'â‚¹55L', areas: 'Noida Sector 150, Noida Ext, Indirapuram' },
-      { label: 'â‚¹1Cr â€“ â‚¹2.5Cr', from: 'â‚¹1.1Cr', areas: 'Gurgaon Sectors 81â€“95, DLF Phase 5, Dwarka Expressway' },
-      { label: 'Luxury â‚¹2.5Cr+', from: 'â‚¹2.8Cr', areas: 'Golf Course Road, DLF Crest, Vatika India Next' },
+      { label: 'Under ₹50L', from: '₹32L', areas: 'Greater Noida Ext, Siddharth Vihar, Raj Nagar Ext' },
+      { label: '₹50L – ₹1Cr', from: '₹55L', areas: 'Noida Sector 150, Noida Ext, Indirapuram' },
+      { label: '₹1Cr – ₹2.5Cr', from: '₹1.1Cr', areas: 'Gurgaon Sectors 81–95, DLF Phase 5, Dwarka Expressway' },
+      { label: 'Luxury ₹2.5Cr+', from: '₹2.8Cr', areas: 'Golf Course Road, DLF Crest, Vatika India Next' },
     ],
   },
   'Mumbai': {
     tagline: 'India\'s Financial Heart. The Most Expensive Square Foot.',
     avgPSF: 24000,
     growth1Y: '+11.2%',
-    rentalYield: '3.4â€“4.1%',
+    rentalYield: '3.4–4.1%',
     description: 'Mumbai is India\'s priciest market but also its most liquid. South Mumbai remains aspirational; the western suburbs from Andheri to Borivali offer middle-segment value. The Thane and Navi Mumbai corridors are becoming the city\'s relief valve for value-seekers.',
     hotLocalities: [
-      { name: 'Bandra, Mumbai', psf: 'â‚¹42,000', change: '+9.6%' },
-      { name: 'Powai, Mumbai', psf: 'â‚¹18,200', change: '+13.2%' },
-      { name: 'Chembur', psf: 'â‚¹18,500', change: '+14.8%' },
-      { name: 'Dombivli East', psf: 'â‚¹8,400', change: '+16.2%' },
+      { name: 'Bandra, Mumbai', psf: '₹42,000', change: '+9.6%' },
+      { name: 'Powai, Mumbai', psf: '₹18,200', change: '+13.2%' },
+      { name: 'Chembur', psf: '₹18,500', change: '+14.8%' },
+      { name: 'Dombivli East', psf: '₹8,400', change: '+16.2%' },
     ],
     budgetRecs: [
-      { label: 'Under â‚¹80L', from: 'â‚¹65L', areas: 'Dombivli, Ambernath, Badlapur' },
-      { label: 'â‚¹80L â€“ â‚¹1.5Cr', from: 'â‚¹82L', areas: 'Thane, Navi Mumbai, Airoli' },
-      { label: 'â‚¹1.5Cr â€“ â‚¹3Cr', from: 'â‚¹1.6Cr', areas: 'Powai, Chembur, Ghatkopar' },
-      { label: 'Luxury â‚¹3Cr+', from: 'â‚¹3.2Cr', areas: 'Bandra, Worli, Lower Parel, Juhu' },
+      { label: 'Under ₹80L', from: '₹65L', areas: 'Dombivli, Ambernath, Badlapur' },
+      { label: '₹80L – ₹1.5Cr', from: '₹82L', areas: 'Thane, Navi Mumbai, Airoli' },
+      { label: '₹1.5Cr – ₹3Cr', from: '₹1.6Cr', areas: 'Powai, Chembur, Ghatkopar' },
+      { label: 'Luxury ₹3Cr+', from: '₹3.2Cr', areas: 'Bandra, Worli, Lower Parel, Juhu' },
     ],
   },
   'Bangalore': {
     tagline: 'India\'s Silicon Valley. The Highest Rental Yields.',
     avgPSF: 9200,
     growth1Y: '+16.8%',
-    rentalYield: '3.8â€“4.4%',
+    rentalYield: '3.8–4.4%',
     description: 'Bangalore\'s tech-sector workforce continues to absorb new supply at a rapid pace. Whitefield, Sarjapur Road, and Electronic City form the golden triangle for working professionals. The North Bangalore corridor near the airport is the next major growth story.',
     hotLocalities: [
-      { name: 'Whitefield', psf: 'â‚¹8,400', change: '+16.4%' },
-      { name: 'Sarjapur Road', psf: 'â‚¹7,800', change: '+14.8%' },
-      { name: 'Hebbal', psf: 'â‚¹10,200', change: '+13.2%' },
-      { name: 'Devanahalli (Aero City)', psf: 'â‚¹5,200', change: '+22.4%' },
+      { name: 'Whitefield', psf: '₹8,400', change: '+16.4%' },
+      { name: 'Sarjapur Road', psf: '₹7,800', change: '+14.8%' },
+      { name: 'Hebbal', psf: '₹10,200', change: '+13.2%' },
+      { name: 'Devanahalli (Aero City)', psf: '₹5,200', change: '+22.4%' },
     ],
     budgetRecs: [
-      { label: 'Under â‚¹60L', from: 'â‚¹48L', areas: 'Yelahanka, Jigani, Hoskote' },
-      { label: 'â‚¹60L â€“ â‚¹1.2Cr', from: 'â‚¹65L', areas: 'Electronic City, Sarjapur Rd, Whitefield' },
-      { label: 'â‚¹1.2Cr â€“ â‚¹2.5Cr', from: 'â‚¹1.3Cr', areas: 'Koramangala, Indira Nagar, Jayanagar' },
-      { label: 'Luxury â‚¹2.5Cr+', from: 'â‚¹2.8Cr', areas: 'UB City, Richmond Town, Sadashivanagar' },
+      { label: 'Under ₹60L', from: '₹48L', areas: 'Yelahanka, Jigani, Hoskote' },
+      { label: '₹60L – ₹1.2Cr', from: '₹65L', areas: 'Electronic City, Sarjapur Rd, Whitefield' },
+      { label: '₹1.2Cr – ₹2.5Cr', from: '₹1.3Cr', areas: 'Koramangala, Indira Nagar, Jayanagar' },
+      { label: 'Luxury ₹2.5Cr+', from: '₹2.8Cr', areas: 'UB City, Richmond Town, Sadashivanagar' },
     ],
   },
   'Pune': {
     tagline: 'The Student City That Became a Tech Hub.',
     avgPSF: 7800,
     growth1Y: '+9.4%',
-    rentalYield: '3.2â€“3.8%',
+    rentalYield: '3.2–3.8%',
     description: 'Pune offers the best quality-of-life to cost ratio among India\'s tier-1 cities. The Hinjewadi-Wakad corridor drives the western suburbs, while the eastern corridors of Hadapsar and Kharadi serve the IT parks. Kothrud remains the enduring residential benchmark.',
     hotLocalities: [
-      { name: 'Wakad', psf: 'â‚¹7,400', change: '+11.8%' },
-      { name: 'Baner', psf: 'â‚¹9,200', change: '+8.6%' },
-      { name: 'Kharadi', psf: 'â‚¹7,800', change: '+12.2%' },
-      { name: 'Hinjewadi', psf: 'â‚¹6,400', change: '+14.6%' },
+      { name: 'Wakad', psf: '₹7,400', change: '+11.8%' },
+      { name: 'Baner', psf: '₹9,200', change: '+8.6%' },
+      { name: 'Kharadi', psf: '₹7,800', change: '+12.2%' },
+      { name: 'Hinjewadi', psf: '₹6,400', change: '+14.6%' },
     ],
     budgetRecs: [
-      { label: 'Under â‚¹45L', from: 'â‚¹38L', areas: 'Wagholi, Undri, Pisoli' },
-      { label: 'â‚¹45L â€“ â‚¹90L', from: 'â‚¹48L', areas: 'Hinjewadi, Wakad, Ravet' },
-      { label: 'â‚¹90L â€“ â‚¹1.8Cr', from: 'â‚¹92L', areas: 'Baner, Balewadi, Kharadi' },
-      { label: 'Luxury â‚¹1.8Cr+', from: 'â‚¹2Cr', areas: 'Koregaon Park, Kalyani Nagar, Kothrud' },
+      { label: 'Under ₹45L', from: '₹38L', areas: 'Wagholi, Undri, Pisoli' },
+      { label: '₹45L – ₹90L', from: '₹48L', areas: 'Hinjewadi, Wakad, Ravet' },
+      { label: '₹90L – ₹1.8Cr', from: '₹92L', areas: 'Baner, Balewadi, Kharadi' },
+      { label: 'Luxury ₹1.8Cr+', from: '₹2Cr', areas: 'Koregaon Park, Kalyani Nagar, Kothrud' },
     ],
   },
   'Hyderabad': {
     tagline: 'HITEC City\'s Secret: Still Affordable.',
     avgPSF: 6500,
     growth1Y: '+13.2%',
-    rentalYield: '3.4â€“4.0%',
+    rentalYield: '3.4–4.0%',
     description: 'Hyderabad has emerged as the most investor-friendly major city in India, offering tech-sector demand with relatively affordable prices. Gachibowli and HITEC City drive premium segments, while Kondapur and Narsingi provide exceptional value.',
     hotLocalities: [
-      { name: 'Gachibowli', psf: 'â‚¹7,800', change: '+14.4%' },
-      { name: 'Kondapur', psf: 'â‚¹6,400', change: '+13.8%' },
-      { name: 'Narsingi', psf: 'â‚¹5,200', change: '+18.2%' },
-      { name: 'Kompally', psf: 'â‚¹4,800', change: '+16.4%' },
+      { name: 'Gachibowli', psf: '₹7,800', change: '+14.4%' },
+      { name: 'Kondapur', psf: '₹6,400', change: '+13.8%' },
+      { name: 'Narsingi', psf: '₹5,200', change: '+18.2%' },
+      { name: 'Kompally', psf: '₹4,800', change: '+16.4%' },
     ],
     budgetRecs: [
-      { label: 'Under â‚¹50L', from: 'â‚¹38L', areas: 'Kompally, LB Nagar, Uppal' },
-      { label: 'â‚¹50L â€“ â‚¹1Cr', from: 'â‚¹52L', areas: 'Narsingi, Manikonda, Miyapur' },
-      { label: 'â‚¹1Cr â€“ â‚¹2Cr', from: 'â‚¹1.1Cr', areas: 'Kondapur, Madhapur, Kokapet' },
-      { label: 'Luxury â‚¹2Cr+', from: 'â‚¹2.2Cr', areas: 'Gachibowli, HITEC City, Banjara Hills' },
+      { label: 'Under ₹50L', from: '₹38L', areas: 'Kompally, LB Nagar, Uppal' },
+      { label: '₹50L – ₹1Cr', from: '₹52L', areas: 'Narsingi, Manikonda, Miyapur' },
+      { label: '₹1Cr – ₹2Cr', from: '₹1.1Cr', areas: 'Kondapur, Madhapur, Kokapet' },
+      { label: 'Luxury ₹2Cr+', from: '₹2.2Cr', areas: 'Gachibowli, HITEC City, Banjara Hills' },
     ],
   },
   'Chennai': {
     tagline: 'South India\'s Heritage Capital. Growing Steadily.',
     avgPSF: 7200,
     growth1Y: '+8.4%',
-    rentalYield: '2.8â€“3.4%',
+    rentalYield: '2.8–3.4%',
     description: 'Chennai remains a steady, conservative market with strong end-user demand. The OMR (Old Mahabalipuram Road) IT corridor drives residential absorption in the south, while Anna Nagar and Adyar hold premium status in the city proper.',
     hotLocalities: [
-      { name: 'Perungudi (OMR)', psf: 'â‚¹6,800', change: '+9.6%' },
-      { name: 'Sholinganallur', psf: 'â‚¹6,200', change: '+8.8%' },
-      { name: 'Ambattur', psf: 'â‚¹5,400', change: '+11.2%' },
-      { name: 'Pallavaram', psf: 'â‚¹5,800', change: '+10.4%' },
+      { name: 'Perungudi (OMR)', psf: '₹6,800', change: '+9.6%' },
+      { name: 'Sholinganallur', psf: '₹6,200', change: '+8.8%' },
+      { name: 'Ambattur', psf: '₹5,400', change: '+11.2%' },
+      { name: 'Pallavaram', psf: '₹5,800', change: '+10.4%' },
     ],
     budgetRecs: [
-      { label: 'Under â‚¹50L', from: 'â‚¹42L', areas: 'Tambaram, Perambur, Avadi' },
-      { label: 'â‚¹50L â€“ â‚¹1Cr', from: 'â‚¹55L', areas: 'Sholinganallur, Ambattur, Pallavaram' },
-      { label: 'â‚¹1Cr â€“ â‚¹2Cr', from: 'â‚¹1.1Cr', areas: 'Perungudi, Velachery, Medavakkam' },
-      { label: 'Luxury â‚¹2Cr+', from: 'â‚¹2.2Cr', areas: 'Anna Nagar, Adyar, Nungambakkam' },
+      { label: 'Under ₹50L', from: '₹42L', areas: 'Tambaram, Perambur, Avadi' },
+      { label: '₹50L – ₹1Cr', from: '₹55L', areas: 'Sholinganallur, Ambattur, Pallavaram' },
+      { label: '₹1Cr – ₹2Cr', from: '₹1.1Cr', areas: 'Perungudi, Velachery, Medavakkam' },
+      { label: 'Luxury ₹2Cr+', from: '₹2.2Cr', areas: 'Anna Nagar, Adyar, Nungambakkam' },
     ],
   },
   'Kolkata': {
     tagline: 'City of Joy. India\'s Best Value-for-Money Market.',
     avgPSF: 5800,
     growth1Y: '+7.2%',
-    rentalYield: '3.0â€“3.6%',
-    description: 'Kolkata offers India\'s best value in real estate for liveable, mid-size city infrastructure. New Town (Rajarhat) has transformed the market with modern townships. South Kolkata â€” Ballygunge, Gariahat, and Alipore â€” retain old-money prestige.',
+    rentalYield: '3.0–3.6%',
+    description: 'Kolkata offers India\'s best value in real estate for liveable, mid-size city infrastructure. New Town (Rajarhat) has transformed the market with modern townships. South Kolkata — Ballygunge, Gariahat, and Alipore — retain old-money prestige.',
     hotLocalities: [
-      { name: 'New Town, Rajarhat', psf: 'â‚¹5,200', change: '+11.4%' },
-      { name: 'Behala', psf: 'â‚¹4,400', change: '+8.6%' },
-      { name: 'Barasat', psf: 'â‚¹3,800', change: '+9.2%' },
-      { name: 'Tollygunge', psf: 'â‚¹6,400', change: '+7.8%' },
+      { name: 'New Town, Rajarhat', psf: '₹5,200', change: '+11.4%' },
+      { name: 'Behala', psf: '₹4,400', change: '+8.6%' },
+      { name: 'Barasat', psf: '₹3,800', change: '+9.2%' },
+      { name: 'Tollygunge', psf: '₹6,400', change: '+7.8%' },
     ],
     budgetRecs: [
-      { label: 'Under â‚¹35L', from: 'â‚¹28L', areas: 'Barasat, Baruipur, Sonarpur' },
-      { label: 'â‚¹35L â€“ â‚¹75L', from: 'â‚¹38L', areas: 'New Town, Rajarhat, Behala' },
-      { label: 'â‚¹75L â€“ â‚¹1.5Cr', from: 'â‚¹78L', areas: 'EM Bypass, Tollygunge, Kasba' },
-      { label: 'Luxury â‚¹1.5Cr+', from: 'â‚¹1.6Cr', areas: 'Alipore, Ballygunge, Park Street' },
+      { label: 'Under ₹35L', from: '₹28L', areas: 'Barasat, Baruipur, Sonarpur' },
+      { label: '₹35L – ₹75L', from: '₹38L', areas: 'New Town, Rajarhat, Behala' },
+      { label: '₹75L – ₹1.5Cr', from: '₹78L', areas: 'EM Bypass, Tollygunge, Kasba' },
+      { label: 'Luxury ₹1.5Cr+', from: '₹1.6Cr', areas: 'Alipore, Ballygunge, Park Street' },
     ],
   },
   'Ahmedabad': {
     tagline: 'Gujarat\'s Business Capital. Silent Appreciation.',
     avgPSF: 5200,
     growth1Y: '+10.8%',
-    rentalYield: '3.2â€“3.8%',
+    rentalYield: '3.2–3.8%',
     description: 'Ahmedabad has emerged as one of India\'s most consistent real estate markets, buoyed by Gujarat\'s strong industrial growth and improving connectivity through the Ahmedabad-Mumbai bullet train corridor. SG Highway and Sarkhej-Gandhinagar Highway lead demand.',
     hotLocalities: [
-      { name: 'SG Highway', psf: 'â‚¹5,800', change: '+12.4%' },
-      { name: 'Bopal', psf: 'â‚¹4,200', change: '+14.8%' },
-      { name: 'Prahlad Nagar', psf: 'â‚¹6,400', change: '+9.6%' },
-      { name: 'Shela', psf: 'â‚¹3,800', change: '+16.2%' },
+      { name: 'SG Highway', psf: '₹5,800', change: '+12.4%' },
+      { name: 'Bopal', psf: '₹4,200', change: '+14.8%' },
+      { name: 'Prahlad Nagar', psf: '₹6,400', change: '+9.6%' },
+      { name: 'Shela', psf: '₹3,800', change: '+16.2%' },
     ],
     budgetRecs: [
-      { label: 'Under â‚¹40L', from: 'â‚¹32L', areas: 'Shela, Bavla, Sanand' },
-      { label: 'â‚¹40L â€“ â‚¹80L', from: 'â‚¹42L', areas: 'Bopal, Ghuma, Makarba' },
-      { label: 'â‚¹80L â€“ â‚¹1.5Cr', from: 'â‚¹85L', areas: 'SG Highway, Vastrapur, Satellite' },
-      { label: 'Luxury â‚¹1.5Cr+', from: 'â‚¹1.6Cr', areas: 'Prahlad Nagar, Ambli, Thaltej' },
+      { label: 'Under ₹40L', from: '₹32L', areas: 'Shela, Bavla, Sanand' },
+      { label: '₹40L – ₹80L', from: '₹42L', areas: 'Bopal, Ghuma, Makarba' },
+      { label: '₹80L – ₹1.5Cr', from: '₹85L', areas: 'SG Highway, Vastrapur, Satellite' },
+      { label: 'Luxury ₹1.5Cr+', from: '₹1.6Cr', areas: 'Prahlad Nagar, Ambli, Thaltej' },
     ],
   },
 };
@@ -172,7 +172,7 @@ export const CITY_INTEL: Record<string, {
 const FAQS = [
   {
     q: 'Is it a good time to buy property in India right now?',
-    a: 'Yes â€” most tier-1 markets are in the upturn phase of the real estate cycle. Interest rates have stabilised and new project launches are being absorbed quickly. Waiting longer typically means paying a higher entry price, especially in high-growth corridors like Noida Sector 150, Bangalore Devanahalli, and Hyderabad Narsingi.',
+    a: 'Yes — most tier-1 markets are in the upturn phase of the real estate cycle. Interest rates have stabilised and new project launches are being absorbed quickly. Waiting longer typically means paying a higher entry price, especially in high-growth corridors like Noida Sector 150, Bangalore Devanahalli, and Hyderabad Narsingi.',
   },
   {
     q: 'What is RERA and why does it matter?',
@@ -180,7 +180,7 @@ const FAQS = [
   },
   {
     q: 'What is a good rental yield in India?',
-    a: 'Average rental yields in India range from 2.5â€“4.5% annually. Bangalore and Hyderabad currently offer the best yields (3.8â€“4.4%) driven by IT workforce demand. Mumbai offers high yields in pockets like Powai and Chembur (3.4â€“4.1%). Any yield above 3.5% is considered healthy for Indian real estate.',
+    a: 'Average rental yields in India range from 2.5–4.5% annually. Bangalore and Hyderabad currently offer the best yields (3.8–4.4%) driven by IT workforce demand. Mumbai offers high yields in pockets like Powai and Chembur (3.4–4.1%). Any yield above 3.5% is considered healthy for Indian real estate.',
   },
   {
     q: 'How do I compare properties across different cities?',
@@ -190,14 +190,14 @@ const FAQS = [
 
 // City comparison data
 const CITY_COMPARE = [
-  { city: 'Bangalore', avgPSF: 'â‚¹9,200', growth: '+16.8%', yield: '3.8â€“4.4%', sentiment: 'Bullish' },
-  { city: 'Hyderabad', avgPSF: 'â‚¹6,500', growth: '+13.2%', yield: '3.4â€“4.0%', sentiment: 'Strong' },
-  { city: 'Pune', avgPSF: 'â‚¹7,800', growth: '+9.4%', yield: '3.2â€“3.8%', sentiment: 'Stable' },
-  { city: 'Delhi NCR', avgPSF: 'â‚¹8,500', growth: '+14.8%', yield: '2.8â€“3.2%', sentiment: 'Bullish' },
-  { city: 'Mumbai', avgPSF: 'â‚¹24,000', growth: '+11.2%', yield: '3.4â€“4.1%', sentiment: 'Strong' },
-  { city: 'Chennai', avgPSF: 'â‚¹7,200', growth: '+8.4%', yield: '2.8â€“3.4%', sentiment: 'Stable' },
-  { city: 'Kolkata', avgPSF: 'â‚¹5,800', growth: '+7.2%', yield: '3.0â€“3.6%', sentiment: 'Neutral' },
-  { city: 'Ahmedabad', avgPSF: 'â‚¹5,200', growth: '+10.8%', yield: '3.2â€“3.8%', sentiment: 'Strong' },
+  { city: 'Bangalore', avgPSF: '₹9,200', growth: '+16.8%', yield: '3.8–4.4%', sentiment: 'Bullish' },
+  { city: 'Hyderabad', avgPSF: '₹6,500', growth: '+13.2%', yield: '3.4–4.0%', sentiment: 'Strong' },
+  { city: 'Pune', avgPSF: '₹7,800', growth: '+9.4%', yield: '3.2–3.8%', sentiment: 'Stable' },
+  { city: 'Delhi NCR', avgPSF: '₹8,500', growth: '+14.8%', yield: '2.8–3.2%', sentiment: 'Bullish' },
+  { city: 'Mumbai', avgPSF: '₹24,000', growth: '+11.2%', yield: '3.4–4.1%', sentiment: 'Strong' },
+  { city: 'Chennai', avgPSF: '₹7,200', growth: '+8.4%', yield: '2.8–3.4%', sentiment: 'Stable' },
+  { city: 'Kolkata', avgPSF: '₹5,800', growth: '+7.2%', yield: '3.0–3.6%', sentiment: 'Neutral' },
+  { city: 'Ahmedabad', avgPSF: '₹5,200', growth: '+10.8%', yield: '3.2–3.8%', sentiment: 'Strong' },
 ];
 
 // Expanded city card for deep-dive sections
@@ -222,7 +222,7 @@ function CityDeepDive({ city }: { city: typeof mockCities[0] }) {
           {/* Stats row */}
           <div style={{ display: 'flex', gap: '0', marginBottom: '20px', border: '1px solid var(--border)' }}>
             {[
-              { label: 'Avg PSF', val: `â‚¹${intel.avgPSF.toLocaleString('en-IN')}` },
+              { label: 'Avg PSF', val: `₹${intel.avgPSF.toLocaleString('en-IN')}` },
               { label: '1Y Growth', val: intel.growth1Y, accent: true },
               { label: 'Rental Yield', val: intel.rentalYield },
               { label: 'Listings', val: city.propertyCount.toLocaleString('en-IN') },
@@ -263,7 +263,7 @@ function CityDeepDive({ city }: { city: typeof mockCities[0] }) {
 
           <Link href={`/cities/${city.id}`} style={{ textDecoration: 'none' }}>
             <button style={{ marginTop: '16px', border: '1px solid var(--text-accent)', padding: '10px 20px', background: 'transparent', fontFamily: 'var(--font-sans)', fontSize: '0.72rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--text-accent)', cursor: 'pointer' }}>
-              View {city.name} listings â†’
+              View {city.name} listings →
             </button>
           </Link>
         </div>
@@ -296,23 +296,23 @@ function FAQItem({ q, a }: { q: string; a: string }) {
 export default function CitiesPage() {
   return (
     <main style={{ paddingTop: '72px', minHeight: '100vh', backgroundColor: 'var(--bg-primary)' }}>
-      {/* â”€â”€ HERO â”€â”€ */}
+      {/* ── HERO ── */}
       <div style={{ backgroundColor: 'var(--bg-primary)', padding: '60px 0' }}>
         <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 2rem' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-            <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.15em', color: 'var(--text-muted)' }}>Â§ 01 / WHERE WE OPERATE</span>
-            <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.68rem', color: 'var(--text-muted)' }}>28 Cities Â· 12,000+ Listings</span>
+            <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.68rem', textTransform: 'uppercase', letterSpacing: '0.15em', color: 'var(--text-muted)' }}>§ 01 / WHERE WE OPERATE</span>
+            <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.68rem', color: 'var(--text-muted)' }}>28 Cities · 12,000+ Listings</span>
           </div>
           <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(2.2rem, 4vw, 3.5rem)', fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1.05, marginBottom: '16px' }}>
             Cities, <em style={{ color: 'var(--text-accent)' }}>explored.</em>
           </h1>
           <p style={{ fontFamily: 'var(--font-sans)', fontSize: '0.92rem', color: 'var(--text-muted)', lineHeight: 1.6, maxWidth: '540px' }}>
-            Each city has its own rhythm. We break down India's top 8 real estate markets â€” pricing, growth, and where to buy at every budget.
+            Each city has its own rhythm. We break down India's top 8 real estate markets — pricing, growth, and where to buy at every budget.
           </p>
         </div>
       </div>
 
-      {/* â”€â”€ CITY GRID â”€â”€ */}
+      {/* ── CITY GRID ── */}
       <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '60px 2rem 0' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1px', backgroundColor: 'var(--border)', marginBottom: '60px' }}>
           {mockCities.map(city => (
@@ -330,7 +330,7 @@ export default function CitiesPage() {
                   <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.2rem', color: 'white', marginBottom: '4px' }}>{city.name}</h2>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.62rem', color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>{city.propertyCount.toLocaleString('en-IN')} listings</span>
-                    <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.68rem', color: 'var(--text-accent)' }}>â‚¹{city.avgPricePSF.toLocaleString('en-IN')}/sqft</span>
+                    <span style={{ fontFamily: 'var(--font-sans)', fontSize: '0.68rem', color: 'var(--text-accent)' }}>₹{city.avgPricePSF.toLocaleString('en-IN')}/sqft</span>
                   </div>
                 </div>
               </div>
@@ -338,7 +338,7 @@ export default function CitiesPage() {
           ))}
         </div>
 
-        {/* â”€â”€ CITY COMPARISON TABLE â”€â”€ */}
+        {/* ── CITY COMPARISON TABLE ── */}
         <div style={{ marginBottom: '60px' }}>
           <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.8rem', color: 'var(--text-primary)', marginBottom: '24px' }}>City Comparison</h2>
           <div style={{ border: '1px solid var(--border)', overflow: 'hidden' }}>
@@ -380,7 +380,7 @@ export default function CitiesPage() {
           </div>
         </div>
 
-        {/* â”€â”€ CITY DEEP-DIVE SECTIONS â”€â”€ */}
+        {/* ── CITY DEEP-DIVE SECTIONS ── */}
         <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.8rem', color: 'var(--text-primary)', marginBottom: '32px' }}>City Intelligence</h2>
 
         {mockCities.map(city => (
@@ -389,7 +389,7 @@ export default function CitiesPage() {
           </div>
         ))}
 
-        {/* â”€â”€ FAQ SECTION â”€â”€ */}
+        {/* ── FAQ SECTION ── */}
         <div style={{ maxWidth: '800px', margin: '80px auto 60px' }}>
           <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '1.8rem', color: 'var(--text-primary)', marginBottom: '32px' }}>Frequently Asked Questions</h2>
           {FAQS.map(faq => <FAQItem key={faq.q} q={faq.q} a={faq.a} />)}

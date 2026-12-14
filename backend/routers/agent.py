@@ -1,5 +1,5 @@
 """
-Voice Agent Router â€” /api/v1/agent
+Voice Agent Router — /api/v1/agent
 Handles chat messages, streaming via SSE, intent scoring, builder queries.
 """
 
@@ -13,18 +13,18 @@ from pydantic import BaseModel
 from services.eval_pipeline import eval_pipeline
 from security.auth import rate_limit_dependency
 
-# GROQ USAGE POLICY â€” READ BEFORE ADDING CALLS
+# GROQ USAGE POLICY — READ BEFORE ADDING CALLS
 # 
 # Groq is ONLY called in these situations:
-# 1. POST /api/agent/end-session â†’ eval_pipeline.save_conversation()
+# 1. POST /api/agent/end-session → eval_pipeline.save_conversation()
 #    Runs AFTER conversation ends. Not in real-time path.
-# 2. GET /api/agent/eval/improvements â†’ aggregate improvement suggestions
+# 2. GET /api/agent/eval/improvements → aggregate improvement suggestions
 #    Background task. Not in real-time path.
 #
 # Groq is NEVER called:
 # - During live voice conversation (Gemini handles this)
 # - In /api/agent/chat or /api/agent/chat/stream (those endpoints
-#   are now deprecated â€” keep them for fallback text chat only)
+#   are now deprecated — keep them for fallback text chat only)
 # - In any WebSocket handler
 # - On every message (too expensive, too slow)
 #
@@ -33,12 +33,12 @@ from security.auth import rate_limit_dependency
 
 router = APIRouter()
 
-# â”€â”€ Session store (in-memory, per process) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── Session store (in-memory, per process) ────────────────────────────────────
 # In production, replace with Redis for multi-instance support.
 _sessions: dict = {}
 
 
-# â”€â”€ Request / Response Models â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── Request / Response Models ─────────────────────────────────────────────────
 
 class ChatRequest(BaseModel):
     message: str
@@ -88,7 +88,7 @@ class SelectPropertyRequest(BaseModel):
     property_id: str
 
 
-# â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── Helpers ───────────────────────────────────────────────────────────────────
 
 def _get_or_create_agent(session_id: str, request: Request):
     """
@@ -114,7 +114,7 @@ def _fallback_response(message: str) -> dict:
     if "delhi" in lower or "noida" in lower or "gurgaon" in lower:
         reply = "Delhi NCR mein premium options available hain. DLF Arbour aur Prestige Sunrise Park recommend karoongi."
     elif "mumbai" in lower:
-        reply = "Mumbai mein Lodha Altamount aur Piramal Aranya â€” dono iconic properties hain."
+        reply = "Mumbai mein Lodha Altamount aur Piramal Aranya — dono iconic properties hain."
     elif "bangalore" in lower or "bengaluru" in lower:
         reply = "Bangalore mein Prestige Whitefield Manor aur Sobha Neopolis top picks hain."
     elif "rera" in lower:
@@ -134,14 +134,14 @@ def _fallback_response(message: str) -> dict:
     }
 
 
-# â”€â”€ Endpoints â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ── Endpoints ─────────────────────────────────────────────────────────────────
 
 @router.post("/chat", response_model=ChatResponse)
 async def chat(body: ChatRequest, request: Request):
     """
     Main Elena conversational endpoint.
-    Processes user message â†’ detects language â†’ scores intent â†’
-    queries properties if relevant â†’ returns AI reply + structured data.
+    Processes user message → detects language → scores intent →
+    queries properties if relevant → returns AI reply + structured data.
 
     For streaming, use /chat/stream instead.
     """
@@ -194,14 +194,14 @@ async def chat_stream(body: ChatRequest, request: Request):
     optimizer = getattr(request.app.state, "optimizer", None)
 
     async def event_stream():
-        # â”€â”€ 1. Send instant filler IMMEDIATELY â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        # ── 1. Send instant filler IMMEDIATELY ────────────────────────
         if optimizer:
             intent_type = optimizer.detect_intent(body.message)
             lang = agent.detected_language if agent else "hinglish"
             filler = optimizer.get_instant_filler(intent_type, lang)
             yield f"data: {json.dumps({'type': 'filler', 'content': filler})}\n\n"
 
-        # â”€â”€ 2. Stream full ElenaAgent response token by token â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+        # ── 2. Stream full ElenaAgent response token by token ──────────
         if agent:
             try:
                 async for token in agent.process_message(body.message):
@@ -211,7 +211,7 @@ async def chat_stream(body: ChatRequest, request: Request):
                 yield f"data: {json.dumps({'type': 'done', 'summary': summary})}\n\n"
 
             except Exception as e:
-                error_msg = f"Koi technical issue aayi â€” ek second mein dobara try karein."
+                error_msg = f"Koi technical issue aayi — ek second mein dobara try karein."
                 yield f"data: {json.dumps({'type': 'error', 'content': error_msg})}\n\n"
         else:
             # Fallback if no agent
@@ -251,7 +251,7 @@ async def get_session_summary(session_id: str):
 async def score_intent(body: IntentRequest):
     """
     Score intent signals from a conversation thread.
-    Returns 0â€“100 score with label (cold/warm/hot) and triggered signals.
+    Returns 0–100 score with label (cold/warm/hot) and triggered signals.
     """
     from services.intent_engine import score_messages
     score = score_messages(body.messages, body.session or {})
@@ -287,14 +287,14 @@ async def narrate_room(body: dict):
         narration = (
             f"Aur yeh hai aapka {room}. "
             + (f"{area} sqft ka sundar kamra. " if area else "")
-            + "Elena ka suggestion â€” yeh room ghar ka dil hota hai. "
+            + "Elena ka suggestion — yeh room ghar ka dil hota hai. "
             "Yahan khadte ho toh feel karo ki yeh sach mein ghar lagta hai ya nahi."
         )
     else:
         narration = (
             f"This is your {room}. "
             + (f"A spacious {area} sq ft space. " if area else "")
-            + "My personal tip â€” stand here and ask yourself: does this feel like home?"
+            + "My personal tip — stand here and ask yourself: does this feel like home?"
         )
 
     return {
@@ -328,7 +328,7 @@ async def end_session(body: EndSessionRequest):
 
 @router.get("/eval/dashboard")
 async def eval_dashboard():
-    """Eval dashboard data â€” conversation quality metrics."""
+    """Eval dashboard data — conversation quality metrics."""
     return await eval_pipeline.get_dashboard_stats()
 
 @router.get("/eval/improvements")

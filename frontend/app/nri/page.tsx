@@ -9,7 +9,7 @@ import PropertyCard from '../components/properties/PropertyCard';
 
 const PROCESS_STEPS = [
   { num: '01', title: 'Consult Elena', desc: 'Tell Elena your budget, preferred city, and timeline in any language. She will shortlist verified, NRI-eligible properties.' },
-  { num: '02', title: 'Legal & FEMA Check', desc: 'We verify each property is compliant with FEMA regulations. NRIs can purchase residential and commercial properties â€” not agricultural land.' },
+  { num: '02', title: 'Legal & FEMA Check', desc: 'We verify each property is compliant with FEMA regulations. NRIs can purchase residential and commercial properties — not agricultural land.' },
   { num: '03', title: 'Virtual Tour', desc: "Watch narrated virtual tours of shortlisted properties from your device, anywhere in the world. No flights required for initial screening." },
   { num: '04', title: 'Power of Attorney (Optional)', desc: 'Appoint a trusted person in India via a notarized PoA to execute documents on your behalf.' },
   { num: '05', title: 'Home Loan & Remittance', desc: 'NRIs can avail home loans from Indian banks. EMIs are payable from NRE/NRO accounts. Rental income is freely repatriable.' },
@@ -35,16 +35,16 @@ export default function NRIPage() {
       {/* Hero */}
       <section style={{ maxWidth: '1200px', margin: '0 auto', padding: '6rem 2rem 5rem', borderBottom: '1px solid var(--border)' }}>
         <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7 }}>
-          <span className="section-label" style={{ display: 'block', marginBottom: '1.5rem' }}>Â§ NRI INVESTMENT DESK</span>
+          <span className="section-label" style={{ display: 'block', marginBottom: '1.5rem' }}>§ NRI INVESTMENT DESK</span>
           <h1 style={{ fontFamily: 'var(--font-serif)', fontSize: 'clamp(3rem, 6vw, 5.5rem)', fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.03em', lineHeight: 1.05, margin: '0 0 2rem', maxWidth: '700px' }}>
             Invest in India,<br /><em style={{ color: 'var(--text-accent)' }}>from anywhere.</em>
           </h1>
           <p style={{ fontFamily: 'var(--font-sans)', fontSize: '1.05rem', color: 'var(--text-muted)', maxWidth: '520px', lineHeight: 1.7, margin: '0 0 3rem' }}>
-            Navigate FEMA, TDS, repatriation, and remote buying with Elena â€” India's first multilingual AI property advisor built for the global Indian.
+            Navigate FEMA, TDS, repatriation, and remote buying with Elena — India's first multilingual AI property advisor built for the global Indian.
           </p>
           <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
             <Link href="/agent" style={{ fontFamily: 'var(--font-sans)', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', backgroundColor: 'var(--text-accent)', color: 'var(--white)', padding: '1rem 2.5rem', textDecoration: 'none' }}>
-              Talk to Elena â†’
+              Talk to Elena →
             </Link>
             <Link href="#how-to-buy" style={{ fontFamily: 'var(--font-sans)', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', border: '1px solid var(--border)', color: 'var(--text-primary)', padding: '1rem 2.5rem', textDecoration: 'none' }}>
               How to Buy Remotely
@@ -57,7 +57,7 @@ export default function NRIPage() {
           {[
             { val: '$13.1B', label: 'NRI Remittances to Real Estate (2023)' },
             { val: '18.5%', label: 'Avg. Return on Bangalore Real Estate' },
-            { val: 'â‚¹1M', label: 'Annual Repatriation Limit per Person' },
+            { val: '₹1M', label: 'Annual Repatriation Limit per Person' },
             { val: '0%', label: 'Restriction on Residential Properties' },
           ].map((s, i) => (
             <motion.div key={i} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}

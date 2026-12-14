@@ -48,7 +48,7 @@ class RequestLoggingMiddleware(BaseHTTPMiddleware):
         duration = (time.time() - start) * 1000
         logger.info(
             f"{request.method} {request.url.path} "
-            f"â†’ {response.status_code} "
+            f"→ {response.status_code} "
             f"[{duration:.0f}ms]"
         )
         

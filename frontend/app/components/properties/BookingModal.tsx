@@ -10,9 +10,11 @@ interface Props {
   isOpen: boolean;
   onClose: () => void;
   propertyTitle: string;
+  propertyId?: string;
+  broker?: { name: string; phone: string; email?: string };
 }
 
-export default function BookingModal({ isOpen, onClose, propertyTitle }: Props) {
+export default function BookingModal({ isOpen, onClose, propertyTitle, propertyId, broker }: Props) {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const { addToast } = useToast();
@@ -52,14 +54,21 @@ export default function BookingModal({ isOpen, onClose, propertyTitle }: Props) 
     e.preventDefault();
     setLoading(true);
     try {
-      await api.leads.create({
-        user_name: formData.name,
-        contact: formData.phone,
+      const sessionId = `web_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+      const res = await api.leads.bookAppointment({
+        lead_id: sessionId,
+        session_id: sessionId,
+        property_id: propertyId,
         property_name: propertyTitle,
-        intent_score: 85,
-        budget: 'TBD',
-        city: 'TBD'
+        date: formData.date || 'TBD',
+        time: 'TBD',
+        user_name: formData.name,
+        user_phone: formData.phone,
+        broker_name: broker?.name ?? 'Elena advisory desk',
+        broker_phone: broker?.phone ?? 'NA',
+        broker_email: broker?.email,
       });
+      if (!res.success) throw new Error(res.error ?? 'Booking failed');
       setSubmitted(true);
       addToast('Appointment booked!', 'success');
       setTimeout(() => {
