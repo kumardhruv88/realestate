@@ -31,11 +31,7 @@ async def lifespan(app: FastAPI):
     logger.info("Starting Elena backend...")
     
     await kb.initialize()
-    await optimizer.preload_city_cache(
-        kb, ["Delhi NCR", "Mumbai", "Bangalore", 
-             "Pune", "Hyderabad"]
-    )
-    
+
     app.state.kb = kb
     app.state.optimizer = optimizer
     
@@ -92,6 +88,10 @@ app.include_router(
     scraper.router, prefix="/api/scraper",
     tags=["Scraper"]
 )
+
+@app.api_route("/", methods=["GET", "HEAD"])
+async def root():
+    return {"service": "Elena Real Estate API", "status": "ok", "health": "/health"}
 
 @app.get("/health")
 async def health():
