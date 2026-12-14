@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700&family=Inter:wght@200;300;400;500;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=Noto+Serif+Devanagari:wght@300;400;500&display=swap');
 
 @import "tailwindcss";
 
@@ -12,8 +11,19 @@
   --border: #D9D2C8;
   --white: #FFFFFF;
 
-  --font-serif: 'Playfair Display', Georgia, serif;
-  --font-sans: 'Inter', system-ui, sans-serif;
+  /* One grotesk for display and text; Devanagari falls through to Noto Sans. */
+  --font-sans: var(--font-jakarta), var(--font-devanagari), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-sans);
+  --font-mono: var(--font-mono-face), ui-monospace, 'SF Mono', monospace;
+  --font-hand: var(--font-caveat), 'Bradley Hand', cursive;
+
+  --radius-card: 1.75rem;
+  --radius-panel: 1.375rem;
+  --radius-item: 1rem;
+  --line-soft: rgba(26, 26, 24, 0.07);
+  --shadow-soft: 0 1px 2px rgba(60, 40, 20, 0.04), 0 10px 30px -14px rgba(60, 40, 20, 0.16);
+  --shadow-float: 0 22px 44px -20px rgba(60, 40, 20, 0.32);
+  --shadow-cta: 0 10px 22px -10px rgba(181, 72, 26, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.22);
 }
 
 /* ─── Base Reset ─────────────────────────────────────── */
@@ -46,10 +56,10 @@ body.agent-page-active {
 
 /* ─── Typography ─────────────────────────────────────── */
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-serif);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
 }
 
 .font-serif { font-family: var(--font-serif); }
@@ -708,7 +718,7 @@ body.agent-page-active .page-transition-wrapper {
 .vc-scroll { overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
 .vc-scroll::-webkit-scrollbar { width: 4px; }
 .vc-scroll::-webkit-scrollbar-thumb { background: var(--border); }
-.vc-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+.vc-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
 .vc-bubble {
   max-width: min(560px, 92%);
@@ -895,23 +905,14 @@ body.agent-page-active .page-transition-wrapper {
    Scoped to .hp-root so the rest of the app keeps its own look.
    ======================================================================== */
 .hp-root {
-  --font-serif: 'Cormorant Garamond', 'Noto Serif Devanagari', Georgia, serif;
   --hp-soft-line: rgba(26, 26, 24, 0.07);
   --hp-shadow: 0 1px 2px rgba(26, 26, 24, 0.03), 0 30px 60px -42px rgba(26, 26, 24, 0.22);
-  font-weight: 300;
-  letter-spacing: 0.003em;
 }
-.hp-root h1, .hp-root h2, .hp-root h3, .hp-root .hp-h2 {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  letter-spacing: -0.015em;
-}
-.hp-root h1 { font-weight: 300; letter-spacing: -0.025em; line-height: 1.02 !important; font-size: clamp(3rem, 6vw, 5.2rem) !important; }
-.hp-root .hp-h2 { font-weight: 400; font-size: clamp(2.3rem, 3.9vw, 3.3rem); line-height: 1.05; }
-.hp-root h3 { font-weight: 500; font-size: 23px !important; letter-spacing: -0.01em; }
-.hp-root p { font-weight: 300; }
-.hp-root .hp-hand { font-weight: 400; font-size: 21px; }
-.hp-root .hp-highlight { font-family: 'Noto Serif Devanagari', var(--font-serif); font-weight: 300; border-radius: 10px; }
+.hp-root h1 { letter-spacing: -0.04em; line-height: 1.04 !important; }
+.hp-root .hp-h2 { font-weight: 500; letter-spacing: -0.035em; line-height: 1.08; }
+.hp-root h3 { letter-spacing: -0.02em; }
+.hp-root .hp-hand { font-family: var(--font-hand); font-style: normal; font-weight: 500; font-size: 22px; }
+.hp-root .hp-highlight { border-radius: 0.6rem; }
 .hp-root .vc-label { font-weight: 500; letter-spacing: 0.16em; }
 
 /* Sections: floating panels instead of outlined boxes. */
@@ -929,22 +930,19 @@ body.agent-page-active .page-transition-wrapper {
   border-radius: 999px;
   border-color: var(--hp-soft-line);
   background: rgba(242, 237, 230, 0.7);
-  font-weight: 400;
+  font-weight: 500;
   padding: 7px 14px;
 }
-.hp-root .hp-callbar { border-radius: 999px; border-color: var(--hp-soft-line); font-weight: 300; }
-.hp-root .hp-line { border-radius: 20px; font-weight: 300; }
+.hp-root .hp-callbar { border-radius: 999px; border-color: var(--hp-soft-line); }
+.hp-root .hp-line { border-radius: 20px; }
 .hp-root .hp-line-elena { border-color: var(--hp-soft-line); }
-.hp-root .hp-line-caller { font-weight: 400; }
-.hp-root .hp-chat { border-radius: 16px; font-weight: 400; }
-.hp-root .hp-ask { border-radius: 999px; font-weight: 400; }
+.hp-root .hp-chat { border-radius: 16px; }
+.hp-root .hp-ask { border-radius: 999px; }
 .hp-root .hp-ask.hp-chat-white { border-color: var(--hp-soft-line); }
 
 /* Buttons: pills with hairline outlines. */
 .hp-root .btn {
   border-radius: 999px;
-  font-weight: 400;
-  letter-spacing: 0.14em;
   transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
 .hp-root .btn-rust { box-shadow: 0 14px 30px -16px rgba(181, 72, 26, 0.7); }
@@ -961,3 +959,126 @@ body.agent-page-active .page-transition-wrapper {
   transition: box-shadow 0.3s ease, transform 0.3s ease;
 }
 .hp-root .hp-prop > *:hover { transform: translateY(-3px); box-shadow: 0 30px 60px -34px rgba(26, 26, 24, 0.4); }
+
+
+/* ========================================================================
+   Site-wide surfaces — rounded panels, soft shadows, hairline edges.
+   Colours stay cream / rust / ink; the geometry follows a softer system.
+   ======================================================================== */
+body { font-weight: 400; letter-spacing: -0.005em; text-rendering: optimizeLegibility; font-feature-settings: 'ss01', 'cv11'; }
+html { scrollbar-gutter: stable; }
+h1 em, h2 em, h3 em { font-style: normal; }
+p, li, dd, dt, span, a, button, input, textarea, select, label { font-family: inherit; }
+.tnum, .vc-mono { font-variant-numeric: tabular-nums; }
+
+/* Bold everywhere was the "thick" look: cap inline 700/800 at a crisp 600. */
+[style*="font-weight: 700"], [style*="font-weight:700"], [style*="font-weight: 800"], [style*="font-weight:800"],
+strong, b { font-weight: 600 !important; }
+h1[style], h2[style], h3[style], h4[style] { font-weight: 500 !important; }
+
+/* Labels: quiet sentence-case greys rather than shouty tracked caps. */
+.vc-label, .section-label { font-family: var(--font-sans); font-weight: 500; letter-spacing: 0.02em; text-transform: none; font-size: 0.78rem; }
+
+/* Cards and panels. */
+.vc-card, .hp-card, .property-card {
+  border: none !important;
+  border-radius: var(--radius-card);
+  background: var(--white);
+  box-shadow: var(--shadow-soft);
+}
+.vc-wash { border-radius: var(--radius-panel); }
+
+/* Any inline-styled box drawn with a hard 1px border gets the same treatment. */
+[style*="border: 1px solid var(--border)"], [style*="border:1px solid var(--border)"] {
+  border-color: var(--line-soft) !important;
+  border-radius: var(--radius-item);
+}
+[style*="border-left: 3px solid"], [style*="border-left:3px solid"] { border-left-width: 0 !important; border-radius: var(--radius-item); }
+[style*="border-bottom: 1px solid var(--border)"], [style*="border-bottom:1px solid var(--border)"],
+[style*="border-top: 1px solid var(--border)"], [style*="border-top:1px solid var(--border)"],
+[style*="border-right: 1px solid var(--border)"], [style*="border-right:1px solid var(--border)"],
+[style*="border-left: 1px solid var(--border)"], [style*="border-left:1px solid var(--border)"] { border-color: var(--line-soft) !important; }
+/* Photos inside rounded cards get rounded corners too, so nothing pokes out square. */
+.vc-card img, [style*="solid var(--border)"] img { border-radius: 14px; }
+
+/* Buttons, chips, pills, inputs. */
+.btn {
+  border-radius: 999px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  font-size: 0.9rem;
+}
+.btn-rust { box-shadow: var(--shadow-cta); }
+.btn-outlined-dark { border-color: rgba(26, 26, 24, 0.16); background: var(--white); }
+.btn-outlined-dark:hover { border-color: var(--text-primary); }
+.vc-chip { border-radius: 999px; border-color: var(--line-soft) !important; text-transform: none; letter-spacing: 0.01em; font-weight: 500; }
+.vc-pill { border-radius: 999px; border-color: var(--line-soft); }
+.vc-input, .input-underline { border-radius: 999px; border-color: var(--line-soft) !important; }
+textarea.vc-input { border-radius: var(--radius-item); }
+.vc-seg { border-radius: 999px; overflow: hidden; border-color: var(--line-soft); padding: 3px; gap: 3px; background: var(--bg-primary); }
+.vc-seg button { border-radius: 999px; border: none !important; }
+.vc-btn-danger { border-radius: 999px; }
+.appt-date-pill, .appt-time-slot, .notification-toast { border-radius: var(--radius-item); border-color: var(--line-soft); }
+.score-bar-track, .score-bar-fill, .vc-meter, .vc-meter > div { border-radius: 999px; }
+
+/* Call transcript. */
+.vc-bubble { border-radius: 20px; }
+.vc-bubble.agent { border-color: var(--line-soft); border-bottom-left-radius: 6px; box-shadow: 0 8px 20px -16px rgba(60, 40, 20, 0.35); }
+.vc-bubble.caller { border-bottom-right-radius: 6px; }
+.vc-avatar.caller { border-color: var(--line-soft); }
+.agent-right-panel { border-radius: var(--radius-card); }
+
+/* ========================================================================
+   Operations page (ops-*)
+   ======================================================================== */
+.ops-panel { background: var(--white); border-radius: var(--radius-card); box-shadow: var(--shadow-soft); }
+.ops-hero {
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: center; gap: 32px;
+  padding: clamp(28px, 4vw, 56px) clamp(24px, 3.5vw, 48px); border-radius: var(--radius-panel);
+  background: radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.9), transparent 60%), linear-gradient(160deg, #F7EEE6 0%, #EEDCCD 100%);
+}
+.ops-h1 { margin-top: 22px; font-size: clamp(2.6rem, 5.4vw, 4.6rem); font-weight: 500; letter-spacing: -0.045em; line-height: 1.02; }
+.ops-h2 { font-size: clamp(1.9rem, 3.2vw, 2.7rem); font-weight: 500; letter-spacing: -0.04em; line-height: 1.08; }
+.ops-lede { font-size: 1rem; line-height: 1.7; color: var(--text-muted); max-width: 60ch; }
+.ops-lede strong { color: var(--text-primary); }
+.ops-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 24px; }
+.ops-head .ops-lede { justify-self: end; font-size: 0.95rem; }
+.ops-chip {
+  display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; border-radius: 999px;
+  background: #F6ECE4; color: var(--text-primary); font-size: 0.92rem; font-weight: 500;
+}
+.ops-chip svg { color: var(--text-accent); }
+.ops-hero .ops-chip { background: var(--white); }
+.ops-code { font-family: var(--font-mono); font-size: 0.85em; background: var(--white); padding: 2px 8px; border-radius: 8px; color: var(--text-primary); }
+.ops-grid { display: grid; gap: 14px; }
+.ops-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ops-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ops-grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ops-grid-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.ops-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.ops-stat { padding: 22px 24px; border-radius: var(--radius-panel); background: linear-gradient(180deg, #FBF7F3 0%, #F5EEE7 100%); min-height: 132px; }
+.ops-stat-label { font-size: 0.92rem; font-weight: 500; color: var(--text-muted); }
+.ops-stat-value { margin-top: 10px; font-size: clamp(1.7rem, 2.6vw, 2.4rem); font-weight: 500; letter-spacing: -0.04em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.ops-stat-sub { margin-top: 8px; font-size: 0.85rem; color: var(--text-muted); }
+.ops-stat.is-accent { background: linear-gradient(150deg, #C45A28 0%, #A8441A 100%); color: var(--white); box-shadow: var(--shadow-float); }
+.ops-stat.is-accent .ops-stat-label, .ops-stat.is-accent .ops-stat-sub { color: rgba(255, 255, 255, 0.8); }
+.ops-stat.is-alert { background: #FBEAE3; }
+.ops-stat.is-alert .ops-stat-label, .ops-stat.is-alert .ops-stat-value { color: #C2410C; }
+.ops-table { border-radius: var(--radius-panel); background: #FBF7F3; padding: 6px; }
+.ops-tr { display: grid; gap: 12px; align-items: center; padding: 13px 18px; border-radius: 14px; font-size: 0.95rem; }
+.ops-tr + .ops-tr { margin-top: 6px; }
+.ops-tr:not(.ops-th) { background: var(--white); }
+.ops-th { font-size: 0.88rem; color: var(--text-muted); font-weight: 500; padding-top: 10px; padding-bottom: 8px; }
+.ops-ghost { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; border: none; background: var(--white); color: var(--text-primary); font: inherit; font-size: 0.9rem; font-weight: 500; cursor: pointer; box-shadow: var(--shadow-soft); }
+.ops-cta { display: inline-flex; align-items: center; gap: 8px; padding: 13px 24px; border-radius: 999px; background: var(--text-accent); color: var(--white); font-weight: 500; text-decoration: none; box-shadow: var(--shadow-cta); }
+.ops-icon { display: flex; width: 40px; height: 40px; align-items: center; justify-content: center; border-radius: 14px; background: #F6ECE4; color: var(--text-accent); }
+.ops-spin { animation: hpSpin 1s linear infinite; }
+@media (max-width: 1100px) {
+  .ops-grid-5, .ops-grid-6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ops-two, .ops-hero, .ops-head { grid-template-columns: 1fr; }
+  .ops-head .ops-lede { justify-self: start; }
+}
+@media (max-width: 640px) {
+  .ops-grid-3, .ops-grid-5, .ops-grid-6 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

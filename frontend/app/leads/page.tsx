@@ -131,13 +131,15 @@ export default function LeadsPage() {
                   onClick={() => setBand(b)}
                   aria-pressed={band === b}
                   style={{
-                    padding: '8px 14px',
-                    border: `1px solid ${band === b ? 'var(--bg-dark)' : 'var(--border)'}`,
+                    padding: '9px 16px',
+                    borderRadius: 999,
+                    border: 'none',
+                    boxShadow: band === b ? 'none' : 'inset 0 0 0 1px var(--line-soft)',
                     background: band === b ? 'var(--bg-dark)' : 'var(--white)',
                     color: band === b ? 'var(--white)' : 'var(--text-primary)',
                     cursor: 'pointer',
-                    fontSize: '0.8rem',
-                    fontWeight: 600,
+                    fontSize: '0.88rem',
+                    fontWeight: 500,
                   }}
                 >
                   {b === 'unscored' ? 'Not scored' : b[0].toUpperCase() + b.slice(1)}{' '}
@@ -146,7 +148,7 @@ export default function LeadsPage() {
               ))}
             </div>
 
-            <label style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 8, border: '1px solid var(--border)', padding: '0 12px', background: 'var(--bg-primary)' }}>
+            <label style={{ marginTop: 12, display: 'flex', alignItems: 'center', gap: 8, borderRadius: 999, padding: '0 16px', background: 'var(--bg-primary)' }}>
               <Search size={14} color="var(--text-muted)" />
               <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, phone, city, property" style={{ flex: 1, border: 'none', outline: 'none', background: 'transparent', padding: '10px 0', fontSize: '0.84rem', fontFamily: 'var(--font-sans)' }} />
             </label>
@@ -162,7 +164,7 @@ export default function LeadsPage() {
                 const b = bandOf(l);
                 const filled = l.fields_captured ?? (l.requirements ? leadFields(l.requirements).filter((f) => f.value).length : 0);
                 return (
-                  <article key={l.id} className="vc-rise" style={{ border: '1px solid var(--border)', padding: '16px 18px', background: 'var(--white)' }}>
+                  <article key={l.id} className="vc-rise" style={{ borderRadius: 22, padding: '18px 20px', background: 'var(--white)', boxShadow: 'var(--shadow-soft)' }}>
                     <div style={{ display: 'grid', gridTemplateColumns: '44px minmax(0,1fr) auto auto', gap: 12, alignItems: 'center' }}>
                       <span className="vc-avatar caller" style={{ width: 44, height: 44, fontSize: '0.86rem', color: 'var(--text-accent)' }}>{initials(l.user_name)}</span>
                       <div style={{ minWidth: 0 }}>
@@ -230,7 +232,7 @@ export default function LeadsPage() {
                 {!voice.length ? <li style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>No calls yet.</li> : null}
               </ul>
               {live ? (
-                <Link href="/agent" style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', background: 'var(--bg-primary)', border: '1px solid var(--text-accent)', textDecoration: 'none', color: 'inherit' }}>
+                <Link href="/agent" style={{ marginTop: 14, display: 'flex', alignItems: 'center', gap: 12, padding: '14px 16px', background: 'var(--bg-primary)', borderRadius: 18, boxShadow: 'inset 0 0 0 1px rgba(181,72,26,0.35)', textDecoration: 'none', color: 'inherit' }}>
                   <span className="vc-thinking" style={{ display: 'flex', gap: 3 }}>
                     <span />
                     <span />
