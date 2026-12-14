@@ -52,10 +52,21 @@ function useScale(list: Property[]) {
   return (v: number) => ((Math.log(v) - Math.log(min)) / (Math.log(max) - Math.log(min))) * 100;
 }
 
+const LADDER_SAMPLE = 10;
+const GRID_PAGE = 8;
+
+/** Up to n items evenly spaced through a sorted list — cheapest and dearest always included. */
+function spread<T>(list: T[], n: number): T[] {
+  if (list.length <= n) return list;
+  return Array.from({ length: n }, (_, i) => list[Math.round((i * (list.length - 1)) / (n - 1))]);
+}
+
 export default function PropertiesPage() {
   const [city, setCity] = useState(ALL);
   const [type, setType] = useState(ALL);
   const [status, setStatus] = useState(ALL);
+  const [ladderAll, setLadderAll] = useState(false);
+  const [gridCount, setGridCount] = useState(GRID_PAGE);
 
   const cities = useMemo(() => Array.from(new Set(CATALOGUE.map((p) => p.city))), []);
   const types = useMemo(() => Array.from(new Set(CATALOGUE.map((p) => p.type))), []);
@@ -67,7 +78,10 @@ export default function PropertiesPage() {
       (type === ALL || p.type === type) &&
       (status === ALL || (STATUS_LABEL[p.status] ?? p.status) === status),
   );
-  const ladder = [...shown].sort((a, b) => a.price - b.price);
+  const ladderFull = [...shown].sort((a, b) => a.price - b.price);
+  // A short, evenly spread sample keeps the ladder readable; the whole list is one click away.
+  const ladder = ladderAll ? ladderFull : spread(ladderFull, LADDER_SAMPLE);
+  const grid = shown.slice(0, gridCount);
   const scale = useScale(CATALOGUE);
   const ticks = [5e6, 1e7, 2.5e7, 5e7, 1e8].filter((t) => scale(t) > 0 && scale(t) < 100);
   const ready = CATALOGUE.filter((p) => p.status === 'Ready to Move').length;
@@ -133,9 +147,9 @@ export default function PropertiesPage() {
             </span>
           </div>
           <div style={{ marginTop: 20, display: 'flex', flexWrap: 'wrap', gap: 24 }}>
-            <Chips label="City" options={cities} value={city} onChange={setCity} />
-            <Chips label="Type" options={types} value={type} onChange={setType} />
-            <Chips label="Status" options={statuses} value={status} onChange={setStatus} />
+            <Chips label="City" options={cities} value={city} onChange={(v) => { setCity(v); setGridCount(GRID_PAGE); }} />
+            <Chips label="Type" options={types} value={type} onChange={(v) => { setType(v); setGridCount(GRID_PAGE); }} />
+            <Chips label="Status" options={statuses} value={status} onChange={(v) => { setStatus(v); setGridCount(GRID_PAGE); }} />
           </div>
         </section>
 
@@ -196,14 +210,21 @@ export default function PropertiesPage() {
               })}
               {ladder.length === 0 ? <p style={{ padding: 20, color: 'var(--text-muted)', fontStyle: 'italic' }}>Nothing matches those filters.</p> : null}
             </div>
+            {ladderFull.length > LADDER_SAMPLE ? (
+              <div style={{ marginTop: 14, textAlign: 'center' }}>
+                <button type="button" className="btn btn-outlined-dark" onClick={() => setLadderAll((v) => !v)}>
+                  {ladderAll ? 'Show a sample' : `Show all ${ladderFull.length} on the ladder`}
+                </button>
+              </div>
+            ) : null}
           </div>
         </section>
 
         {/* ---------------- Every listing ---------------- */}
         <section className="vc-card" style={{ padding: 'clamp(20px, 3vw, 40px)' }}>
-          <span className="vc-chip">Every listing</span>
+          <span className="vc-chip">Listings</span>
           <div style={{ marginTop: 22, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
-            {shown.map((p) => (
+            {grid.map((p) => (
               <Link key={p.id} href={`/property/${p.id}`} className="vc-card vc-rise" style={{ display: 'flex', flexDirection: 'column', padding: 10, textDecoration: 'none', color: 'inherit' }}>
                 <div style={{ position: 'relative' }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -226,6 +247,13 @@ export default function PropertiesPage() {
               </Link>
             ))}
           </div>
+          {shown.length > grid.length ? (
+            <div style={{ marginTop: 22, textAlign: 'center' }}>
+              <button type="button" className="btn btn-outlined-dark" onClick={() => setGridCount((n) => n + GRID_PAGE)}>
+                Show more · {shown.length - grid.length} left
+              </button>
+            </div>
+          ) : null}
         </section>
 
         {/* ---------------- CTA ---------------- */}

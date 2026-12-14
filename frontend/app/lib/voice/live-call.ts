@@ -38,17 +38,21 @@ const MAX_RECONNECTS = 3;
 /** Hard cap on a call: long sessions are where tokens go. */
 const MAX_CALL_MS = 10 * 60 * 1000;
 /** Caller silent this long → she checks they're there; twice as long → she closes. */
-const IDLE_PROMPT_MS = 40 * 1000;
-const IDLE_CLOSE_MS = 80 * 1000;
+const IDLE_PROMPT_MS = 60 * 1000;
+const IDLE_CLOSE_MS = 120 * 1000;
 /** Abuse strikes before she ends the call. */
 const MAX_ABUSE_STRIKES = 3;
+/** Mic RMS that counts as speech, and how long it must last before the caller bubble opens. */
+const SPEECH_RMS = 0.03;
+const SPEECH_HOLD_MS = 180;
 const MAX_TOTAL_RECONNECTS = 8;
 
 let turnSeq = 0;
 const nextId = () => `t${++turnSeq}_${Math.random().toString(36).slice(2, 7)}`;
 
-// CJK, Hangul, Cyrillic, Arabic, Thai — scripts this agent never produces.
-const FOREIGN_SCRIPT = /[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯Ѐ-ӿ؀-ۿ฀-๿]/;
+// CJK, Hangul, Cyrillic, Arabic, Thai, and Indic scripts other than Devanagari (Bengali…Malayalam):
+// transcription is pinned to hi-IN/en-IN, so these are ASR drift (e.g. "3 BHK" rendered in Telugu).
+const FOREIGN_SCRIPT = /[\u0980-\u0D7F぀-ヿ㐀-䶿一-鿿豈-﫿가-힯Ѐ-ӿ؀-ۿ฀-๿]/;
 
 /** True when a transcription fragment is mostly a script nobody on the call speaks (ASR noise). */
 export function isHallucinatedScript(text: string): boolean {
@@ -109,6 +113,7 @@ export class LiveCall {
   private abuseStrikes = 0;
   private safetyEvents: { kind: string; at: number; text: string }[] = [];
   private lastCallerAt = 0;
+  private speechSince = 0;
   private idlePrompted = false;
   private wrapUpSent = false;
   private watchdog?: ReturnType<typeof setInterval>;
@@ -376,6 +381,7 @@ export class LiveCall {
         }
       } else if (data.type === 'level') {
         this.micLevel = this.muted ? 0 : data.rms;
+        this.onMicActivity();
       }
     };
     this.micSource.connect(this.recorderNode);
@@ -658,6 +664,27 @@ export class LiveCall {
       );
       this.forceEndTimer = setTimeout(() => this.finish('no_response'), 20_000);
     }
+  }
+
+  /**
+   * Gemini's input transcription lands in bursts, often a second or two after the
+   * words. Open the caller's bubble the moment the mic hears sustained speech so
+   * the screen reacts instantly; the transcription fills it in as it arrives, and
+   * an empty bubble (it was only noise) is dropped when the turn closes.
+   */
+  private onMicActivity() {
+    const now = Date.now();
+    if (this.micLevel < SPEECH_RMS || this.playerBusy) {
+      this.speechSince = 0;
+      return;
+    }
+    if (!this.speechSince) this.speechSince = now;
+    this.lastCallerAt = now;
+    this.idlePrompted = false;
+    if (now - this.speechSince < SPEECH_HOLD_MS || this.openCustomerTurn) return;
+    this.openCustomerTurn = { id: nextId(), role: 'customer', text: '', at: this.elapsedMs, partial: true };
+    this.turns.push(this.openCustomerTurn);
+    this.emitTranscript();
   }
 
   private finalizeCustomerTurn() {

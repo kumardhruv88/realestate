@@ -57,7 +57,7 @@ export function buildLiveConfig(opts: LiveConfigOptions = {}): LiveConnectConfig
     realtimeInputConfig: {
       automaticActivityDetection: {
         // Long enough to survive a breath mid-budget, short enough to feel immediate.
-        silenceDurationMs: 650,
+        silenceDurationMs: 500,
         prefixPaddingMs: 200,
       },
     },

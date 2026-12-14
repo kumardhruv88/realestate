@@ -37,7 +37,7 @@ export function operatingCities(): string[] {
   return Array.from(new Set(CATALOGUE.map((p) => p.city)));
 }
 
-function cityMatches(p: Property, wanted: string): boolean {
+export function cityMatches(p: Property, wanted: string): boolean {
   const w = wanted.toLowerCase().trim();
   if (!w) return false;
   const hay = `${p.city} ${p.location}`.toLowerCase();
@@ -56,7 +56,7 @@ function cityMatches(p: Property, wanted: string): boolean {
 
 const GENERIC_PLACE_WORDS = new Set(['sector', 'phase', 'road', 'near', 'the', 'and', 'area', 'block', 'east', 'west']);
 
-function locationMatches(p: Property, raw: string): boolean {
+export function locationMatches(p: Property, raw: string): boolean {
   const l = raw.toLowerCase().trim();
   const hay = `${p.location} ${p.title}`.toLowerCase();
   if (!l) return false;

@@ -1,5 +1,5 @@
 import { Type, type FunctionDeclaration } from '@google/genai';
-import { CATALOGUE, formatInr, getProperty, priceTrend, searchCatalogue, type SearchArgs } from './catalogue';
+import { CATALOGUE, cityMatches, formatInr, getProperty, locationMatches, priceTrend, searchCatalogue, type SearchArgs } from './catalogue';
 import type { HandoffRequest, LeadRequirements } from './types';
 
 /**
@@ -233,21 +233,49 @@ export function executeAgentTool(
         propertyType: args.propertyType as string | undefined,
         excludeIds: args.showMore ? ctx.shownIds : undefined,
       };
-      const { ranked, matches } = searchCatalogue(a);
-      const shown = (matches.length ? matches : ranked).slice(0, 3);
+      const { ranked } = searchCatalogue(a);
       const wantedCities = a.cities?.length ? a.cities.join('/') : undefined;
-      const noCityCover = wantedCities && !shown.some((r) => r.reasons.some((x) => x.startsWith('In ')));
+      const wantedPlaces = a.locations?.length ? a.locations.join('/') : undefined;
+      const inCity = (r: (typeof ranked)[number]) => !a.cities?.length || a.cities.some((c) => cityMatches(r.p, c));
+      const inPlace = (r: (typeof ranked)[number]) => !a.locations?.length || a.locations.some((l) => locationMatches(r.p, l));
+      // Hard filters, never soft scores: a Chennai flat is not an answer to a Noida caller,
+      // and Sector 76 is not an answer to someone who asked for Sector 62.
+      const cityHits = ranked.filter(inCity);
+      const placeHits = cityHits.filter(inPlace);
+      const fits = placeHits.filter((r) => r.score > 0);
+      const shown = fits.slice(0, 3);
+
+      const where = wantedPlaces ? `${wantedPlaces}${wantedCities ? `, ${wantedCities}` : ''}` : wantedCities;
+      const checkOnline =
+        `Do NOT pitch any other locality or city from our listings. Say "Main online check karke batati hoon" and ` +
+        `straight away use Google Search for current listings and rates in ${where ?? 'that area'} — e.g. ` +
+        `"${a.bedrooms?.[0] ? `${a.bedrooms[0]}BHK ` : ''}flat ${where ?? ''} price 99acres magicbricks housing.com". ` +
+        'Quote 2–3 concrete findings (project names or price ranges) as "online portals ke hisaab se", clearly as ' +
+        'third-party listings we have not verified. Then take the requirement down for the team. Offer our nearby ' +
+        'listings ONLY if the caller asks for alternatives.';
+
+      let guidance: string;
+      if (fits.length) {
+        guidance =
+          'The cards are on the caller\'s screen. Recommend the top match first with two or three concrete reasons ' +
+          '(price, size, location advantage). Offer the next one only if the first does not land.';
+      } else if (!cityHits.length) {
+        guidance = `We have no listing in ${wantedCities}. ${checkOnline}`;
+      } else if (!placeHits.length) {
+        guidance = `We have no listing in ${wantedPlaces} itself. ${checkOnline}`;
+      } else {
+        guidance =
+          `We have listings in ${where} but none fit the budget/BHK asked. Say so in one line, ask if they can flex ` +
+          `budget or BHK, or offer to check online portals for ${where} (Google Search) — do not pitch other areas.`;
+      }
 
       return {
         response: {
-          matchCount: matches.length,
-          guidance: matches.length
-            ? 'The cards are on the caller\'s screen. Recommend the top match first with two or three concrete reasons ' +
-              '(price, size, location advantage). Offer the next one only if the first does not land.'
-            : noCityCover
-              ? `We have no listing in ${wantedCities}. Say so honestly in one line. Offer get_market_prices for current ` +
-                'rates there, take their requirement down for the team, and mention the nearest option only if it is sensible.'
-              : 'Nothing fits well. Say so honestly, name the closest option and why it differs, and take the requirement down.',
+          matchCount: fits.length,
+          guidance,
+          ...(cityHits.length && !placeHits.length
+            ? { otherLocalitiesWeCover: Array.from(new Set(cityHits.map((r) => r.p.location))).slice(0, 4), useOnlyIfCallerAsksForAlternatives: true }
+            : {}),
           results: shown.map(({ p, score, reasons, caveats }) => ({
             ...propertySummary(p.id),
             fitScore: score,
@@ -258,7 +286,7 @@ export function executeAgentTool(
           })),
         },
         showPropertyIds: shown.map((r) => r.p.id),
-        requirementsPatch: matches.length ? { interestedPropertyIds: [matches[0].p.id] } : undefined,
+        requirementsPatch: fits.length ? { interestedPropertyIds: [fits[0].p.id] } : undefined,
       };
     }
 
