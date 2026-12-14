@@ -39,7 +39,7 @@ export default function HomePage() {
     <div className="hp-root" style={{ background: 'var(--bg-primary)', padding: '84px clamp(10px, 1.6vw, 24px) 24px' }}>
       <div style={{ maxWidth: 1440, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 20 }}>
         {/* ---------------- Hero ---------------- */}
-        <section className="hp-card">
+        <section className="hp-card" style={{ overflow: 'hidden' }}>
           <div className="grid gap-4 p-2.5 sm:p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] lg:gap-8">
             <div className="flex flex-col px-2.5 pt-8 pb-6 sm:px-4 lg:pt-14 lg:pb-8 lg:pl-8">
               <div className="hp-fade-up" style={{ '--d': '0ms' } as React.CSSProperties}>
