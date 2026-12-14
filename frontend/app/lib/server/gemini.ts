@@ -39,3 +39,51 @@ export function rateLimit(req: Request, bucket: string, max: number, windowMs: n
   cur.n += 1;
   return cur.n <= max;
 }
+
+/**
+ * Text models, best first. On the free tier quota is counted per model per
+ * day (as little as 20 requests), so a 429 on one model is a reason to try the
+ * next, not to give up. Verified against an AI Studio key (2026-12):
+ * gemini-2.5-flash and -lite are retired for new keys.
+ */
+export const TEXT_MODELS = [
+  'gemini-3-flash-preview',
+  'gemini-flash-latest',
+  'gemini-3.1-flash-lite-preview',
+  'gemini-flash-lite-latest',
+];
+
+export function isRetiredModel(message: string) {
+  return /no longer available|not found|404|not supported/i.test(message);
+}
+
+/**
+ * Runs `attempt` over every key × model until one succeeds. A rejected key
+ * skips to the next key; quota, a retired model or a timeout skips to the next
+ * model. Returns undefined (with the last error) when everything failed, so
+ * callers can fall back instead of throwing at a voice call.
+ */
+export async function withTextModel<T>(
+  attempt: (ai: import('@google/genai').GoogleGenAI, model: string) => Promise<T | undefined>,
+  models: string[] = TEXT_MODELS,
+): Promise<{ value?: T; model?: string; error?: string }> {
+  const { GoogleGenAI } = await import('@google/genai');
+  let error = 'GEMINI_API_KEY is not set';
+  for (const apiKey of geminiKeys()) {
+    const ai = new GoogleGenAI({ apiKey });
+    for (const model of models) {
+      try {
+        const value = await attempt(ai, model);
+        if (value !== undefined) return { value, model };
+        error = `${model} returned nothing`;
+      } catch (err) {
+        error = err instanceof Error ? err.message : String(err);
+        if (isKeyError(error) && !isQuotaError(error)) break;
+      }
+    }
+  }
+  return { error };
+}
+
+/** Per-attempt limits for text calls: no silent multi-minute SDK retries behind a live call. */
+export const FAST_HTTP = { timeout: 20_000, retryOptions: { attempts: 1 } };

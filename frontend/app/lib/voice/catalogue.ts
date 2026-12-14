@@ -180,3 +180,26 @@ export function catalogueAsPromptContext(): string {
       `${p.priceLabel} (₹${p.pricePerSqft.toLocaleString('en-IN')}/sq ft) · ${p.status} · by ${p.builder}`,
   ).join('\n');
 }
+
+/**
+ * What Elena knows up front: coverage, not inventory. Listing every one of the
+ * catalogue's rows in the system prompt cost ~8k tokens on every turn of every
+ * call; this costs a few hundred, and she quotes specifics only from
+ * search_properties / get_property_details results anyway.
+ */
+export function catalogueCoverage(): string {
+  const byCity = new Map<string, Property[]>();
+  for (const p of CATALOGUE) byCity.set(p.city, [...(byCity.get(p.city) ?? []), p]);
+  return [...byCity.entries()]
+    .map(([city, list]) => {
+      const prices = list.map((p) => p.price);
+      const bhks = Array.from(new Set(list.map((p) => p.bhk).filter(Boolean))).sort((a, b) => a - b);
+      const types = Array.from(new Set(list.map((p) => p.type)));
+      const localities = Array.from(new Set(list.map((p) => p.location.split(',')[0].trim()))).slice(0, 6);
+      return (
+        `- ${city}: ${list.length} listings · ${formatInr(Math.min(...prices))}–${formatInr(Math.max(...prices))} · ` +
+        `${bhks.length ? `${bhks[0]}–${bhks[bhks.length - 1]} BHK · ` : ''}${types.join('/')} · e.g. ${localities.join(', ')}`
+      );
+    })
+    .join('\n');
+}

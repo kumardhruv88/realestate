@@ -76,6 +76,7 @@ export default function CallConsole() {
   const [muted, setMuted] = useState(false);
   const [typed, setTyped] = useState('');
   const [summary, setSummary] = useState<CallSummary | null>(null);
+  const [stats, setStats] = useState<LiveCall['telemetry'] | null>(null);
   const [summarising, setSummarising] = useState(false);
   const [saved, setSaved] = useState<'idle' | 'ok' | 'failed'>('idle');
 
@@ -146,12 +147,13 @@ export default function CallConsole() {
       const { turns: t, requirements: r } = latest.current;
       if (!t.length) return;
       setSummarising(true);
+      setStats(call.telemetry);
       let s: CallSummary | null = null;
       try {
         const res = await fetch('/api/calls/summary', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ transcript: t, requirements: r }),
+          body: JSON.stringify({ transcript: t, requirements: r, shownIds: call.shownPropertyIds }),
         });
         s = (await res.json()).summary ?? null;
         setSummary(s);
@@ -166,6 +168,8 @@ export default function CallConsole() {
         duration_sec: Math.round((Date.now() - startedAtRef.current) / 1000),
         outcome: call.callOutcome ?? reason,
         summary: s ?? undefined,
+        telemetry: call.telemetry,
+        safety: call.safety,
       });
       setSaved(ok ? 'ok' : 'failed');
     },
@@ -354,6 +358,7 @@ export default function CallConsole() {
                     value={scenario}
                     onChange={(e) => setScenario(e.target.value)}
                     rows={4}
+                    maxLength={600}
                     placeholder={'e.g. "The caller is an NRI in Dubai." or "Ask about parking before budget."'}
                     className="vc-input"
                     style={{ resize: 'vertical', lineHeight: 1.5 }}
@@ -531,11 +536,13 @@ export default function CallConsole() {
                 ) : null}
               </div>
             </div>
-          ) : (
+          ) : null}
+          {summary || stats ? <QualityChecks summary={summary} stats={stats} /> : null}
+          {!summary ? (
             <p style={{ marginTop: 18, fontSize: '0.86rem', color: 'var(--text-muted)' }}>
               {summarising ? 'Reading the transcript and scoring the lead…' : 'No summary was generated for this call.'}
             </p>
-          )}
+          ) : null}
         </section>
       ) : null}
 
@@ -552,6 +559,104 @@ export default function CallConsole() {
           </details>
         </section>
       ) : null}
+    </div>
+  );
+}
+
+const VERDICT_COLOR: Record<string, string> = {
+  grounded: '#3C9A5F',
+  unsupported: '#B7791F',
+  contradicted: 'var(--text-accent)',
+  unverifiable: 'var(--text-muted)',
+};
+const MOOD_COLOR: Record<string, string> = {
+  engaged: '#3C9A5F',
+  neutral: 'var(--text-muted)',
+  hesitant: '#B7791F',
+  annoyed: 'var(--text-accent)',
+  disengaged: 'var(--text-accent)',
+};
+
+/** Fact-check, engagement trajectory and call stats — what a sales manager reviews after the call. */
+function QualityChecks({ summary, stats }: { summary: CallSummary | null; stats: LiveCall['telemetry'] | null }) {
+  const g = summary?.groundedness;
+  const sent = summary?.sentiment;
+  const checked = g ? g.claims.filter((c) => c.verdict !== 'unverifiable') : [];
+  const avgTool = stats?.tools.length ? Math.round(stats.tools.reduce((n, t) => n + t.ms, 0) / stats.tools.length) : undefined;
+  return (
+    <div className="grid gap-3 lg:grid-cols-3" style={{ marginTop: 22 }}>
+      <div className="vc-wash" style={{ border: '1px solid var(--border)', padding: 18 }}>
+        <p className="vc-label">Fact-check</p>
+        {g ? (
+          <>
+            <p style={{ marginTop: 10, display: 'flex', alignItems: 'baseline', gap: 8 }}>
+              <span style={{ fontFamily: 'var(--font-serif)', fontSize: '2rem', fontWeight: 700, color: g.contradicted ? 'var(--text-accent)' : 'var(--text-primary)' }}>{g.score}</span>
+              <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                {g.grounded} grounded · {g.unsupported} unsupported · {g.contradicted} contradicted
+              </span>
+            </p>
+            <ul style={{ listStyle: 'none', marginTop: 10, display: 'flex', flexDirection: 'column', gap: 8, maxHeight: 220, overflowY: 'auto' }} className="vc-scroll">
+              {(checked.length ? checked : g.claims).slice(0, 8).map((c, i) => (
+                <li key={i} style={{ fontSize: '0.78rem', lineHeight: 1.45, borderLeft: `3px solid ${VERDICT_COLOR[c.verdict]}`, paddingLeft: 10 }}>
+                  <span style={{ fontWeight: 600 }}>{c.claim}</span>
+                  <span style={{ display: 'block', color: 'var(--text-muted)' }}>
+                    {c.verdict}
+                    {c.evidence ? ` · listing says ${c.evidence}` : ''}
+                    {c.note ? ` · ${c.note}` : ''}
+                  </span>
+                </li>
+              ))}
+              {!g.claims.length ? <li style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>No checkable facts were stated.</li> : null}
+            </ul>
+          </>
+        ) : (
+          <p style={{ marginTop: 10, fontSize: '0.8rem', color: 'var(--text-muted)' }}>Runs on calls with a real conversation.</p>
+        )}
+      </div>
+
+      <div className="vc-wash" style={{ border: '1px solid var(--border)', padding: 18 }}>
+        <p className="vc-label">Caller engagement</p>
+        {sent ? (
+          <>
+            <div style={{ marginTop: 14, display: 'flex', alignItems: 'flex-end', gap: 4, height: 64 }} aria-label="Engagement per caller turn">
+              {sent.points.map((p) => (
+                <span
+                  key={p.turnIndex}
+                  title={`Turn ${p.turnIndex + 1}: ${p.label}`}
+                  style={{ flex: 1, minWidth: 6, height: `${20 + ((p.score + 1) / 2) * 80}%`, background: MOOD_COLOR[p.label] }}
+                />
+              ))}
+            </div>
+            <p style={{ marginTop: 10, fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+              {sent.opening} → {sent.closing} · drift {sent.drift > 0 ? '+' : ''}
+              {sent.drift}
+            </p>
+            <p style={{ marginTop: 6, fontSize: '0.82rem', lineHeight: 1.55 }}>{sent.note}</p>
+          </>
+        ) : (
+          <p style={{ marginTop: 10, fontSize: '0.8rem', color: 'var(--text-muted)' }}>Needs at least two caller turns.</p>
+        )}
+      </div>
+
+      <div className="vc-wash" style={{ border: '1px solid var(--border)', padding: 18 }}>
+        <p className="vc-label">Call stats</p>
+        <dl style={{ marginTop: 12, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          {[
+            ['Reply latency', stats?.medianTtfaMs != null ? `${(stats.medianTtfaMs / 1000).toFixed(1)} s` : '—'],
+            ['p95 latency', stats?.p95TtfaMs != null ? `${(stats.p95TtfaMs / 1000).toFixed(1)} s` : '—'],
+            ['Barge-ins', stats ? String(stats.bargeIns) : '—'],
+            ['Tool calls', stats ? `${stats.tools.length}${avgTool != null ? ` · ${avgTool} ms` : ''}` : '—'],
+            ['Tokens', stats?.tokens.total ? stats.tokens.total.toLocaleString('en-IN') : '—'],
+            ['Model', stats?.model?.replace('gemini-', '').replace('-preview', '') ?? '—'],
+          ].map(([k, v]) => (
+            <div key={k}>
+              <dt style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{k}</dt>
+              <dd className="vc-mono" style={{ marginTop: 2, fontSize: '0.86rem', fontWeight: 600, wordBreak: 'break-word' }}>{v}</dd>
+            </div>
+          ))}
+        </dl>
+        {summary?.source ? <p style={{ marginTop: 12, fontSize: '0.7rem', color: 'var(--text-muted)' }}>Summary by {summary.source}</p> : null}
+      </div>
     </div>
   );
 }

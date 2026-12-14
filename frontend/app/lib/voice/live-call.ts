@@ -2,6 +2,7 @@
 
 import { GoogleGenAI, type LiveServerMessage, type Session } from '@google/genai';
 import { mergeRequirements, runAgentTool } from './agent-tools';
+import { checkAgentLine, classifyCaller, redactContacts } from './safety';
 import { INPUT_SAMPLE_RATE, OUTPUT_SAMPLE_RATE, arrayBufferToBase64, base64ToFloat32 } from './audio-utils';
 import type { CallState, HandoffRequest, LeadRequirements, OpeningLanguage, ToolInvocation, TranscriptTurn } from './types';
 
@@ -24,6 +25,7 @@ export interface LiveCallOptions {
   customerName?: string;
   scenarioOverride?: string;
   resumeHandle?: string;
+  skipModels?: string[];
 }
 
 interface TokenResponse {
@@ -33,6 +35,13 @@ interface TokenResponse {
 }
 
 const MAX_RECONNECTS = 3;
+/** Hard cap on a call: long sessions are where tokens go. */
+const MAX_CALL_MS = 10 * 60 * 1000;
+/** Caller silent this long → she checks they're there; twice as long → she closes. */
+const IDLE_PROMPT_MS = 40 * 1000;
+const IDLE_CLOSE_MS = 80 * 1000;
+/** Abuse strikes before she ends the call. */
+const MAX_ABUSE_STRIKES = 3;
 const MAX_TOTAL_RECONNECTS = 8;
 
 let turnSeq = 0;
@@ -93,7 +102,29 @@ export class LiveCall {
   private endCallTimer?: ReturnType<typeof setTimeout>;
   private endGraceTimer?: ReturnType<typeof setTimeout>;
 
+  // Guardrails and limits
+  private flaggedTurns = new Set<string>();
+  /** Turns where the caller read out an ID/OTP/bank detail: kept redacted as more text streams in. */
+  private sensitiveTurns = new Set<string>();
+  private abuseStrikes = 0;
+  private safetyEvents: { kind: string; at: number; text: string }[] = [];
+  private lastCallerAt = 0;
+  private idlePrompted = false;
+  private wrapUpSent = false;
+  private watchdog?: ReturnType<typeof setInterval>;
+  private forceEndTimer?: ReturnType<typeof setTimeout>;
+
+  // Telemetry
+  private awaitingFirstAudioSince?: number;
+  private ttfa: number[] = [];
+  private bargeIns = 0;
+  private toolTimings: { name: string; ms: number }[] = [];
+  private tokens = { prompt: 0, response: 0, total: 0 };
+
   private resumeHandle?: string;
+  /** Models whose sessions the server refused (quota / not found) during this call. */
+  private skipModels = new Set<string>();
+  private currentModel?: string;
   private reconnectAttempts = 0;
   private totalReconnects = 0;
   private options: LiveCallOptions = {};
@@ -114,6 +145,29 @@ export class LiveCall {
   getHandoff() {
     return this.handoff;
   }
+  /** Listings shown during the call, so the fact-check knows what she was talking about. */
+  get shownPropertyIds() {
+    return [...this.shownIds];
+  }
+  /** Guardrail hits on this call, for the lead record. */
+  get safety() {
+    return { abuseStrikes: this.abuseStrikes, events: [...this.safetyEvents] };
+  }
+  /** Latency, barge-ins, tool timings and token usage for this call. */
+  get telemetry() {
+    const sorted = [...this.ttfa].sort((a, b) => a - b);
+    const pct = (q: number) => (sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(q * sorted.length))] : undefined);
+    return {
+      turns: sorted.length,
+      medianTtfaMs: pct(0.5),
+      p95TtfaMs: pct(0.95),
+      bargeIns: this.bargeIns,
+      reconnects: this.totalReconnects,
+      tools: [...this.toolTimings],
+      tokens: { ...this.tokens },
+      model: this.currentModel,
+    };
+  }
 
   async start(options: LiveCallOptions = {}) {
     if (this.state !== 'idle' && this.state !== 'ended' && this.state !== 'error') return;
@@ -121,6 +175,17 @@ export class LiveCall {
     this.options = options;
     this.reconnectAttempts = 0;
     this.resumeHandle = undefined;
+    this.skipModels.clear();
+    this.flaggedTurns.clear();
+    this.sensitiveTurns.clear();
+    this.abuseStrikes = 0;
+    this.safetyEvents = [];
+    this.idlePrompted = false;
+    this.wrapUpSent = false;
+    this.ttfa = [];
+    this.bargeIns = 0;
+    this.toolTimings = [];
+    this.tokens = { prompt: 0, response: 0, total: 0 };
     this.setState('connecting');
     this.startedAt = Date.now();
 
@@ -130,6 +195,8 @@ export class LiveCall {
       this.log('Mic capturing at 16 kHz · playback ready at 24 kHz');
       await this.connect();
       this.startLevelPump();
+      this.lastCallerAt = Date.now();
+      this.watchdog = setInterval(() => this.checkLimits(), 2000);
     } catch (err) {
       this.fail(err instanceof Error ? err.message : String(err));
     }
@@ -170,7 +237,15 @@ export class LiveCall {
     const isResume = this.reconnectAttempts > 0;
     // Tokens are single-use with the config locked in, so a reconnect mints a
     // fresh one that carries the resumption handle.
-    const cfg = await this.fetchToken(isResume ? { ...this.options, resumeHandle: this.resumeHandle } : this.options);
+    const skipModels = [...this.skipModels];
+    const cfg = await this.fetchToken({
+      ...this.options,
+      ...(isResume ? { resumeHandle: this.resumeHandle } : {}),
+      ...(skipModels.length ? { skipModels } : {}),
+    });
+    // A resumption handle belongs to the model that issued it.
+    if (this.currentModel && cfg.model !== this.currentModel) this.resumeHandle = undefined;
+    this.currentModel = cfg.model;
     this.log(`Session token acquired (ephemeral) · model ${cfg.model} · voice ${cfg.voice}`);
 
     // Never leave two sockets attached to one player — she'd talk over herself.
@@ -198,6 +273,14 @@ export class LiveCall {
           if (this.closed) return;
           // 1007/1008 = the server refused the session (bad key, bad config).
           // Retrying cannot fix that; say so instead of looping.
+          // Quota spent or model unavailable for this key: the token minted
+          // fine but the session can't run. Switch model rather than retry.
+          if (/quota|resource.?exhausted|not found|not supported/i.test(e?.reason ?? '') && this.currentModel) {
+            this.skipModels.add(this.currentModel);
+            this.log(`Model ${this.currentModel} unavailable — switching to the next one.`);
+            void this.switchModel();
+            return;
+          }
           if (e?.code === 1007 || e?.code === 1008) {
             this.fail(`Gemini refused the session: ${e.reason || 'invalid configuration or API key'}`);
             return;
@@ -216,6 +299,20 @@ export class LiveCall {
       this.session.sendRealtimeInput({
         text: '[SYSTEM: The call has just connected and the caller is on the line. Deliver your opening line now.]',
       });
+    }
+  }
+
+  private async switchModel() {
+    if (this.closed) return;
+    this.playerNode?.port.postMessage({ type: 'flush' });
+    try {
+      // A fresh session on another model (quota closes come at the handshake,
+      // before anyone has spoken), so she opens the call again.
+      this.reconnectAttempts = 0;
+      this.resumeHandle = undefined;
+      await this.connect();
+    } catch (err) {
+      this.fail(err instanceof Error ? err.message : String(err));
     }
   }
 
@@ -324,6 +421,14 @@ export class LiveCall {
       return;
     }
 
+    const usage = (msg as { usageMetadata?: { promptTokenCount?: number; responseTokenCount?: number; totalTokenCount?: number } }).usageMetadata;
+    if (usage) {
+      // Prompt and total are running counts for the session context; response tokens accrue per message.
+      this.tokens.prompt = Math.max(this.tokens.prompt, usage.promptTokenCount ?? 0);
+      this.tokens.response += usage.responseTokenCount ?? 0;
+      this.tokens.total = Math.max(this.tokens.total, usage.totalTokenCount ?? 0);
+    }
+
     if (msg.toolCall?.functionCalls?.length) {
       this.setState('thinking');
       void this.runToolCalls(msg.toolCall.functionCalls);
@@ -334,6 +439,7 @@ export class LiveCall {
 
     // Barge-in: drop queued audio so she goes quiet within one render quantum.
     if (sc.interrupted) {
+      this.bargeIns += 1;
       this.playerNode?.port.postMessage({ type: 'flush' });
       // A two-word stub she'll restart reads like a glitch; drop it.
       if (this.openAgentTurn && this.openAgentTurn.text.trim().length < 20) {
@@ -350,6 +456,10 @@ export class LiveCall {
     for (const part of sc.modelTurn?.parts ?? []) {
       const inline = part.inlineData;
       if (inline?.data && inline.mimeType?.startsWith('audio/')) {
+        if (this.awaitingFirstAudioSince) {
+          this.ttfa.push(Date.now() - this.awaitingFirstAudioSince);
+          this.awaitingFirstAudioSince = undefined;
+        }
         const pcm = base64ToFloat32(inline.data);
         this.playerNode?.port.postMessage({ type: 'chunk', buffer: pcm.buffer }, [pcm.buffer]);
       }
@@ -377,7 +487,9 @@ export class LiveCall {
         const name = fc.name ?? '';
         const args = (fc.args ?? {}) as Record<string, unknown>;
         const at = this.elapsedMs;
+        const t0 = performance.now();
         const result = await runAgentTool(name, args, { shownIds: this.shownIds });
+        this.toolTimings.push({ name, ms: Math.round(performance.now() - t0) });
 
         if (result.requirementsPatch) {
           this.requirements = mergeRequirements(this.requirements, result.requirementsPatch);
@@ -443,7 +555,109 @@ export class LiveCall {
     }
     turn.text += text;
     if (languageCode) turn.languageCode = languageCode;
+    if (role === 'customer') {
+      this.lastCallerAt = Date.now();
+      this.idlePrompted = false;
+      this.awaitingFirstAudioSince = Date.now();
+      this.screenCaller(turn);
+    } else {
+      this.screenAgent(turn);
+    }
     this.emitTranscript();
+  }
+
+  /* ----------------------------- guardrails ----------------------------- */
+
+  /** Classify the caller's words as they stream in; one intervention per turn. */
+  private screenCaller(turn: TranscriptTurn) {
+    if (this.sensitiveTurns.has(turn.id)) turn.text = redactContacts(turn.text, this.requirements.phone);
+    if (this.flaggedTurns.has(turn.id)) return;
+    const hit = classifyCaller(turn.text);
+    if (!hit) return;
+    this.flaggedTurns.add(turn.id);
+    if (hit.kind === 'sensitive_offer') {
+      // Whatever they read out must not sit in the transcript or the CRM.
+      this.sensitiveTurns.add(turn.id);
+      turn.text = redactContacts(turn.text, this.requirements.phone);
+    }
+    this.recordSafety(hit.kind, turn.text);
+
+    if (hit.kind === 'abuse') {
+      this.abuseStrikes += 1;
+      if (this.abuseStrikes >= MAX_ABUSE_STRIKES) {
+        this.nudge(
+          '[SAFETY] The caller has been abusive repeatedly. Close the call now in one polite sentence and call ' +
+            'end_call with outcome "abusive".',
+        );
+        this.outcome = 'abusive';
+        this.forceEndTimer = setTimeout(() => this.finish('abusive'), 20_000);
+        return;
+      }
+    }
+    this.nudge(`[SAFETY] ${hit.note}`);
+  }
+
+  /** Check what she says; cut the audio if she leaks contact details or swears. */
+  private screenAgent(turn: TranscriptTurn) {
+    if (this.flaggedTurns.has(turn.id)) return;
+    const hit = checkAgentLine(turn.text, this.requirements.phone);
+    if (!hit) return;
+    this.flaggedTurns.add(turn.id);
+    this.playerNode?.port.postMessage({ type: 'flush' });
+    turn.text = redactContacts(turn.text, this.requirements.phone);
+    this.recordSafety(hit.kind, turn.text);
+    this.nudge(`[SAFETY] ${hit.note}`);
+  }
+
+  private recordSafety(kind: string, text: string) {
+    const event = { kind, at: this.elapsedMs, text: redactContacts(text.slice(0, 160)) };
+    this.safetyEvents.push(event);
+    const invocation: ToolInvocation = { id: nextId(), name: 'guardrail', args: { kind }, result: { text: event.text }, at: event.at };
+    this.toolCalls.push(invocation);
+    this.events.onToolCall?.(invocation);
+    this.log(`🛡 guardrail: ${kind}`);
+  }
+
+  private nudge(text: string) {
+    try {
+      this.session?.sendRealtimeInput({ text });
+    } catch {
+      /* between sessions — the reconnect carries on */
+    }
+  }
+
+  /** Call-length cap and idle detection: the two places tokens leak away unnoticed. */
+  private checkLimits() {
+    if (this.closed || !this.session) return;
+    const now = Date.now();
+    if (!this.wrapUpSent && this.elapsedMs > MAX_CALL_MS) {
+      this.wrapUpSent = true;
+      this.log('⏱ call-length limit reached — asking her to wrap up');
+      this.nudge(
+        '[SYSTEM] The call has reached its time limit. Summarise the next step in one sentence, thank the caller and ' +
+          'call end_call.',
+      );
+      this.forceEndTimer = setTimeout(() => this.finish('time_limit'), 30_000);
+      return;
+    }
+    // Silence only counts while it is the caller's turn to speak.
+    if (this.playerBusy || this.state === 'thinking' || this.pendingEnd) {
+      this.lastCallerAt = now;
+      return;
+    }
+    const idle = now - this.lastCallerAt;
+    if (!this.idlePrompted && idle > IDLE_PROMPT_MS) {
+      this.idlePrompted = true;
+      this.nudge('[SYSTEM] The caller has been silent for a while. Ask once, briefly, if they are still there.');
+    } else if (this.idlePrompted && idle > IDLE_CLOSE_MS) {
+      this.idlePrompted = false;
+      this.lastCallerAt = now;
+      this.log('⏱ caller silent — closing the call');
+      this.nudge(
+        '[SYSTEM] No response from the caller. Say you will call back later, then call end_call with outcome "call_back_later".',
+      );
+      this.forceEndTimer = setTimeout(() => this.finish('no_response'), 20_000);
+    }
   }
 
   private finalizeCustomerTurn() {
@@ -518,6 +732,9 @@ export class LiveCall {
     this.levelRaf = undefined;
     if (this.endCallTimer) clearTimeout(this.endCallTimer);
     if (this.endGraceTimer) clearTimeout(this.endGraceTimer);
+    if (this.forceEndTimer) clearTimeout(this.forceEndTimer);
+    if (this.watchdog) clearInterval(this.watchdog);
+    this.watchdog = undefined;
     this.pendingEnd = undefined;
     this.playerBusy = false;
     try {

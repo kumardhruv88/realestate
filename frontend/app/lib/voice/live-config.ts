@@ -8,9 +8,13 @@ import { DEFAULT_VOICE, buildSystemInstruction, type PromptOptions } from './age
  * the whole agent down.
  */
 export const LIVE_MODELS = [
-  'gemini-3.1-flash-live-preview',
+  // Verified end to end (Hinglish audio, tool calls, Google Search grounding)
+  // on a free-tier AI Studio key.
   'gemini-2.5-flash-native-audio-preview-12-2025',
   'gemini-2.5-flash-native-audio-latest',
+  // Newer, but its free-tier Live quota is often zero: the server mints the
+  // token and then closes the socket (1011) — so it goes last.
+  'gemini-3.1-flash-live-preview',
 ] as const;
 
 /** Terms a general ASR mangles and a property call cannot afford to get wrong. */
@@ -46,7 +50,10 @@ export function buildLiveConfig(opts: LiveConfigOptions = {}): LiveConnectConfig
     // Pinned languages stop the transcriber drifting into unrelated scripts on noise.
     inputAudioTranscription: { languageCodes, customVocabulary: SPEECH_VOCABULARY },
     outputAudioTranscription: { languageCodes },
-    tools: [{ functionDeclarations: AGENT_FUNCTION_DECLARATIONS }],
+    // Google Search runs inside the live session itself — verified to return
+    // current plot/flat rates on a free-tier key, where the text API's
+    // grounding quota is zero.
+    tools: [{ functionDeclarations: AGENT_FUNCTION_DECLARATIONS }, { googleSearch: {} }],
     realtimeInputConfig: {
       automaticActivityDetection: {
         // Long enough to survive a breath mid-budget, short enough to feel immediate.
@@ -55,6 +62,8 @@ export function buildLiveConfig(opts: LiveConfigOptions = {}): LiveConnectConfig
       },
     },
     // Without this a long call hits the context ceiling and the server drops it.
+    // Server-default sliding window (the configuration verified end to end on
+    // the free tier); the lean prompt and 10-minute cap keep token use low.
     contextWindowCompression: { slidingWindow: {} },
     sessionResumption: resumeHandle ? { handle: resumeHandle } : {},
     temperature: 0.8,

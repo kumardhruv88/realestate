@@ -6,7 +6,8 @@
     "dev": "next dev -p 6453",
     "build": "next build",
     "start": "next start -p 6453",
-    "lint": "eslint"
+    "lint": "eslint",
+    "embeddings": "npx --yes tsx scripts/build-embeddings.ts"
   },
   "dependencies": {
     "@google/genai": "^2.32.0",

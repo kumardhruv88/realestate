@@ -294,6 +294,8 @@ class VoiceCallSnapshot(BaseModel):
     summary: Optional[dict] = None
     matched_property_name: Optional[str] = None
     fields_captured: int = 0
+    telemetry: Optional[dict] = None
+    safety: Optional[dict] = None
 
     @field_validator("session_id")
     @classmethod
@@ -342,6 +344,8 @@ async def upsert_voice_call(call: VoiceCallSnapshot):
         "requirements": req,
         "transcript": call.transcript[-300:],
         "tool_calls": call.tool_calls[-100:],
+        **({"telemetry": call.telemetry} if call.telemetry else {}),
+        **({"safety": call.safety} if call.safety else {}),
         "fields_captured": call.fields_captured,
         "site_visit_requested": bool(req.get("siteVisitRequested")),
         "site_visit_preference": req.get("siteVisitPreference"),

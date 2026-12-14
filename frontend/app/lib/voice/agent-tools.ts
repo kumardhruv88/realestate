@@ -11,7 +11,6 @@ import type { HandoffRequest, LeadRequirements } from './types';
  * executor returns.
  */
 
-const PROPERTY_IDS = CATALOGUE.map((p) => p.id);
 
 export const AGENT_FUNCTION_DECLARATIONS: FunctionDeclaration[] = [
   {
@@ -68,11 +67,11 @@ export const AGENT_FUNCTION_DECLARATIONS: FunctionDeclaration[] = [
     description:
       'The full fact sheet for one listing: price, price per sq ft, carpet area, floor, facing, parking, age, ' +
       'amenities, nearby metro/schools/hospitals with distances, 24-month price trend, builder, RERA, room-by-room ' +
-      'tour notes and the broker contact. Call this whenever the caller asks anything specific about a property.',
+      'tour notes and the advisor name. Call this whenever the caller asks anything specific about a property.',
     parameters: {
       type: Type.OBJECT,
       properties: {
-        propertyId: { type: Type.STRING, enum: PROPERTY_IDS, description: 'The id returned by search_properties.' },
+        propertyId: { type: Type.STRING, description: 'The id from a search result, e.g. prop-002.' },
       },
       required: ['propertyId'],
     },
@@ -83,18 +82,30 @@ export const AGENT_FUNCTION_DECLARATIONS: FunctionDeclaration[] = [
     parameters: {
       type: Type.OBJECT,
       properties: {
-        propertyIds: { type: Type.ARRAY, items: { type: Type.STRING, enum: PROPERTY_IDS } },
+        propertyIds: { type: Type.ARRAY, items: { type: Type.STRING }, description: 'Ids from search results.' },
       },
       required: ['propertyIds'],
     },
   },
   {
+    name: 'find_properties_by_description',
+    description:
+      'Semantic search: find listings that match what the caller described in their own words when there are no ' +
+      'hard filters — "quiet area for my parents", "near an IT park", "good rental income", "metro ke paas", ' +
+      '"school nearby for kids". Pass their words (translated to English if needed). Returns up to 3 matches.',
+    parameters: {
+      type: Type.OBJECT,
+      properties: {
+        description: { type: Type.STRING, description: "The caller's requirement in plain words." },
+      },
+      required: ['description'],
+    },
+  },
+  {
     name: 'get_market_prices',
     description:
-      'LIVE current market rates from the web for any city or locality in India — ₹ per sq ft for flats, ₹ per sq ' +
-      'yard / sq ft for plots and land, recent trend and what is driving it. Use this when the caller asks about ' +
-      'going rates, land or plot prices, whether a price is fair, or a place that is not in the catalogue. It takes ' +
-      'a few seconds — hold the floor with one short line ("ek second, current rates check karti hoon") first.',
+      'Indicative market-rate bands for a city or locality — ₹ per sq ft for flats, ₹ per sq yard / sq ft for plots ' +
+      'and land, plus the trend. Use it when Google Search gave nothing usable. Holding line first.',
     parameters: {
       type: Type.OBJECT,
       properties: {
@@ -113,7 +124,7 @@ export const AGENT_FUNCTION_DECLARATIONS: FunctionDeclaration[] = [
     parameters: {
       type: Type.OBJECT,
       properties: {
-        propertyId: { type: Type.STRING, enum: PROPERTY_IDS },
+        propertyId: { type: Type.STRING, description: 'The id from a search result.' },
         name: { type: Type.STRING },
         phone: { type: Type.STRING },
         preferredTime: { type: Type.STRING },
@@ -144,7 +155,7 @@ export const AGENT_FUNCTION_DECLARATIONS: FunctionDeclaration[] = [
       properties: {
         outcome: {
           type: Type.STRING,
-          enum: ['qualified_lead', 'site_visit_booked', 'callback_requested', 'not_interested', 'wrong_number', 'call_back_later'],
+          enum: ['qualified_lead', 'site_visit_booked', 'callback_requested', 'not_interested', 'wrong_number', 'call_back_later', 'abusive'],
         },
         reason: { type: Type.STRING, description: 'One line for the CRM.' },
         callbackTime: { type: Type.STRING },
@@ -257,7 +268,6 @@ export function executeAgentTool(
         return {
           response: {
             error: 'No such listing.',
-            validIds: CATALOGUE.map((x) => x.id),
             guidance: 'Do not invent details. Tell the caller you will confirm and get back.',
           },
         };
@@ -278,7 +288,9 @@ export function executeAgentTool(
           nearby: p.nearbyPlaces.map((n) => `${n.name} (${n.icon}) — ${n.distance}`),
           priceTrend24m: priceTrend(p),
           rooms: p.tourRooms?.map((r) => ({ room: r.room, areaSqft: r.area_sqft, notes: r.narration_hi })),
-          broker: p.broker ? { name: p.broker.name, phone: p.broker.phone } : undefined,
+          // Name only: a broker's personal number is not hers to read out on a call.
+          advisor: p.broker?.name,
+          contactPolicy: 'Never give out the advisor\'s number. Offer a callback from them instead.',
           emiHint: `Approx EMI on 80% loan at 8.5% for 20 years: ${formatInr(Math.round(emi(p.price * 0.8, 8.5, 20)))} per month`,
           guidance:
             'Answer only what was asked — pick the two or three facts that matter to this caller. Do not read the sheet out.',
@@ -373,6 +385,12 @@ export async function runAgentTool(
   rawArgs: Record<string, unknown>,
   ctx: { shownIds: string[] },
 ): Promise<ToolExecutionResult> {
+  if (name === 'find_properties_by_description') {
+    const body = await postJson('/api/semantic-search', { description: String(rawArgs?.description ?? '') }, 8000);
+    if (!body) return { response: { error: 'Semantic search timed out.', guidance: 'Use search_properties instead.' } };
+    const ids = ((body.results as { propertyId: string }[] | undefined) ?? []).map((r) => r.propertyId);
+    return { response: body, showPropertyIds: ids.slice(0, 3), ...(ids[0] ? { requirementsPatch: { interestedPropertyIds: [ids[0]] } } : {}) };
+  }
   if (name === 'get_market_prices') {
     try {
       const ctl = new AbortController();
@@ -396,6 +414,23 @@ export async function runAgentTool(
     }
   }
   return executeAgentTool(name, rawArgs, ctx);
+}
+
+async function postJson(url: string, payload: unknown, timeoutMs: number): Promise<Record<string, unknown> | undefined> {
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), timeoutMs);
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: ctl.signal,
+    });
+    clearTimeout(timer);
+    return (await res.json().catch(() => ({}))) as Record<string, unknown>;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Later values win, but a later empty value never clears an earlier one. List fields union. */

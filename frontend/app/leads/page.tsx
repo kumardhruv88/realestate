@@ -7,6 +7,7 @@ import { useLeads } from '../lib/hooks/useLeads';
 import { formatInr } from '../lib/voice/catalogue';
 import { leadFields } from '../lib/voice/lead-fields';
 import { WEEKDAYS, visitSlot, visitWeekday, type Weekday } from '../lib/voice/visit-day';
+import { maskPhone, redactContacts } from '../lib/voice/safety';
 import type { LeadRequirements } from '../lib/voice/types';
 
 /* ----------------------------------------------------------------------------
@@ -36,7 +37,8 @@ interface Lead {
   appointment_time?: string;
   requirements?: LeadRequirements;
   transcript?: { role: string; text: string; at: number }[];
-  summary?: { headline?: string; summary?: string; nextAction?: string; objections?: string[] };
+  summary?: { headline?: string; summary?: string; nextAction?: string; objections?: string[]; groundedness?: { score: number; contradicted: number } };
+  safety?: { abuseStrikes?: number; events?: { kind: string }[] };
   created_at?: string;
   updated_at?: string;
 }
@@ -186,6 +188,12 @@ export default function LeadsPage() {
                         <p style={{ marginTop: 6, fontSize: '0.74rem', color: 'var(--text-muted)' }}>
                           <strong style={{ color: 'var(--text-primary)' }}>{filled}/14</strong> fields captured
                           {l.property_name ? ` · ${l.property_name}` : ''}
+                          {l.safety?.events?.length ? (
+                            <span style={{ marginLeft: 6, color: 'var(--text-accent)', fontWeight: 600 }}>· {l.safety.events.length} guardrail</span>
+                          ) : null}
+                          {l.summary?.groundedness?.contradicted ? (
+                            <span style={{ marginLeft: 6, color: 'var(--text-accent)', fontWeight: 600 }}>· {l.summary.groundedness.contradicted} fact error</span>
+                          ) : null}
                         </p>
                       </div>
                       <button onClick={() => setOpen(l)} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, border: 'none', background: 'none', color: 'var(--text-accent)', fontWeight: 600, fontSize: '0.84rem', cursor: 'pointer' }}>
@@ -423,7 +431,7 @@ function LeadDrawer({ lead: l, onClose }: { lead: Lead; onClose: () => void }) {
           <div>
             <p className="vc-label">{l.channel === 'voice' ? 'Voice call' : 'Web booking'} · {l.id}</p>
             <h2 style={{ marginTop: 6, fontSize: '1.8rem' }}>{l.user_name || 'Unidentified caller'}</h2>
-            <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>{[l.user_phone, place(l)].filter(Boolean).join(' · ')}</p>
+            <p style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>{[maskPhone(l.user_phone), place(l)].filter(Boolean).join(' · ')}</p>
           </div>
           <button onClick={onClose} aria-label="Close" style={{ border: 'none', background: 'none', cursor: 'pointer' }}>
             <X size={20} />
@@ -448,7 +456,7 @@ function LeadDrawer({ lead: l, onClose }: { lead: Lead; onClose: () => void }) {
             {fields.map((f) => (
               <div key={f.key} style={{ display: 'grid', gridTemplateColumns: '120px 1fr', padding: '6px 10px', background: f.value ? 'var(--white)' : 'transparent' }}>
                 <dt style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>{f.label}</dt>
-                <dd style={{ textAlign: 'right', fontSize: '0.82rem', fontWeight: f.value ? 600 : 400, color: f.value ? 'var(--text-primary)' : 'var(--border)' }}>{f.value ?? '—'}</dd>
+                <dd style={{ textAlign: 'right', fontSize: '0.82rem', fontWeight: f.value ? 600 : 400, color: f.value ? 'var(--text-primary)' : 'var(--border)' }}>{(f.key === 'phone' ? maskPhone(f.value) : f.value) ?? '—'}</dd>
               </div>
             ))}
           </dl>
@@ -464,7 +472,7 @@ function LeadDrawer({ lead: l, onClose }: { lead: Lead; onClose: () => void }) {
             <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
               {l.transcript.map((t, i) => (
                 <div key={i} style={{ alignSelf: t.role === 'agent' ? 'flex-start' : 'flex-end', maxWidth: '88%' }}>
-                  <p className={`vc-bubble ${t.role === 'agent' ? 'agent' : 'caller'}`} style={{ fontSize: '0.84rem' }}>{t.text}</p>
+                  <p className={`vc-bubble ${t.role === 'agent' ? 'agent' : 'caller'}`} style={{ fontSize: '0.84rem' }}>{redactContacts(t.text)}</p>
                 </div>
               ))}
             </div>

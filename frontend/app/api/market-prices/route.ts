@@ -1,12 +1,11 @@
-import { GoogleGenAI } from '@google/genai';
 import { NextResponse } from 'next/server';
-import { geminiKeys, isKeyError, isQuotaError, rateLimit } from '../../lib/server/gemini';
+import { FAST_HTTP, TEXT_MODELS, rateLimit, withTextModel } from '../../lib/server/gemini';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-/** Models for the grounded lookup, fastest first. */
-const SEARCH_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+/** Fastest first: Elena is holding the line while this runs. */
+const SEARCH_MODELS = [...TEXT_MODELS].reverse();
 
 /**
  * Last-resort reference figures, used only when the live search fails. Marked
@@ -29,6 +28,10 @@ function referenceFor(city: string) {
   const key = Object.keys(REFERENCE).find((k) => c.includes(k));
   return key ? { city: key, ...REFERENCE[key] } : undefined;
 }
+
+/** Live answers per place, for 12 h: rates don't move by the hour and every lookup costs a request. */
+const CACHE = new Map<string, { at: number; body: Record<string, unknown> }>();
+const CACHE_MS = 12 * 60 * 60 * 1000;
 
 function extractJson(text: string): Record<string, unknown> | undefined {
   const m = text.match(/\{[\s\S]*\}/);
@@ -62,36 +65,39 @@ export async function POST(req: Request) {
     `"drivers": string[] (max 3 short reasons), "typical2bhk": string or null (total price range), ` +
     `"asOf": string (month and year of the freshest source), "confidence": "high"|"medium"|"low"}`;
 
-  let lastError = '';
-  for (const apiKey of geminiKeys()) {
-    const ai = new GoogleGenAI({ apiKey });
-    for (const model of SEARCH_MODELS) {
-      try {
-        const res = await ai.models.generateContent({
-          model,
-          contents: prompt,
-          config: { tools: [{ googleSearch: {} }], temperature: 0.2 },
-        });
-        const data = extractJson(res.text ?? '');
-        if (!data) throw new Error('No JSON in grounded response');
-        const sources = (res.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [])
-          .map((c) => c.web?.title || c.web?.uri)
-          .filter(Boolean)
-          .slice(0, 4);
-        return NextResponse.json({
-          live: true,
-          ...data,
-          sources,
-          guidance:
-            'These are live web estimates. Quote the range, mention it varies by project, floor and exact location, ' +
-            'and offer to note their requirement. Never present it as a price for a specific unit.',
-        });
-      } catch (err) {
-        lastError = err instanceof Error ? err.message : String(err);
-        if (isKeyError(lastError) || isQuotaError(lastError)) break;
-      }
-    }
+  const cacheKey = `${place.toLowerCase()}|${isLand ? 'land' : kind}`;
+  const cached = CACHE.get(cacheKey);
+  if (cached && Date.now() - cached.at < CACHE_MS) return NextResponse.json({ ...cached.body, cached: true });
+
+  const found = await withTextModel(async (ai, model) => {
+    const res = await ai.models.generateContent({
+      model,
+      contents: prompt,
+      config: { tools: [{ googleSearch: {} }], temperature: 0.2, httpOptions: { ...FAST_HTTP, timeout: 9_000 } },
+    });
+    const data = extractJson(res.text ?? '');
+    if (!data) throw new Error('No JSON in grounded response');
+    const sources = (res.candidates?.[0]?.groundingMetadata?.groundingChunks ?? [])
+      .map((c) => c.web?.title || c.web?.uri)
+      .filter(Boolean)
+      .slice(0, 4);
+    return { data, sources };
+  }, SEARCH_MODELS);
+
+  if (found.value) {
+    const live = {
+      live: true,
+      ...found.value.data,
+      sources: found.value.sources,
+      guidance:
+        'These are live web estimates. Quote the range, mention it varies by project, floor and exact location, ' +
+        'and offer to note their requirement. Never present it as a price for a specific unit.',
+    };
+    if (CACHE.size > 500) CACHE.clear();
+    CACHE.set(cacheKey, { at: Date.now(), body: live });
+    return NextResponse.json(live);
   }
+  const lastError = found.error ?? '';
 
   const ref = referenceFor(`${locality} ${city}`);
   return NextResponse.json({
@@ -100,9 +106,12 @@ export async function POST(req: Request) {
     ...(ref
       ? { rateRange: isLand ? ref.plot : ref.flatPsf, trend: ref.trend }
       : { rateRange: null }),
-    note: `Live lookup unavailable (${lastError.slice(0, 120) || 'no key'}).`,
-    guidance: ref
-      ? 'These are indicative reference ranges, NOT today\'s live rate. Say so, quote loosely, and offer to send current rates on WhatsApp.'
-      : 'No figures available. Do not guess — offer to send current rates on WhatsApp and note the requirement.',
+    note: `Server-side live lookup unavailable (${/quota|429/i.test(lastError) ? 'search quota' : lastError.slice(0, 80) || 'no key'}).`,
+    guidance:
+      'This is NOT a live rate. Use your Google Search tool now for the current rate in this place and quote what ' +
+      'you find as a range. ' +
+      (ref
+        ? 'If search gives nothing usable, quote this indicative reference range loosely and say it is indicative.'
+        : 'If search gives nothing usable, do not guess — offer to send current rates on WhatsApp.'),
   });
 }

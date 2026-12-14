@@ -71,6 +71,43 @@ export interface CallSummary {
   qualification: { score: number; band: 'hot' | 'warm' | 'cold'; reasoning: string };
   objections: string[];
   nextAction: string;
+  groundedness?: GroundednessReport;
+  sentiment?: SentimentTrajectory;
+  /** Which model wrote it, or "rules" for the offline fallback. */
+  source?: string;
+}
+
+export type ClaimVerdict = 'grounded' | 'unsupported' | 'contradicted' | 'unverifiable';
+
+export interface FactClaim {
+  quote: string;
+  claim: string;
+  kind: 'price' | 'possession' | 'distance' | 'amenity' | 'rera' | 'availability' | 'market_rate' | 'other';
+  propertyId?: string;
+  verdict: ClaimVerdict;
+  evidence?: string;
+  note?: string;
+}
+
+/** Elena's spoken facts checked against the catalogue after the call. */
+export interface GroundednessReport {
+  claims: FactClaim[];
+  grounded: number;
+  unsupported: number;
+  contradicted: number;
+  /** 0–100: grounded share of checkable claims (unsupported counts half). */
+  score: number;
+}
+
+export type SentimentLabel = 'engaged' | 'neutral' | 'hesitant' | 'annoyed' | 'disengaged';
+
+/** How the caller's engagement moved across the call — the shape, not one end-of-call label. */
+export interface SentimentTrajectory {
+  points: { turnIndex: number; label: SentimentLabel; score: number }[];
+  drift: number;
+  opening: SentimentLabel;
+  closing: SentimentLabel;
+  note: string;
 }
 
 export interface HandoffRequest {
